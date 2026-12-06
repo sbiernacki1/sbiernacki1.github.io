@@ -170,8 +170,9 @@ from the entries whose `kind` matches. Each kind's own
 words, as minted, sit under the frame in pencil, like the label beside a work on a wall: its line,
 then its spec line. They show while one of its works is in the frame: they carry the kind
 (`data-work="varnished"`), and each entry names its `kind`. The words beside the frame are the
-series' own. View on Transient Labs goes to the token
-of the work in the frame (an entry's `view`, on the link marked `v-view`). The token IDs run the kinds
+series' own. View on Verse goes to the work in the frame on Verse
+(an entry's `view`, on the link marked `v-view`), by its token: it was minted on Transient Labs, and
+Verse shows each token at verse.works/items/ethereum/ with the contract and its ID. The token IDs run the kinds
 in reverse: A Latent Version of is token 1, A Condensed Version of 2 to 4, A Varnished Version of 5
 to 52, and A Better Version of 53 to 100, so a film's token is its varnished version's plus 48. The
 films hang as their covers, the 150-step frames, not as loops, so their wall stays light.
