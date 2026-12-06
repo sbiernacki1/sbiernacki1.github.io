@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=20` at the end (`assets/site.css?v=20`). After
+Every page links to its stylesheet and scripts with `?v=21` at the end (`assets/site.css?v=21`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -162,8 +162,11 @@ versions at any time, so when one does, that work's entry and its loop need chan
 A Better Version has four kinds of work, in the order they are meant to be seen: 48 films (A Better
 Version of), 48 varnished stills, three condensed films and one latent film. The films and the
 varnished stills share one order, so each film and its varnished version sit in the same place in
-their kinds (`#better-7` and `#varnished-7`). Its wall keeps that order, since the order is part of
-the work (`data-kept` on its set); the sizes, places and leans are still by chance. Each kind's own
+their kinds (`#better-7` and `#varnished-7`). Below the work and its words, the four kinds are named in that order,
+each with its count (48 films, 48 stills, 3 films, 1 film), and nothing hangs until one is chosen: a
+tap hangs that kind's works below, by chance like any series, and a second tap takes them down. The
+kinds are buttons with `data-kind` in the set; with them there, wall.js hangs one kind at a time,
+from the entries whose `kind` matches. Each kind's own
 words, as minted, sit under the frame in pencil, like the label beside a work on a wall: its line,
 then its spec line. They show while one of its works is in the frame: they carry the kind
 (`data-work="varnished"`), and each entry names its `kind`. The words beside the frame are the
@@ -171,7 +174,7 @@ series' own. View on Transient Labs goes to the token
 of the work in the frame (an entry's `view`, on the link marked `v-view`). The token IDs run the kinds
 in reverse: A Latent Version of is token 1, A Condensed Version of 2 to 4, A Varnished Version of 5
 to 52, and A Better Version of 53 to 100, so a film's token is its varnished version's plus 48. The
-films hang on the wall as their covers, the 150-step frames, not as loops, so the wall stays light.
+films hang as their covers, the 150-step frames, not as loops, so their wall stays light.
 The films and the condensed films play as copies 1152 pixels wide, every frame kept (H.264 at CRF 29,
 `-preset slow`); the latent film is small enough to play as minted, byte for byte, with its cover as
 the poster. Everything was made from the files as minted, and the files here are named only by kind

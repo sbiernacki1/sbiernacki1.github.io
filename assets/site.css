@@ -292,6 +292,27 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .set { margin-top: clamp(56px, 6vw, 96px); padding-top: 16px; border-top: 1px solid var(--rule); }
 .set-h { color: var(--pencil); font-size: 13px; }
 .set .wall { margin-top: 28px; }
+/* a series in kinds (A Better Version): the kinds in their order, each its name in the hand and its count
+   as a link; a tap hangs that kind's works below, and the name of the one hanging is underlined */
+.kinds { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+@media (min-width: 48rem) { .kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(32px, 4vw, 64px); } }
+.kind {
+  display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.kind-t {
+  display: block; font-size: clamp(23px, 2vw, 30px); line-height: 1.3; text-wrap: pretty;
+  text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em; text-decoration-skip-ink: none;
+}
+.kind[aria-expanded="true"] .kind-t { text-decoration-color: var(--amber); }
+.kind-n {
+  display: inline-block; margin-top: 12px; font-size: 13px;
+  text-decoration-line: underline; text-decoration-color: var(--amber); text-decoration-thickness: 0.125em;
+  text-underline-offset: 0.24em; text-decoration-skip-ink: none;
+}
+.kind:hover .kind-n, .kind[aria-expanded="true"] .kind-n { text-decoration-thickness: 0.3em; }
+.kind:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* ---------- prose in the hand ---------- */
 .prose { font-family: var(--hand); font-size: clamp(1.3125rem, 1.25rem + 0.25vw, 1.4375rem); line-height: 1.6; max-width: 34em; text-wrap: pretty; }

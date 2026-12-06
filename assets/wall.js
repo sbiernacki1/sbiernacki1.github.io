@@ -2,8 +2,8 @@
    The works, hung by chance. On the front page they keep their order, newest first; under a series,
    chance decides the order too. Every visit draws a new hanging: which works share a row, how large each
    one is, where it sits in its share of the row, how far it leans, and how each title is written. Each
-   hanging comes from one number, its seed, so every layout is one of nine thousand. A series whose
-   order is part of the work (a set marked data-kept, like A Better Version) keeps its order too.
+   hanging comes from one number, its seed, so every layout is one of nine thousand. A series in
+   kinds (A Better Version) names its kinds over the wall and hangs the one chosen.
    Nothing overlaps and nothing runs off the page: every title is measured from the widths of the very
    drawings it will be written with, before anything is placed.
    On the front page the wall holds every work, and on a wide screen it starts beside the bio. Under a
@@ -33,7 +33,7 @@
   function newSeed() { return 1000 + Math.floor(Math.random() * 9000); }
 
   /* ---------- the arrangement ---------- */
-  function arrange(items, fw, seed, home, kept) {
+  function arrange(items, fw, seed, home) {
     var R = rng(seed), last = {};
     function write(text) {
       /* each character takes one of its drawings, never the one it used last */
@@ -73,10 +73,9 @@
       return n;
     }
 
-    /* the front page keeps the works in their own order, newest first; a series is hung in any order,
-       unless its order is part of the work */
+    /* the front page keeps the works in their own order, newest first; a series is hung in any order */
     var list = items.slice();
-    if (!home && !kept) for (var s = list.length - 1; s > 0; s--) { var o = Math.floor(R() * (s + 1)), sw0 = list[s]; list[s] = list[o]; list[o] = sw0; }
+    if (!home) for (var s = list.length - 1; s > 0; s--) { var o = Math.floor(R() * (s + 1)), sw0 = list[s]; list[s] = list[o]; list[o] = sw0; }
     var narrow = fw < 700;
     var P = home
       ? (narrow ? { Lmin: 112, Lmax: fw * 0.7, fill: [0.6, 0.32], fsImg: [17, 3], fsTxt: [28, 10], drop: 24, gap: [22, 30], G: 14, inset: 0, edge: 8, lh: 1.12, lean: 2.5 }
@@ -317,8 +316,8 @@
     var base = fig.getAttribute("data-base") || "";
     /* a moving work hangs as a light loop of its own, with its first frame as the still; a live work
        hangs as the picture chosen for it (its still or its loop) */
-    var items = list.map(function (d, k) {
-      var x = { t: d.title, src: base + (d.small || d.src || d.poster), w: d.w, h: d.h, idx: k };
+    var all = list.map(function (d, k) {
+      var x = { t: d.title, src: base + (d.small || d.src || d.poster), w: d.w, h: d.h, idx: k, kind: d.kind };
       if (d.still) { x.src = base + d.still.src; x.w = d.still.w; x.h = d.still.h; }
       if (d.loop) {
         x.src = base + d.loop.poster; x.mp4 = base + d.loop.mp4; x.webm = base + d.loop.webm;
@@ -328,8 +327,20 @@
       return x;
     });
     var wall = set.querySelector(".wall");
-    var kept = set.hasAttribute("data-kept");
+    /* a series in kinds (A Better Version) names them over the wall, and hangs one kind at a time:
+       the one chosen, by chance; a second tap on it takes it down */
+    var kinds = set.querySelectorAll("button[data-kind]");
+    var items = kinds.length ? [] : all;
     var seed = newSeed();
+    Array.prototype.forEach.call(kinds, function (b) {
+      b.addEventListener("click", function () {
+        var open = b.getAttribute("aria-expanded") === "true";
+        Array.prototype.forEach.call(kinds, function (o) { o.setAttribute("aria-expanded", "false"); });
+        items = open ? [] : all.filter(function (x) { return x.kind === b.getAttribute("data-kind"); });
+        if (!open) { b.setAttribute("aria-expanded", "true"); seed = newSeed(); }
+        render();
+      });
+    });
     function current() { return fig.seriesCurrent ? fig.seriesCurrent() : 0; }
     function mark() {
       var picks = wall.querySelectorAll(".pick"), now = current();
@@ -355,9 +366,14 @@
     }
     function render() {
       forget();
-      var L = arrange(items, main.clientWidth, seed, false, kept);
-      wall.style.height = L.height + "px";
-      draw(wall, L.cells, pickCell);
+      if (items.length) {
+        var L = arrange(items, main.clientWidth, seed, false);
+        wall.style.height = L.height + "px";
+        draw(wall, L.cells, pickCell);
+      } else {
+        wall.style.height = "0px";
+        draw(wall, [], pickCell);
+      }
       mark();
       set.hidden = false;
     }
