@@ -317,7 +317,7 @@
     /* a moving work hangs as a light loop of its own, with its first frame as the still; a live work
        hangs as the picture chosen for it (its still or its loop) */
     var all = list.map(function (d, k) {
-      var x = { t: d.title, src: base + (d.small || d.src || d.poster), w: d.w, h: d.h, idx: k, kind: d.kind };
+      var x = { t: d.title, src: base + (d.small || d.src || d.poster), w: d.w, h: d.h, idx: k, kind: d.kind, pair: d.pair };
       if (d.still) { x.src = base + d.still.src; x.w = d.still.w; x.h = d.still.h; }
       if (d.loop) {
         x.src = base + d.loop.poster; x.mp4 = base + d.loop.mp4; x.webm = base + d.loop.webm;
@@ -340,6 +340,24 @@
         if (!open) { b.setAttribute("aria-expanded", "true"); seed = newSeed(); }
         render();
       });
+    });
+    /* over each kind, one of its works, chosen by chance on every visit; a film and its own varnished
+       version (entries that share a pair) are never shown together */
+    var shown = {};
+    Array.prototype.forEach.call(kinds, function (b) {
+      var box = b.querySelector(".kind-pic");
+      var pool = all.filter(function (x) { return x.kind === b.getAttribute("data-kind") && !(x.pair && shown[x.pair]); });
+      if (!box || !pool.length) return;
+      var x = pool[Math.floor(Math.random() * pool.length)];
+      if (x.pair) shown[x.pair] = true;
+      var m = document.createElement("img");
+      m.alt = "";
+      m.decoding = "async";
+      m.width = x.w;
+      m.height = x.h;
+      m.referrerPolicy = "no-referrer";
+      m.src = x.src;
+      box.appendChild(m);
     });
     function current() { return fig.seriesCurrent ? fig.seriesCurrent() : 0; }
     function mark() {

@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=22` at the end (`assets/site.css?v=22`). After
+Every page links to its stylesheet and scripts with `?v=23` at the end (`assets/site.css?v=23`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -166,7 +166,9 @@ their kinds (`#better-7` and `#varnished-7`). Below the work and its words, the 
 each with its count (48 films, 48 stills, 3 films, 1 film), and nothing hangs until one is chosen: a
 tap hangs that kind's works below, by chance like any series, and a second tap takes them down. The
 kinds are buttons with `data-kind` in the set; with them there, wall.js hangs one kind at a time,
-from the entries whose `kind` matches. Each kind's own
+from the entries whose `kind` matches. Over each kind's name is one of its works, chosen by chance
+on every visit (a film by its cover); a film and its own varnished version, entries that share a
+`pair`, are never shown there together. Each kind's own
 words, as minted, sit under the frame in pencil, like the label beside a work on a wall: its line,
 then its spec line. They show while one of its works is in the frame: they carry the kind
 (`data-work="varnished"`), and each entry names its `kind`. The words beside the frame are the

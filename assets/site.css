@@ -300,6 +300,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit;
   text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
+.kind-pic { display: block; margin-bottom: 14px; }
+.kind-pic img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); transition: transform 0.25s ease; }
+.kind:hover .kind-pic img, .kind:focus-visible .kind-pic img { transform: translateY(-3px); }
 .kind-t {
   display: block; font-size: clamp(23px, 2vw, 30px); line-height: 1.3; text-wrap: pretty;
   text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 0.07em;
@@ -400,7 +403,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 
 @media (prefers-reduced-motion: reduce) {
   html, body, .hd { transition: none; }
-  .it img, .it video, .pick img, .pick video { transition: none; }
+  .it img, .it video, .pick img, .pick video, .kind-pic img { transition: none; }
   .js .count, .js .count.is-on { transition: none; }
   .acts { transition: none; }
 }
