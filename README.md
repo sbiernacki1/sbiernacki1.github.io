@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=25` at the end (`assets/site.css?v=25`). After
+Every page links to its stylesheet and scripts with `?v=26` at the end (`assets/site.css?v=26`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -164,9 +164,10 @@ Version of), 48 varnished stills, three condensed films and one latent film. The
 varnished stills share one order, so each film and its varnished version sit in the same place in
 their kinds (`#better-7` and `#varnished-7`). Show another follows one image through the kinds
 (`data-path="through"` on its figure): a film, its own varnished version (the entry with the same
-`pair`), the condensed film of the same `model`, the latent film, then a film of the next model.
-The models take turns, each going through its own films in order (films 1, 17, 33, 2, 18, 34 and
-on), and Full screen's left arrow walks back the same way. The number beside the title counts within the kind
+`pair`), the condensed film of the same `model`, then a film of the next model. The models take
+turns, each going through its own films in order (films 1, 17, 33, 2, 18, 34 and on), and once all
+three have had their turn the latent film comes, every tenth click: the seal of the one prompt
+all three were given. Full screen's left arrow walks back the same way. The number beside the title counts within the kind
 (7 of 48), so a film and its varnished version share it. Below the work and its words, the four kinds are named in that order,
 each with its count (48 films, 48 stills, 3 films, 1 film), and nothing hangs until one is chosen: a
 tap hangs that kind's works below, by chance like any series, and a second tap takes them down. The

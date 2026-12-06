@@ -21,9 +21,10 @@
    A link marked v-view goes to where the work in the frame was minted (an entry's view).
    A Better Version follows one image through its kinds instead (data-path="through" on the figure):
    Show another goes from a film to its own varnished version (the entry with the same pair), to the
-   condensed film of the same model, to the latent film, and then to a film of the next model: the
-   models take turns, each going through its own films in order. Back (the left arrow in Full
-   screen) walks the same path the other way. Its numbers count within each kind (12 of 48), so a
+   condensed film of the same model, and then to a film of the next model: the models take turns,
+   each going through its own films in order. Once all three have had their turn, the latent film
+   comes before the first model's next film. Back (the left arrow in Full screen) walks the same
+   path the other way. Its numbers count within each kind (12 of 48), so a
    film and its varnished version share one.
    The wall of the whole series below the frame (wall.js) can open any work here.
    The page address follows along (#slug), so any single work can be linked.
@@ -90,20 +91,24 @@
       } else if (d.kind === "latent" && !round) round = turns[turns.length - 1] || films;
     }
     function or(k, fallback) { return k >= 0 ? k : fallback; }
+    /* the latent film comes once every model has had its turn: after the last model's condensed film */
+    function latent() { return (byKind.latent || [-1])[0]; }
+    function lastModel(m) { return !models.length || m === models[models.length - 1]; }
     function nextOf(k) {
       var plain = (k + 1) % list.length, d = list[k];
       if (!through) return plain;
       if (d.kind === "better") return or(varnish(d.pair), plain);
       if (d.kind === "varnished") return or(condensed(modelOf(d.pair)), plain);
-      if (d.kind === "condensed") return or((byKind.latent || [-1])[0], plain);
+      if (d.kind === "condensed") return or(lastModel(d.model) ? latent() : film(turn(round, 1)), plain);
       return or(film(turns.length ? turn(round, 1) : round % films + 1), plain);
     }
     function prevOf(k) {
       var plain = (k - 1 + list.length) % list.length, d = list[k];
       if (!through) return plain;
       if (d.kind === "better") {
-        round = turns.length ? turn(d.pair, -1) : d.pair - 1 || films;
-        return or((byKind.latent || [-1])[0], plain);
+        var before = turns.length ? turn(d.pair, -1) : d.pair - 1 || films;
+        round = before;
+        return or(lastModel(modelOf(before)) ? latent() : condensed(modelOf(before)), plain);
       }
       if (d.kind === "varnished") return or(film(d.pair), plain);
       if (d.kind === "condensed") return or(varnish(round), plain);
