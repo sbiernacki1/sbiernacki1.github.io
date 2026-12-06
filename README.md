@@ -16,8 +16,11 @@ The pages are plain files, edited directly: nothing generates them. To change th
 - `check.py` checks the whole site before a commit: every file a page asks for is here, the front
   page's list and wall agree, Previous and Next run in order, every work page has its own share card,
   the `?v=` numbers match, no page says Buy or gives a price, no page but Elsewhere shows an email
-  address (and Elsewhere shows only the inquiry address), no new text has an em dash, and the front
-  page's search data still matches the site.
+  address (and Elsewhere shows only the inquiry address), no new text has an em dash, the front
+  page's search data still matches the site, and no picture or video carries words inside it, where
+  image tools often keep a prompt or settings (Metadata). `--never` adds words that must never
+  appear on the site; keep such words out of the repository, which is public, and give them only
+  when running it.
 - `share_card.py` draws a work's share card. `share_card.py --check` shows whether a machine draws
   them exactly as the site's were drawn.
 - `site_card.py` draws the site's own share card, from `site_card.html`.
@@ -66,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=19` at the end (`assets/site.css?v=19`). After
+Every page links to its stylesheet and scripts with `?v=20` at the end (`assets/site.css?v=20`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -93,8 +96,10 @@ to its part (`#witnessed`, `#remembered`, `#withheld`). The three are plain text
 The wall reads the `wall-data` block at the bottom of `index.html`: each work's title, its record line,
 its page, and a still about 800 pixels wide. A moving work also has a light, silent loop of its own
 frames (640 pixels wide, or the work's own size if smaller, as MP4 and WebM), with its first frame as
-the still. Nine works move on the wall: My Hand Without Me, Alien Invasion of Privacy, Self-Addressed,
-Ephemeron, UNBECOMING, PANOPTICISM, Process, Untitled (For Jo) and Deathbed. Loops play only while they are on
+the still. Ten works move on the wall: A Better Version, My Hand Without Me, Alien Invasion of Privacy,
+Self-Addressed, Ephemeron, UNBECOMING, PANOPTICISM, Process, Untitled (For Jo) and Deathbed. A Better
+Version's loop is its first film, begun at the film's 150-step frame, its cover, so the still is the
+picture the film is minted with; the frames and their order are the film's. Loops play only while they are on
 screen, and not at all for anyone whose device asks for less motion. Without JavaScript, the plain
 list above the block (`<ol class="index">`) shows instead, so keep the two in step.
 
@@ -153,6 +158,22 @@ or FRACTURE, as its token's metadata on Transient names it; the five whose owner
 show that GIF. The loops are made from the GIFs in Stephen's UNBECOMING folder, each the same file as
 the one the minted work loads, and fissured's loop is also the front page's. Owners can switch
 versions at any time, so when one does, that work's entry and its loop need changing to match.
+
+A Better Version has four kinds of work, in the order they are meant to be seen: 48 films (A Better
+Version of), 48 varnished stills, three condensed films and one latent film. The films and the
+varnished stills share one order, so each film and its varnished version sit in the same place in
+their kinds (`#better-7` and `#varnished-7`). Its wall keeps that order, since the order is part of
+the work (`data-kept` on its set); the sizes, places and leans are still by chance. Each kind's own
+words, as minted, show while one of its works is in the frame: they carry the kind
+(`data-work="varnished"`), and each entry names its `kind`. View on Transient Labs goes to the token
+of the work in the frame (an entry's `view`, on the link marked `v-view`). The token IDs run the kinds
+in reverse: A Latent Version of is token 1, A Condensed Version of 2 to 4, A Varnished Version of 5
+to 52, and A Better Version of 53 to 100, so a film's token is its varnished version's plus 48. The
+films hang on the wall as their covers, the 150-step frames, not as loops, so the wall stays light.
+The films and the condensed films play as copies 1152 pixels wide, every frame kept (H.264 at CRF 29,
+`-preset slow`); the latent film is small enough to play as minted, byte for byte, with its cover as
+the poster. Everything was made from the files as minted, and the files here are named only by kind
+and place (`better-7-1152.mp4`).
 
 ## Adding an image or a live work
 

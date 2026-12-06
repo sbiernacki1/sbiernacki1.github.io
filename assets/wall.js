@@ -2,7 +2,8 @@
    The works, hung by chance. On the front page they keep their order, newest first; under a series,
    chance decides the order too. Every visit draws a new hanging: which works share a row, how large each
    one is, where it sits in its share of the row, how far it leans, and how each title is written. Each
-   hanging comes from one number, its seed, so every layout is one of nine thousand.
+   hanging comes from one number, its seed, so every layout is one of nine thousand. A series whose
+   order is part of the work (a set marked data-kept, like A Better Version) keeps its order too.
    Nothing overlaps and nothing runs off the page: every title is measured from the widths of the very
    drawings it will be written with, before anything is placed.
    On the front page the wall holds every work, and on a wide screen it starts beside the bio. Under a
@@ -32,7 +33,7 @@
   function newSeed() { return 1000 + Math.floor(Math.random() * 9000); }
 
   /* ---------- the arrangement ---------- */
-  function arrange(items, fw, seed, home) {
+  function arrange(items, fw, seed, home, kept) {
     var R = rng(seed), last = {};
     function write(text) {
       /* each character takes one of its drawings, never the one it used last */
@@ -72,9 +73,10 @@
       return n;
     }
 
-    /* the front page keeps the works in their own order, newest first; a series is hung in any order */
+    /* the front page keeps the works in their own order, newest first; a series is hung in any order,
+       unless its order is part of the work */
     var list = items.slice();
-    if (!home) for (var s = list.length - 1; s > 0; s--) { var o = Math.floor(R() * (s + 1)), sw0 = list[s]; list[s] = list[o]; list[o] = sw0; }
+    if (!home && !kept) for (var s = list.length - 1; s > 0; s--) { var o = Math.floor(R() * (s + 1)), sw0 = list[s]; list[s] = list[o]; list[o] = sw0; }
     var narrow = fw < 700;
     var P = home
       ? (narrow ? { Lmin: 112, Lmax: fw * 0.7, fill: [0.6, 0.32], fsImg: [17, 3], fsTxt: [28, 10], drop: 24, gap: [22, 30], G: 14, inset: 0, edge: 8, lh: 1.12, lean: 2.5 }
@@ -326,6 +328,7 @@
       return x;
     });
     var wall = set.querySelector(".wall");
+    var kept = set.hasAttribute("data-kept");
     var seed = newSeed();
     function current() { return fig.seriesCurrent ? fig.seriesCurrent() : 0; }
     function mark() {
@@ -352,7 +355,7 @@
     }
     function render() {
       forget();
-      var L = arrange(items, main.clientWidth, seed, false);
+      var L = arrange(items, main.clientWidth, seed, false, kept);
       wall.style.height = L.height + "px";
       draw(wall, L.cells, pickCell);
       mark();

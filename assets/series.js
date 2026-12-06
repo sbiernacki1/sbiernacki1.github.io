@@ -16,6 +16,9 @@
    under the frame (its note), shown only while that work is in the frame.
    Words on the page that belong to one work carry its slug (data-work="fresnel") and show only
    while that work is in the frame: in Attestations, each work's attestation and its name in the link.
+   Words that belong to every work of one kind carry the kind instead (an entry's kind), as in
+   A Better Version, where each kind of work has its own description.
+   A link marked v-view goes to where the work in the frame was minted (an entry's view).
    The wall of the whole series below the frame (wall.js) can open any work here.
    The page address follows along (#slug), so any single work can be linked.
    Nothing is stored and nothing is sent. */
@@ -39,6 +42,7 @@
     var noted = list.some(function (d) { return d.note; });
     var note = noted && fig.parentNode ? fig.parentNode.querySelector(".media-note") : null;
     var words = document.querySelectorAll("[data-work]");
+    var views = document.querySelectorAll("a.v-view");
     var linked = !window.__PREVIEW__;
     var img = null, i = 0, lift = null;
 
@@ -159,7 +163,11 @@
       i = k;
       title.textContent = d.title;
       if (note) { if (d.note) note.textContent = d.note; note.hidden = !d.note; }
-      for (var w = 0; w < words.length; w++) words[w].hidden = words[w].getAttribute("data-work") !== d.slug;
+      for (var w = 0; w < words.length; w++) {
+        var key = words[w].getAttribute("data-work");
+        words[w].hidden = key !== d.slug && !(d.kind && key === d.kind);
+      }
+      if (d.view) for (var a = 0; a < views.length; a++) views[a].href = d.view;
       if (pos) pos.textContent = (k + 1) + " of " + list.length;
       if (follow && linked && window.history && history.replaceState) history.replaceState(null, "", "#" + d.slug);
       var n = list[(k + 1) % list.length], m = n.embed ? n.cover && n.still : n;

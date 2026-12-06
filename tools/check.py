@@ -8,7 +8,8 @@ each problem it finds, or "All good."
             stylesheets, the files listed in series-data and wall-data, url()s in stylesheets, and
             share images
   Works     the front page's list and its wall-data block name the same works, with the same titles
-            and record lines, in the same order, newest first; every work page is in them, and
+            and record lines, in the same order, newest first (no work comes after one made entirely
+            before it: a span like 2025–2026 counts both years); every work page is in them, and
             nothing else is
   Pager     Previous and Next walk through the works in that order: no Previous on the first, and
             the last one's Next goes to the Statement
@@ -22,6 +23,9 @@ each problem it finds, or "All good."
   Search    the front page's search data says only what the site says: the bio word for word, the
             portrait, and the profiles listed under Social and Art on Elsewhere (every link there
             but the email address)
+  Metadata  no picture or video carries words inside it, where image tools often keep a prompt or
+            settings: no text, EXIF or XMP in a PNG or JPEG, and no title, comment or other tag in an
+            MP4 or WebM, beyond the name of the program that wrote it (STAMP, below)
 
 --never adds words that must never appear on the site, as a regular expression. Keep such words out
 of this file and out of the repository, which is public.
@@ -29,6 +33,7 @@ Needs Python 3 with Pillow and beautifulsoup4."""
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 from urllib.parse import unquote, urljoin, urlparse
@@ -100,7 +105,7 @@ def check_files(files):
                 fig = blk.find_parent("figure")
                 b = urljoin(base, fig.get("data-base", "")) if fig else base
                 for d in json.loads(blk.string):
-                    for v in [d] + [d[k] for k in ("loop",) if isinstance(d.get(k), dict)]:
+                    for v in [d] + [d[k] for k in ("loop", "still") if isinstance(d.get(k), dict)]:
                         for k in ("src", "small", "poster", "video", "mp4", "webm"):
                             if isinstance(v.get(k), str):
                                 ref(f, v[k], b)
@@ -146,12 +151,12 @@ def check_works(files):
         say("Works", f"works/{slug}/ has a page but isn't on the front page")
     for slug in sorted({s_ for s_, _ in order} - set(pages)):
         say("Works", f"the front page lists works/{slug}/, which has no page")
-    years = [re.match(r"(\d{4})", m) for _, _, m in listed]
-    if all(years):
-        ys = [int(y.group(1)) for y in years]
+    spans = [re.match(r"(\d{4})(?:–(\d{4}))?", m) for _, _, m in listed]
+    if all(spans):
+        ys = [(int(y.group(1)), int(y.group(2) or y.group(1))) for y in spans]
         for i in range(1, len(ys)):
-            if ys[i] > ys[i - 1]:
-                say("Works", f"front page: {listed[i][1]} ({ys[i]}) comes after {listed[i - 1][1]} ({ys[i - 1]}); newest go first")
+            if ys[i][0] > ys[i - 1][1]:
+                say("Works", f"front page: {listed[i][1]} ({spans[i].group(0)}) comes after {listed[i - 1][1]} ({spans[i - 1].group(0)}); newest go first")
     return order
 
 
@@ -281,6 +286,119 @@ def check_search(files):
         say("Search", "the search data's links aren't the ones under Social and Art on Elsewhere, in order")
 
 
+# ---------- Metadata ----------
+# the one kind of words a file may carry: the name of the program that wrote it (ffmpeg's, or ezgif's note)
+STAMP = re.compile(r"\s*(Lav[cf][\d.]+|GIF (?:edited|optimized) with https://ezgif\.com/\S*)\s*\Z")
+
+
+def stamp(raw):
+    return bool(STAMP.match(raw.rstrip(b"\0").decode("utf-8", "replace")))
+
+
+def png_words(b):
+    out, i = [], 8
+    while i + 8 <= len(b):
+        n, t = struct.unpack(">I4s", b[i:i + 8])
+        if t in (b"tEXt", b"zTXt", b"iTXt", b"eXIf"):
+            out.append(t.decode())
+        if t == b"IEND":
+            break
+        i += 12 + n
+    return out
+
+
+def jpeg_words(b):
+    out, i = [], 2
+    while i + 4 <= len(b) and b[i] == 0xFF and b[i + 1] not in (0xD9, 0xDA):
+        n = struct.unpack(">H", b[i + 2:i + 4])[0]
+        kind = {0xE1: "EXIF or XMP", 0xED: "IPTC", 0xFE: "a comment"}.get(b[i + 1])
+        if kind and not (b[i + 1] == 0xFE and stamp(b[i + 4:i + 2 + n])):
+            out.append(kind)
+        i += 2 + n
+    return out
+
+
+def mp4_words(b, i=0, end=None):
+    """the boxes that hold words: iTunes-style tags (©nam, ©cmt, desc and the rest), keys, XMP"""
+    out, end = [], len(b) if end is None else end
+    while i + 8 <= end:
+        n, t = struct.unpack(">I4s", b[i:i + 8])
+        head = 8
+        if n == 1:
+            n, head = struct.unpack(">Q", b[i + 8:i + 16])[0], 16
+        elif n == 0:
+            n = end - i
+        if n < head:
+            break
+        name = t.decode("latin-1")
+        if name in ("moov", "trak", "mdia", "minf", "stbl", "udta", "ilst"):
+            out += mp4_words(b, i + head, i + n)
+        elif name == "meta":
+            out += mp4_words(b, i + head + 4, i + n)
+        elif name in ("uuid", "keys", "XMP_"):
+            out.append(name)
+        elif name in ("desc", "ldes", "titl", "auth", "cprt") or name.startswith("\xa9"):
+            value = b[i + head + 16:i + n] if b[i + head + 4:i + head + 8] == b"data" else b[i + head:i + n]
+            if name != "\xa9too" and not stamp(value):
+                out.append(name)
+        i += n
+    return out
+
+
+def webm_words(b):
+    """Matroska: a Title, or any tag but the writing program's name and the length"""
+    def vint(i, keep):
+        first = b[i]
+        n = 1
+        while n <= 8 and not first & (0x80 >> (n - 1)):
+            n += 1
+        v = first & (0xFF >> n) if not keep else first
+        for k in range(1, n):
+            v = (v << 8) | b[i + k]
+        return v, n
+
+    out = []
+    def walk(i, end):
+        while i < end and i < len(b):
+            eid, a = vint(i, True)
+            size, s = vint(i + a, False)
+            body = i + a + s
+            if eid in (0x18538067, 0x1549A966, 0x1254C367, 0x7373):  # Segment, Info, Tags, Tag
+                walk(body, min(body + size, len(b)))
+            elif eid == 0x7BA9:
+                out.append("a title")
+            elif eid == 0x67C8:  # a SimpleTag: its name (45A3) and its words (4487)
+                parts, j = {}, body
+                while j < min(body + size, len(b)):
+                    cid, ca = vint(j, True)
+                    csize, cs = vint(j + ca, False)
+                    parts[cid] = b[j + ca + cs:j + ca + cs + csize]
+                    j += ca + cs + csize
+                name = parts.get(0x45A3, b"").decode("utf-8", "replace").upper()
+                if name not in ("ENCODER", "DURATION", "HANDLER_NAME", "VENDOR_ID", "MAJOR_BRAND", "MINOR_VERSION",
+                                "COMPATIBLE_BRANDS") and not stamp(parts.get(0x4487, b"")):
+                    out.append("a tag, " + name)
+            i = body + size  # anything else, the pictures included, is passed over whole
+
+    try:
+        walk(0, len(b))
+    except IndexError:
+        pass
+    return out
+
+
+def check_metadata(files):
+    read_as = {".png": png_words, ".jpg": jpeg_words, ".jpeg": jpeg_words, ".mp4": mp4_words, ".m4v": mp4_words,
+               ".mov": mp4_words, ".webm": webm_words}
+    for f in files:
+        how = read_as.get(os.path.splitext(f)[1].lower())
+        if how:
+            with open(os.path.join(ROOT, f), "rb") as fh:
+                found = how(fh.read())
+            if found:
+                say("Metadata", f"{f} carries words inside it ({', '.join(sorted(set(found)))}): save it again without them")
+
+
 def main(args):
     never = []
     while "--never" in args:
@@ -296,6 +414,7 @@ def main(args):
     check_words(files, never)
     check_dashes(files)
     check_search(files)
+    check_metadata(files)
     for p in problems:
         print(p)
     pages = sum(f.endswith(".html") for f in files)
