@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=23` at the end (`assets/site.css?v=23`). After
+Every page links to its stylesheet and scripts with `?v=24` at the end (`assets/site.css?v=24`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -162,7 +162,11 @@ versions at any time, so when one does, that work's entry and its loop need chan
 A Better Version has four kinds of work, in the order they are meant to be seen: 48 films (A Better
 Version of), 48 varnished stills, three condensed films and one latent film. The films and the
 varnished stills share one order, so each film and its varnished version sit in the same place in
-their kinds (`#better-7` and `#varnished-7`). Below the work and its words, the four kinds are named in that order,
+their kinds (`#better-7` and `#varnished-7`). Show another follows one image through the kinds
+(`data-path="through"` on its figure): a film, its own varnished version (the entry with the same
+`pair`), the condensed film of the same `model`, the latent film, then the next film, and Full
+screen's left arrow walks back the same way. The number beside the title counts within the kind
+(7 of 48), so a film and its varnished version share it. Below the work and its words, the four kinds are named in that order,
 each with its count (48 films, 48 stills, 3 films, 1 film), and nothing hangs until one is chosen: a
 tap hangs that kind's works below, by chance like any series, and a second tap takes them down. The
 kinds are buttons with `data-kind` in the set; with them there, wall.js hangs one kind at a time,

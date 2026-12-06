@@ -57,6 +57,8 @@
       if (next) next.click();
       return;
     }
+    /* back the way the series goes forward (series.js), when it says how */
+    if (fig.seriesBack) { fig.seriesBack(); return; }
     var k = fig.seriesCurrent ? fig.seriesCurrent() : 0, e, to = (k - 1 + count) % count;
     try { e = new CustomEvent("series:show", { detail: { index: to } }); }
     catch (x) { e = document.createEvent("CustomEvent"); e.initCustomEvent("series:show", false, false, { index: to }); }

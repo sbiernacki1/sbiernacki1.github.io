@@ -19,6 +19,11 @@
    Words that belong to every work of one kind carry the kind instead (an entry's kind), as in
    A Better Version, where each kind of work has its own description.
    A link marked v-view goes to where the work in the frame was minted (an entry's view).
+   A Better Version follows one image through its kinds instead (data-path="through" on the figure):
+   Show another goes from a film to its own varnished version (the entry with the same pair), to the
+   condensed film of the same model, to the latent film, and then to the next film. Back (the left
+   arrow in Full screen) walks the same path the other way. Its numbers count within each kind
+   (12 of 48), so a film and its varnished version share one.
    The wall of the whole series below the frame (wall.js) can open any work here.
    The page address follows along (#slug), so any single work can be linked.
    Nothing is stored and nothing is sent. */
@@ -45,6 +50,49 @@
     var views = document.querySelectorAll("a.v-view");
     var linked = !window.__PREVIEW__;
     var img = null, i = 0, lift = null;
+
+    /* the path through one image: kinds by name, films and varnished stills by pair, condensed films by model */
+    var through = fig.getAttribute("data-path") === "through";
+    var byKind = {}, round = 0;
+    list.forEach(function (d, k) { if (d.kind) (byKind[d.kind] = byKind[d.kind] || []).push(k); });
+    var films = (byKind.better || []).length;
+    function find(kind, test) {
+      var a = byKind[kind] || [];
+      for (var j = 0; j < a.length; j++) if (test(list[a[j]])) return a[j];
+      return -1;
+    }
+    function film(n) { return find("better", function (d) { return d.pair === n; }); }
+    function varnish(n) { return find("varnished", function (d) { return d.pair === n; }); }
+    function condensed(m) { return find("condensed", function (d) { return d.model === m; }); }
+    function modelOf(n) { var f = film(n); return f < 0 ? 0 : list[f].model; }
+    /* the work in the frame decides which film's path we are on (round): a film or its varnished
+       version is that film's; a condensed film opened on its own is the first of its model's; the
+       latent film opened on its own ends the last film's path */
+    function onPath(d) {
+      if (!through) return;
+      if (d.kind === "better" || d.kind === "varnished") round = d.pair;
+      else if (d.kind === "condensed" && modelOf(round) !== d.model) {
+        var first = find("better", function (f) { return f.model === d.model; });
+        round = first < 0 ? 0 : list[first].pair;
+      } else if (d.kind === "latent" && !round) round = films;
+    }
+    function or(k, fallback) { return k >= 0 ? k : fallback; }
+    function nextOf(k) {
+      var plain = (k + 1) % list.length, d = list[k];
+      if (!through) return plain;
+      if (d.kind === "better") return or(varnish(d.pair), plain);
+      if (d.kind === "varnished") return or(condensed(modelOf(d.pair)), plain);
+      if (d.kind === "condensed") return or((byKind.latent || [-1])[0], plain);
+      return or(film(round % films + 1), plain);
+    }
+    function prevOf(k) {
+      var plain = (k - 1 + list.length) % list.length, d = list[k];
+      if (!through) return plain;
+      if (d.kind === "better") { round = d.pair - 1 || films; return or((byKind.latent || [-1])[0], plain); }
+      if (d.kind === "varnished") return or(film(d.pair), plain);
+      if (d.kind === "condensed") return or(varnish(round), plain);
+      return or(condensed(modelOf(round)), plain);
+    }
 
     function place(node) {
       while (frame.firstChild) frame.removeChild(frame.firstChild);
@@ -101,6 +149,7 @@
 
     function show(k, follow) {
       var d = list[k];
+      onPath(d);
       if (lift) lift();
       if ((d.embed || remote(d)) && window.__PREVIEW__) {
         var ph = document.createElement("div");
@@ -168,9 +217,12 @@
         words[w].hidden = key !== d.slug && !(d.kind && key === d.kind);
       }
       if (d.view) for (var a = 0; a < views.length; a++) views[a].href = d.view;
-      if (pos) pos.textContent = (k + 1) + " of " + list.length;
+      if (pos) {
+        var kin = through && d.kind ? byKind[d.kind] : null;
+        pos.textContent = kin ? (kin.indexOf(k) + 1) + " of " + kin.length : (k + 1) + " of " + list.length;
+      }
       if (follow && linked && window.history && history.replaceState) history.replaceState(null, "", "#" + d.slug);
-      var n = list[(k + 1) % list.length], m = n.embed ? n.cover && n.still : n;
+      var n = list[nextOf(k)], m = n.embed ? n.cover && n.still : n;
       if (m && m.src && n !== d && !((n.embed || remote(m)) && window.__PREVIEW__)) load(new Image(), m);
       var e;
       try { e = new CustomEvent("series:change", { detail: { index: k } }); }
@@ -178,7 +230,9 @@
       fig.dispatchEvent(e);
     }
 
-    function step() { if (list.length > 1) show((i + 1) % list.length, true); }
+    function step() { if (list.length > 1) show(nextOf(i), true); }
+    /* one step back along the same way (Full screen's left arrow, view.js) */
+    fig.seriesBack = function () { if (list.length > 1) show(prevOf(i), true); };
 
     /* the wall below asks for a particular work */
     fig.addEventListener("series:show", function (e) {
