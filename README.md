@@ -130,7 +130,7 @@ Vestige's "Tap or click to start. The work listens through your microphone.", Al
 Privacy's "Tap or click a camera to open it.", and UNBECOMING's "Move a cursor or finger over the
 work." In a series the line belongs to the works it is true of (an entry's `note` in its `series-data`)
 and shows only while one of them is in the frame: UNBECOMING's live works have it, its five GIF
-versions don't.
+versions don't. A Better Version uses the same place for each kind's words (below).
 
 Attestations carries each work's own words, copied exactly from the description in its token (only
 the apostrophes are set the site's way). Nothing of it shows under the frame: the whole attestation
@@ -164,8 +164,10 @@ Version of), 48 varnished stills, three condensed films and one latent film. The
 varnished stills share one order, so each film and its varnished version sit in the same place in
 their kinds (`#better-7` and `#varnished-7`). Its wall keeps that order, since the order is part of
 the work (`data-kept` on its set); the sizes, places and leans are still by chance. Each kind's own
-words, as minted, show while one of its works is in the frame: they carry the kind
-(`data-work="varnished"`), and each entry names its `kind`. View on Transient Labs goes to the token
+words, as minted, sit under the frame in pencil, like the label beside a work on a wall: its line,
+then its spec line. They show while one of its works is in the frame: they carry the kind
+(`data-work="varnished"`), and each entry names its `kind`. The words beside the frame are the
+series' own. View on Transient Labs goes to the token
 of the work in the frame (an entry's `view`, on the link marked `v-view`). The token IDs run the kinds
 in reverse: A Latent Version of is token 1, A Condensed Version of 2 to 4, A Varnished Version of 5
 to 52, and A Better Version of 53 to 100, so a film's token is its varnished version's plus 48. The
