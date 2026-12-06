@@ -21,9 +21,10 @@
    A link marked v-view goes to where the work in the frame was minted (an entry's view).
    A Better Version follows one image through its kinds instead (data-path="through" on the figure):
    Show another goes from a film to its own varnished version (the entry with the same pair), to the
-   condensed film of the same model, to the latent film, and then to the next film. Back (the left
-   arrow in Full screen) walks the same path the other way. Its numbers count within each kind
-   (12 of 48), so a film and its varnished version share one.
+   condensed film of the same model, to the latent film, and then to a film of the next model: the
+   models take turns, each going through its own films in order. Back (the left arrow in Full
+   screen) walks the same path the other way. Its numbers count within each kind (12 of 48), so a
+   film and its varnished version share one.
    The wall of the whole series below the frame (wall.js) can open any work here.
    The page address follows along (#slug), so any single work can be linked.
    Nothing is stored and nothing is sent. */
@@ -65,6 +66,18 @@
     function varnish(n) { return find("varnished", function (d) { return d.pair === n; }); }
     function condensed(m) { return find("condensed", function (d) { return d.model === m; }); }
     function modelOf(n) { var f = film(n); return f < 0 ? 0 : list[f].model; }
+    /* the films take turns by model: the first film of each model, in the models' order, then the
+       second of each, and so on (pairs 1, 17, 33, 2, 18, 34 and on to 48) */
+    var byModel = {}, models = [], turns = [];
+    (byKind.better || []).forEach(function (k) {
+      var d = list[k];
+      if (!byModel[d.model]) { byModel[d.model] = []; models.push(d.model); }
+      byModel[d.model].push(d.pair);
+    });
+    for (var t = 0; turns.length < films && t < films; t++) {
+      models.forEach(function (m) { if (t < byModel[m].length) turns.push(byModel[m][t]); });
+    }
+    function turn(n, by) { return turns[(turns.indexOf(n) + by + turns.length) % turns.length]; }
     /* the work in the frame decides which film's path we are on (round): a film or its varnished
        version is that film's; a condensed film opened on its own is the first of its model's; the
        latent film opened on its own ends the last film's path */
@@ -74,7 +87,7 @@
       else if (d.kind === "condensed" && modelOf(round) !== d.model) {
         var first = find("better", function (f) { return f.model === d.model; });
         round = first < 0 ? 0 : list[first].pair;
-      } else if (d.kind === "latent" && !round) round = films;
+      } else if (d.kind === "latent" && !round) round = turns[turns.length - 1] || films;
     }
     function or(k, fallback) { return k >= 0 ? k : fallback; }
     function nextOf(k) {
@@ -83,12 +96,15 @@
       if (d.kind === "better") return or(varnish(d.pair), plain);
       if (d.kind === "varnished") return or(condensed(modelOf(d.pair)), plain);
       if (d.kind === "condensed") return or((byKind.latent || [-1])[0], plain);
-      return or(film(round % films + 1), plain);
+      return or(film(turns.length ? turn(round, 1) : round % films + 1), plain);
     }
     function prevOf(k) {
       var plain = (k - 1 + list.length) % list.length, d = list[k];
       if (!through) return plain;
-      if (d.kind === "better") { round = d.pair - 1 || films; return or((byKind.latent || [-1])[0], plain); }
+      if (d.kind === "better") {
+        round = turns.length ? turn(d.pair, -1) : d.pair - 1 || films;
+        return or((byKind.latent || [-1])[0], plain);
+      }
       if (d.kind === "varnished") return or(film(d.pair), plain);
       if (d.kind === "condensed") return or(varnish(round), plain);
       return or(condensed(modelOf(round)), plain);
