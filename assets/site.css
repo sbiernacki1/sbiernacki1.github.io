@@ -267,7 +267,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .work-title { font-size: clamp(40px, 5vw, 76px); line-height: 1.05; text-wrap: balance; }
 /* the count keeps its place but stays unseen until the visitor has been with the work a full minute (light.js) */
 .count { display: none; color: var(--pencil); }
-.js .count { display: block; visibility: hidden; opacity: 0; transition: opacity 1.6s ease, visibility 0s linear 1.6s; }
+.js .count { display: block; margin: -10px 0; visibility: hidden; opacity: 0; transition: opacity 1.6s ease, visibility 0s linear 1.6s; }
 .js .count.is-on { visibility: visible; opacity: 1; transition: opacity 1.6s ease; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); margin-right: 9px; vertical-align: 1px; }
 .spec { color: var(--pencil); }
