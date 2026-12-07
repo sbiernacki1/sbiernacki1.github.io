@@ -254,8 +254,8 @@ links on its neighbors.
 The last work's Next link goes to the Statement, so a walk through the works ends there.
 
 Give it a share card: add a line for it to `CARDS` in `tools/share_card.py` and run
-`python3 tools/share_card.py <page>`. Its page asks for the card as the others do, with the same `?v=`
-number, and with an `og:image:alt` that describes the picture: the title of the work shown, then what
+`python3 tools/share_card.py <page>`. Its page asks for the card as the others do, with `?v=2`,
+and with an `og:image:alt` that describes the picture: the title of the work shown, then what
 it shows. A moving work's loop for the walls comes from `python3 tools/loop.py`. Then run
 `python3 tools/check.py`.
 
@@ -352,7 +352,8 @@ When a work's page is shared, on X or in a message, the card shows the work: `as
 1200 × 630, the whole artwork on the paper color beside its title in the hand, never cropped, with the
 footer's bar of the day under the name. Moving works use one clear frame. The live works use the picture
 the front page hangs for them, except UNBECOMING, whose card shows the work its page opens on. Work pages
-are titled "Deathbed by Stephen Biernacki". Pages ask for the cards as `<page>.jpg?v=2`.
+are titled "Deathbed by Stephen Biernacki". Pages ask for the cards as `<page>.jpg?v=2`, or a higher
+number where a card has been drawn again since.
 
 The front page, the Statement, Elsewhere and the not-found page use the site's own card,
 `assets/og.png`: the name in the hand across the colors the site takes through one day, from midnight
