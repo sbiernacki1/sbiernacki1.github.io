@@ -263,6 +263,13 @@ Every work with a page is on the front page, and only those: the rest of what is
 away on Elsewhere (Verse, Objkt and the others).
 A page with no words (Ephemeron, Process) simply has none: the frame and the record.
 
+## Collecting
+
+Under the Art links, Elsewhere says in Stephen's hand: "You can collect my work on these sites." It is the
+only place the site says the work can be collected, and it stays true whatever sells, so it never needs
+changing. The work pages say nothing about what is for sale: their links say View, because a listing can
+sell or end without the site knowing.
+
 ## Updates by email
 
 Elsewhere ends with Updates: an email field and Subscribe. The updates are Stephen's HEY World
