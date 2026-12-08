@@ -265,10 +265,11 @@ A page with no words (Ephemeron, Process) simply has none: the frame and the rec
 
 ## Collecting
 
-Under the Art links, Elsewhere says in Stephen's hand: "You can collect my work on these sites." It is the
-only place the site says the work can be collected, and it stays true whatever sells, so it never needs
-changing. The work pages say nothing about what is for sale: their links say View, because a listing can
-sell or end without the site knowing.
+At the top of the Art links, beside Art (under it on a phone), Elsewhere says in Fragment Mono, like the
+page's other descriptions: "You can collect my work on these sites." It is the only place the site says
+the work can be collected, and it stays true whatever sells, so it never needs changing. The work pages
+say nothing about what is for sale: their links say View, because a listing can sell or end without the
+site knowing.
 
 ## Updates by email
 

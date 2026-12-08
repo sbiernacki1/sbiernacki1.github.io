@@ -358,9 +358,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .elsewhere .entry + .entry { margin-top: clamp(1.5rem, 3vw, 2.1rem); }
 .elsewhere .entry .f { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.15; }
 .elsewhere .entry .m { overflow-wrap: anywhere; }
-/* under the art links, in his hand: the one place the site says the work can be collected. It stays true
-   whatever sells, so it never needs changing. */
-.collect { margin-top: clamp(1.5rem, 3vw, 2.1rem); }
+/* above the links it speaks of, in the page's small type like its other descriptions: beside Art on a
+   computer, and on a phone under it, set apart as one link is from the next. The one place the site says
+   the work can be collected. It stays true whatever sells, so it never needs changing. */
+.collect { margin-top: clamp(1.5rem, 3vw, 2.1rem); color: var(--pencil); }
+@media (min-width: 60rem) { .collect { margin-top: 0; } }
 /* updates by email: a field and Subscribe. Nothing leaves the page until Subscribe is pressed, and then
    the address goes to HEY World, which sends the confirmation and the updates (see the README) */
 .sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 22px; margin-top: 0.9rem; max-width: 34rem; }
