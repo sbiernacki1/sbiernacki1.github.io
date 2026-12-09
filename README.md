@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=32` at the end (`assets/site.css?v=32`). After
+Every page links to its stylesheet and scripts with `?v=33` at the end (`assets/site.css?v=33`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -249,16 +249,23 @@ gives it, eased a little faster or slower when it drifts and moved when it's far
 over together and the latent film changes color each time they do: it holds each color for exactly one
 film, and the condensed films give each of the seal's 64 characters a turn one film long. So every copy
 here keeps every frame; check a new copy's frame count before it goes up. The wall right around the latent
-film glows with its color at that moment (read from the film itself as it plays, `--lit`), as light from a
-screen does: a bright color glows, a dark one casts nothing.
+film glows with its color at that moment, as light from a screen does: a bright color glows, a dark one
+casts nothing. The latent film holds one flat color a turn, so its 64 colors are in the room's data (`lit`,
+read from the film with ffmpeg in BT.709; `litStill` for its still), and the glow takes this turn's color
+from the film's own time, or the clock while it loads. Nothing reads the film's pixels, and only the glow
+is restyled, once a turn (`--lit` on the glow alone).
 
 The 48 films play from one film that holds them all, `room-films.mp4` (1856 x 960, each film whole in a
 tile of 216 x 144), and each is drawn into its place: one film to fetch and play instead of 48, so a phone
 can keep up and the films can't drift apart. `room-films.jpg` holds their 150-step frames and
 `room-varnished.jpg` the varnished stills, the same way. `tools/room_media.py` makes all three from the
 copies here; run it again if any of them change. The condensed films and the latent film play from their
-own copies. Only what is on screen plays. With reduced motion, the films show their 150-step frames and the
-long films their stills.
+own copies. Only what is on screen plays. While the walls move (a swipe, an arrow, the wheel), no long film
+starts, loads, or jumps, so the movement has the phone to itself; 160 ms after they stop, the long film on
+screen starts in step with the clock, and 600 ms after that, if they haven't moved again, the long films on
+the walls either side load their first bytes (`preload="metadata"`, no seeking), so they start quickly when
+you reach them. The walking line reads where you are from the scroll position alone; the walls' centers and
+the view's size are kept whenever the room is laid out, so nothing else is measured while the walls move. With reduced motion, the films show their 150-step frames and the long films their stills.
 
 The room's card shows `room-1600.jpg`, its three long walls hung by kind with their stills
 (`a-better-version-room` in `tools/share_card.py`). A page within a work's asks for a card of its own,

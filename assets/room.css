@@ -2,8 +2,9 @@
    A Better Version, in one room (works/a-better-version/room/, room.js). Its own experience: museum-red walls,
    a dark floor, plain cream lettering, and none of the site's furniture. The room is drawn in centimeters times
    --s, the pixels to a centimeter, which room.js sets for the view. The walls never change color; only the wall
-   right around the latent film glows with it (--lit, its color at this moment), as a screen lights a wall. */
-@property --lit { syntax: "<color>"; inherits: true; initial-value: #000; }
+   right around the latent film glows with it (--lit, its color this turn, set on the glow alone), as a screen
+   lights a wall. */
+@property --lit { syntax: "<color>"; inherits: false; initial-value: #000; }
 :root {
   --red: #7a2a25;          /* the walls */
   --deep: #5b1d1a;         /* the room beyond them, and the bar */
@@ -11,11 +12,10 @@
   --vinyl: #f2eadb;        /* lettering */
   --quiet: rgba(242, 234, 219, 0.62);
   --line: rgba(242, 234, 219, 0.16);
-  --lit: #000; --s: 1;
+  --s: 1;
   --walk: 44px;            /* walking, the band under the walls that holds the walking line */
   --type: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: dark;
-  transition: --lit 0.15s linear;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -53,7 +53,7 @@ body {
 }
 .room-floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--s) * var(--fh) * 1px); background: var(--floor); }
 /* the latent film lights the wall around it, as light does: a bright color glows, a dark one casts nothing */
-.room-glow { pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 42%, transparent), transparent); }
+.room-glow { pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 42%, transparent), transparent); transition: --lit 0.15s linear; }
 
 .room-work, .room-label, .room-glow, .room-entry, .room-text { position: absolute; left: calc(var(--s) * (var(--x) + var(--dx, 0)) * 1px); top: calc(var(--s) * var(--y) * 1px); }
 /* Each wall is composed in its middle. A wall's lettering (--lab, its size; --gap, one gutter) stands above the

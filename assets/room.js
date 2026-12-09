@@ -22,6 +22,10 @@
    and the latent film changes color each time they do. The wall right around the latent film glows with its
    color, as light from a screen does; the rest of the room stays as it is.
 
+   Swiping comes first: while the walls move, no long film starts, loads, or jumps, and nothing is measured but
+   the scroll position. When they stop, the film on screen starts in step, and then the long films beside it
+   get ready.
+
    The 48 films play from one film that holds them all (room-films.mp4, made by tools/room_media.py), each drawn
    into its place. Only what is on screen plays. With reduced motion, the films show their 150-step frames and the
    long films their stills. A work opens up close in the room, in step with the clock, and In pairs it opens with
@@ -161,7 +165,7 @@
       m.preload = kind === "latent" ? "auto" : "none";
       m.poster = M + src.poster;
       m.setAttribute("data-src", M + src.video);
-      m.addEventListener("loadedmetadata", function () { sync(m, LONG); });
+      m.addEventListener("loadedmetadata", function () { if (!m.paused) sync(m, LONG); });
       m.addEventListener("seeked", learned);
     }
     longs[key] = m;
@@ -175,6 +179,7 @@
     var aim = want(d), off = v.currentTime - aim;
     off = ((off + d / 2) % d + d) % d - d / 2;          // how far ahead of the clock it is, the short way round
     if (Math.abs(off) > 0.3) {
+      if (swiping && d === LONG) return;                 // a long film jumps once the walls stop moving
       /* far off: jump, aimed ahead by as long as this film's last jump took */
       v.playbackRate = 1;
       v._jump = window.performance.now();
@@ -201,22 +206,24 @@
     }
   }
 
-  /* ---------- the glow around the latent film: its color at this moment ---------- */
-  var lat = long("latent", 1), probe = el("canvas"), lit = "";
-  probe.width = probe.height = 4;
-  var pg = probe.getContext("2d", { willReadFrequently: true });
+  /* ---------- the glow around the latent film: its color at this moment ----------
+     The latent film holds one flat color a turn, 64 turns of one film's length. Its colors are in the room's data
+     (D.lit, read from the film; D.litStill for its still), so the glow follows the film's own time, or the clock
+     while it loads, without reading the film's pixels. Only the glow is restyled, once a turn. */
+  var lat = long("latent", 1), glowK = -2;
   function light() {
-    if (lat.tagName === "VIDEO" ? lat.readyState < 2 : !(lat.complete && lat.naturalWidth)) return;
-    try {
-      pg.drawImage(lat, 0, 0, 4, 4);
-      var d = pg.getImageData(0, 0, 4, 4).data, r = 0, g = 0, b = 0;
-      for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-      var c = "rgb(" + Math.round(r / 16) + " " + Math.round(g / 16) + " " + Math.round(b / 16) + ")";
-      if (c !== lit) { lit = c; html.style.setProperty("--lit", c); }
-    } catch (x) {}
+    var k = -1, c = D.litStill;
+    if (!calm) {
+      var t = lat.readyState >= 2 && !lat.paused && !lat.seeking ? lat.currentTime : want(LONG);
+      k = Math.floor(t / LEN) % D.lit.length;
+      c = D.lit[k];
+    }
+    if (k === glowK) return;
+    glowK = k;
+    var gs = room.querySelectorAll(".room-glow");
+    for (var i = 0; i < gs.length; i++) gs[i].style.setProperty("--lit", c);
   }
-  if (calm) lat.addEventListener("load", light);
-  else window.setInterval(function () { if (!document.hidden && lat._seen) light(); }, 80);
+  if (!calm) window.setInterval(function () { if (!document.hidden && lat._seen) light(); }, 100);
 
   window.setInterval(function () {
     if (document.hidden) return;
@@ -234,7 +241,8 @@
     for (var k in longs) {
       var v = longs[k];
       var on = shown && (open ? v === borrowed : v._seen && v.isConnected);
-      if (on) start(v, LONG); else if (!v.paused) v.pause();
+      if (on) { if (open || !swiping || !v.paused) start(v, LONG); }   // starting, loading, and seeking wait for the walls to stop
+      else if (!v.paused) v.pause();
     }
     solos.forEach(function (v) { if (shown) start(v, LEN); else v.pause(); });
   }
@@ -429,6 +437,9 @@
       go(i, true);
     }
     walkAt();
+    glowK = -2;
+    light();
+    ready();
   }
 
   /* ---------- as large as the screen allows, for each way of seeing ---------- */
@@ -481,6 +492,8 @@
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     }
     redraw();
+    place();
+    walkS = "";
     walkAt();
   }
   function band() { return parseFloat(getComputedStyle(room).getPropertyValue("--walk")) || 0; }
@@ -501,9 +514,39 @@
     if (see === "close" && b.width > r.width) left = view.scrollLeft + b.left - r.left - 16;
     view.scrollTo({ left: Math.max(0, left), behavior: now || calm ? "auto" : "smooth" });
   }
+  /* where you are, read from the scroll position alone: the walls' centers and the view's size are kept by place()
+     whenever the room is laid out, so nothing else is measured while the walls move */
+  var viewW = 1, viewEnd = 0;
+  function place() {
+    for (var i = 0; i < plan.length; i++) plan[i]._cx = plan[i].offsetLeft + plan[i].offsetWidth / 2;
+    viewW = view.clientWidth || 1;
+    viewEnd = view.scrollWidth - view.clientWidth;
+  }
+  function here() {
+    if (!plan.length) return 0;
+    if (see === "wall") return Math.max(0, Math.min(plan.length - 1, Math.round(view.scrollLeft / viewW)));
+    var mid = view.scrollLeft + viewW / 2, best = 0, bd = Infinity;
+    for (var i = 0; i < plan.length; i++) { var d = Math.abs(plan[i]._cx - mid); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+
+  /* swiping: while the walls move, no long film starts, loads, or jumps, so the swipe has the phone to itself; once
+     they stop, what's on screen starts, and the long films on the walls either side load their first bytes */
+  var swiping = false, settleT = 0, readyT = 0;
+  function settle() { swiping = false; wake(); readyT = window.setTimeout(ready, 600); }
+  function ready() {
+    if (calm || see === "all" || swiping) return;
+    var i = here();
+    for (var j = i - 1; j <= i + 1; j++) {
+      if (!plan[j]) continue;
+      var vs = plan[j].querySelectorAll("video[data-src]");
+      for (var n = 0; n < vs.length; n++) if (!vs[n].getAttribute("src")) { vs[n].preload = "metadata"; vs[n].src = vs[n].getAttribute("data-src"); }
+    }
+  }
+
   /* walking: which wall, of how many, and a step either way, as an arrow key or a swipe would take */
   var walkEl = room.querySelector(".room-walk"), walkN = walkEl.querySelector(".walk-n");
-  var walkB = walkEl.querySelector(".walk-back"), walkO = walkEl.querySelector(".walk-on"), walkRaf = 0;
+  var walkB = walkEl.querySelector(".walk-back"), walkO = walkEl.querySelector(".walk-on"), walkRaf = 0, walkS = "";
   function walkBy(by) {
     if (see === "wall") go(current() + by);
     else view.scrollBy({ left: by * view.clientWidth * 0.7, behavior: calm ? "auto" : "smooth" });
@@ -511,14 +554,21 @@
   function walkAt() {
     walkEl.hidden = see === "all";
     if (see === "all" || !plan.length) return;
-    var t = (current() + 1) + " of " + plan.length, end = view.scrollWidth - view.clientWidth;
-    if (walkN.textContent !== t) walkN.textContent = t;
-    var back = view.scrollLeft > 1, on = view.scrollLeft < end - 1, f = document.activeElement;
+    var x = view.scrollLeft, t = (here() + 1) + " of " + plan.length;
+    var back = x > 1, on = x < viewEnd - 1, s = t + back + on;
+    if (s === walkS) return;                        // nothing written unless something changed
+    walkS = s;
+    walkN.textContent = t;
     walkB.style.visibility = back ? "" : "hidden";
     walkO.style.visibility = on ? "" : "hidden";
+    var f = document.activeElement;
     if (f === walkB && !back) walkO.focus(); else if (f === walkO && !on) walkB.focus();
   }
   view.addEventListener("scroll", function () {
+    swiping = true;
+    window.clearTimeout(settleT);
+    window.clearTimeout(readyT);
+    settleT = window.setTimeout(settle, 160);
     if (!walkRaf) walkRaf = window.requestAnimationFrame(function () { walkRaf = 0; walkAt(); });
   }, { passive: true });
   walkB.addEventListener("click", function () { walkBy(-1); });
