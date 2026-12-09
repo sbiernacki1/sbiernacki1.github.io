@@ -12,6 +12,7 @@
   --quiet: rgba(242, 234, 219, 0.62);
   --line: rgba(242, 234, 219, 0.16);
   --lit: #000; --s: 1;
+  --walk: 44px;            /* walking, the band under the walls that holds the walking line */
   --type: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: dark;
   transition: --lit 0.15s linear;
@@ -39,11 +40,11 @@ body {
 .see-all .room-slide, .see-close .room-slide { display: contents; }
 /* One wall: a wall at a time, the next a swipe away */
 .see-wall .room-view { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-.see-wall .room-walls { display: flex; height: 100%; }
+.see-wall .room-walls { display: flex; height: calc(100% - var(--walk)); }
 .see-wall .room-slide { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; scroll-snap-stop: always; }
 /* Up close: the walls at full height, one after another, to walk along */
 .see-close .room-view { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
-.see-close .room-walls { display: flex; align-items: center; width: max-content; height: 100%; gap: calc(var(--s) * 40px); padding: 0 calc(var(--s) * 40px); }
+.see-close .room-walls { display: flex; align-items: center; width: max-content; height: calc(100% - var(--walk)); gap: calc(var(--s) * 40px); padding: 0 calc(var(--s) * 40px); }
 
 /* ---------- walls: flat red, standing on a dark floor ---------- */
 .room-wall {
@@ -55,6 +56,14 @@ body {
 .room-glow { pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 42%, transparent), transparent); }
 
 .room-work, .room-label, .room-glow, .room-entry, .room-text { position: absolute; left: calc(var(--s) * (var(--x) + var(--dx, 0)) * 1px); top: calc(var(--s) * var(--y) * 1px); }
+/* Each wall is composed in its middle. A wall's lettering (--lab, its size; --gap, one gutter) stands above the
+   works; the works come down by half of the lettering and its gap (1cap is the height of the lettering's capitals,
+   in its own size), so from the top of the capitals to the bottom of the works is in the middle of the wall. */
+.room-wall { --lab: 0px; --gap: 0px; }
+.room-wall.lh { --lab: max(11px, calc(var(--s) * 11px)); --gap: calc(var(--s) * 12px); }
+.room-wall.lb { --lab: max(10px, calc(var(--s) * 5.5px)); --gap: calc(var(--s) * 12px); }
+.room.bare .room-wall, .room.tiny .room-wall { --lab: 0px; --gap: 0px; }   /* no lettering: the works alone, in the middle */
+.room-work, .room-glow { font-size: var(--lab); top: calc(var(--s) * var(--y) * 1px + (1cap + var(--gap)) / 2); }
 .room-work, .room-glow { width: calc(var(--s) * var(--iw) * 1px); height: calc(var(--s) * var(--ih) * 1px); }
 .room-work { display: block; background: #111; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
 .room-work canvas, .room-work video, .room-work img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
@@ -65,17 +74,19 @@ body {
 @media (hover: hover) { .room-work:hover { outline: 1px solid var(--vinyl); outline-offset: 2px; } }
 .room-film { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 
-/* lettering on the walls, like vinyl, in the regular weight: the box is trimmed to the capitals and the
-   baseline, and centered on its line, halfway between the top of the wall and the works (room.js) */
+/* lettering on the walls, like vinyl, in the regular weight: its box trimmed to the capitals and the baseline,
+   the baseline one gutter above the works */
 .room-label {
-  margin: 0; white-space: nowrap; line-height: 1; text-box: trim-both cap alphabetic; transform: translateY(-50%);
+  margin: 0; white-space: nowrap; line-height: 1; text-box: trim-both cap alphabetic; font-size: var(--lab);
+  top: calc(var(--s) * var(--y) * 1px + (1cap + var(--gap)) / 2 - var(--gap)); transform: translateY(-100%);
   font-weight: 400; pointer-events: none;
 }
-.room-label.head { font-size: max(11px, calc(var(--s) * 11px)); letter-spacing: 0.01em; }
-.room-label.bay { font-size: max(10px, calc(var(--s) * 5.5px)); }
+.room-label.head { letter-spacing: 0.01em; }
 .room.tiny .room-label { visibility: hidden; }
 .room.bare .room-label { display: none; }            /* Labels: Off */
 .room-entry, .room-text { width: calc(var(--s) * var(--iw) * 1px); }
+/* the words of the entrance and the thread, in the middle of the wall, from the first line's capitals to the last line's baseline */
+.room-entry, .room-text { text-box: trim-both cap alphabetic; transform: translateY(-50%); }
 .room-entry p, .room-text p { margin: 0; }
 .room-entry .who { font-size: calc(var(--s) * 12px); font-weight: 500; }
 .room-entry .what { margin-top: 0.25em; font-size: calc(var(--s) * 27px); font-weight: 700; line-height: 1.1; letter-spacing: -0.005em; }
@@ -109,19 +120,37 @@ body {
   .room-set { gap: 12px; }
 }
 
+/* ---------- walking: which wall, of how many, and a step either way ---------- */
+.room-walk {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--walk); z-index: 1; pointer-events: none;
+  display: flex; justify-content: center; align-items: center; gap: 20px;
+  font-size: 13px; line-height: 1; color: var(--quiet); font-variant-numeric: tabular-nums;
+}
+.room-walk[hidden] { display: none; }
+.walk-n { min-width: 5.2em; text-align: center; text-box: trim-both cap alphabetic; }
+.room-walk button {
+  pointer-events: auto; display: flex; align-items: center; color: var(--vinyl); background: none; border: 0; border-radius: 0;
+  padding: 14px 16px; margin: -14px -16px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+/* the arrows are drawn, so their middle is exact in any typeface: level with the middle of the count's figures */
+.room-walk svg, .near-step svg { display: block; width: 19px; height: 11.4px; fill: none; stroke: currentColor; stroke-width: 1.25px; stroke-linejoin: miter; }
+.room-walk path, .near-step path { vector-effect: non-scaling-stroke; }
+
 /* ---------- a work up close, and In pairs, its pair ---------- */
 .room-near {
   position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
-  padding: calc(52px + env(safe-area-inset-top, 0px)) 4vw calc(36px + env(safe-area-inset-bottom, 0px)); background: var(--red);
+  --edge: calc(52px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)));
+  padding: var(--edge) 4vw; background: var(--red);
 }
 .room-near[hidden] { display: none; }
-.near-body { display: flex; align-items: flex-start; justify-content: center; gap: 3vw; width: 100%; }
-.near-fig { margin: 0; width: min(100%, calc((100vh - 170px) * 1.5)); width: min(100%, calc((100dvh - 170px) * 1.5)); }
-.near-body.two .near-fig { width: min(45vw, calc((100vh - 170px) * 1.5)); width: min(45vw, calc((100dvh - 170px) * 1.5)); }
+.near-body { display: flex; align-items: flex-start; justify-content: center; gap: 3vw; width: 100%; transform: translateY(calc(var(--cap, 0px) / 2)); }
+/* the work as large as leaves room for its caption on both sides of the middle line */
+.near-fig { margin: 0; width: min(100%, calc((100vh - 2 * var(--edge) - 66px) * 1.5)); width: min(100%, calc((100dvh - 2 * var(--edge) - 66px) * 1.5)); }
+.near-body.two .near-fig { width: min(45vw, calc((100vh - 2 * var(--edge) - 66px) * 1.5)); width: min(45vw, calc((100dvh - 2 * var(--edge) - 66px) * 1.5)); }
 @media (max-aspect-ratio: 1 / 1) {
   /* a tall screen: the pair one above the other */
   .near-body.two { flex-direction: column; align-items: center; gap: 22px; }
-  .near-body.two .near-fig { width: min(92vw, calc((100vh - 260px) * 0.75)); width: min(92vw, calc((100dvh - 260px) * 0.75)); }
+  .near-body.two .near-fig { width: min(92vw, calc((100vh - 2 * var(--edge) - 156px) * 0.75)); width: min(92vw, calc((100dvh - 2 * var(--edge) - 156px) * 0.75)); }
 }
 .near-frame { position: relative; aspect-ratio: 3 / 2; background: #111; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 .near-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
@@ -135,7 +164,8 @@ body {
 }
 .near-x { top: calc(14px + env(safe-area-inset-top, 0px)); right: 18px; font-size: 13px; padding: 8px 0; }
 .near-x:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.near-step { top: 50%; transform: translateY(-50%); font-size: 26px; line-height: 1; padding: 14px 10px; color: var(--quiet); }
+.near-step { top: 50%; transform: translateY(-50%); display: flex; align-items: center; padding: 16px 10px; color: var(--quiet); }
+.near-step svg { width: 26px; height: 15.6px; stroke-width: 1.4px; }   /* drawn, so the arrows are level with the middle of the work */
 .near-step:hover { color: var(--vinyl); }
 .near-step.prev { left: max(4px, calc(2vw - 10px)); }
 .near-step.next { right: max(4px, calc(2vw - 10px)); }

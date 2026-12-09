@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=31` at the end (`assets/site.css?v=31`). After
+Every page links to its stylesheet and scripts with `?v=32` at the end (`assets/site.css?v=32`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -216,18 +216,31 @@ varnished still, a model to a wall with its condensed film, the latent film apar
 wall at a time, each as large as the screen allows, the next a swipe, an arrow key, or a turn of the
 wheel away), or Up close (the walls at full height, to walk along). A screen too narrow for the long walls
 (under 700 pixels across, a phone) gets shorter walls, one group to a wall, and opens on One wall;
-anything wider opens on Everything. Labels: On as the room opens, or Off for the works alone. The labels
-are the names of the kinds, lettered on the walls in the regular weight, each halfway between the top of
-the wall and the top of the works it names, so there is as much wall above its capitals as below its
-baseline. The entrance wall and the thread stay either way, and screen readers always hear each group's
-name. Chance sets the order once a visit, one order a model, so each film and its
-varnished still hold the same place in their groups, and In pairs keep it.
+anything wider opens on Everything. Walking (One wall, Up close), a line under the walls says which wall
+you're at, of how many (3 of 15), with an arrow either side that steps as an arrow key or a swipe would;
+the arrows are drawn, not typed, so they sit level with the count in any typeface. Labels: On as the room
+opens, or Off for the works alone. The labels are the names of the kinds, lettered on the walls in the
+regular weight. The entrance wall and the thread stay either way, and screen readers always hear each
+group's name. Chance sets the order once a visit, one order a model, so each film and its varnished still
+hold the same place in their groups, and In pairs keep it.
+
+Every wall is composed in its middle. A label stands one gutter (12 cm, the space between the films)
+above the works it names, and the label and the works together sit halfway between the top of the wall
+and the floor, measured from the top of the label's capitals to the bottom of the works, so there is as
+much wall above as below. All the works on a wall share one middle line, whatever their size. With Labels
+off, the works alone sit in the middle. The entrance wall and the thread's walls hold their words in the
+middle the same way, from the first line's capitals to the last line's baseline. In One wall and Up close
+the walls sit in the middle of the room above the walking line. Measured in Chromium in every hanging,
+every way of seeing, and Labels on and off, at the sizes of two phones, a tablet, a laptop, and a computer:
+every wall, every block of words, the walking line's count, and a work up close, each within a tenth of a
+pixel.
 
 The models go unnamed: their Model traits appear nowhere on the room, and the space between the groups is
 enough. Screen readers alone hear them, as the first, second, and third model in token order (films 53 to
 68, 69 to 84, and 85 to 100). A work opens up close in the room, larger and still on the clock, with its
 kind, its place in the kind (7 of 48), and View on Verse for its token; In pairs it opens with its pair,
-each with its own link. Arrows or a swipe walk to the next in the order they hang, and Close or Esc
+each with its own link. The work itself sits in the middle of the screen, level with the arrows, its
+caption hanging below. Arrows or a swipe walk to the next in the order they hang, and Close or Esc
 returns. A new tab still opens a work on the series page (`../#better-7`).
 
 Every film runs on one clock. A film is 296 frames at 24 a second, and the condensed films and the latent

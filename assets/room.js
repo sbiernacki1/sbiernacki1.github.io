@@ -27,7 +27,13 @@
    long films their stills. A work opens up close in the room, in step with the clock, and In pairs it opens with
    its pair.
 
-   Labels: On, or Off for the works alone. Off takes away the lettering that names the works on the walls; the
+   Every wall is composed in its middle. Lettering stands one gutter (12 cm) above the works it names, and the
+   lettering and the works together sit halfway between the top of the wall and the floor, so there is as much
+   wall above the capitals as below the works; all the works on a wall share one middle line. The entrance wall
+   and the thread's walls hold their words in the middle the same way. Walking (One wall, Up close), a line under
+   the walls says which wall you're at, of how many, with a step either way.
+
+   Labels: On, or Off for the works alone, which then sit in the middle by themselves. Off takes away the lettering that names the works on the walls; the
    entrance wall and the thread stay, and screen readers still hear each group's name. Nothing is stored and
    nothing is sent. */
 (function () {
@@ -48,13 +54,12 @@
 
   /* sizes in centimeters, as if hung: a film and its varnished still are the same size */
   var WK = { w: 64, h: 64 * 2 / 3, gap: 12 }, BIG = { w: 192, h: 128 }, LAT = { w: 330, h: 220 };
-  var WALL = { h: 290, floor: 26, side: 44, mid: 60, eye: 150, gap: 10, col: 14 }, H = WALL.h + WALL.floor;
+  var WALL = { h: 290, floor: 26, side: 44, mid: 60, gap: 10, col: 14 }, H = WALL.h + WALL.floor;
   var GW = 4 * WK.w + 3 * WK.gap, GH = 4 * WK.h + 3 * WK.gap;
   var PAIR = { w: 2 * WK.w + 8, col: 30 };                        // a film and its varnished still, 8 cm apart
   var PW = 4 * PAIR.w + 3 * PAIR.col, PW2 = 2 * PAIR.w + PAIR.col;  // sixteen pairs, or eight on a short wall
-  var LY = WALL.h - 30 - LAT.h;                                   // the latent film hangs low and large
   var ENTRY = 420, TEXT = 280;                                    // the entrance wall, and a wall of text
-  function top(h) { return WALL.h - WALL.eye - h / 2; }           // the top of something centered at eye height
+  function top(h) { return (WALL.h - h) / 2; }   // the top of something in the middle of the wall; room.css lowers the works by half their lettering
 
   /* chance: one order a model, for its films and its varnished stills alike */
   function shuffle(a) {
@@ -311,7 +316,7 @@
     if (kind === "film" || kind === "print") return { kind: kind, m: m, w: GW, y: top(GH), name: K[kind] };
     if (kind === "pairs") return { kind: kind, m: m, half: half, w: half == null ? PW : PW2, y: top(GH), name: BOTH };
     if (kind === "condensed") return { kind: kind, m: m, w: BIG.w, y: top(BIG.h), name: K.condensed };
-    return { kind: "latent", w: LAT.w, y: LY, name: K.latent };
+    return { kind: "latent", w: LAT.w, y: top(LAT.h), name: K.latent };
   }
   function hangBay(s, b, x) {
     if (b.kind === "film" || b.kind === "print") grid(s, b.kind, b.m, x);
@@ -322,15 +327,16 @@
       s.appendChild(work("latent", 1, x, b.y, LAT.w, LAT.h, entry({ kind: "latent", n: 1 })));
     }
   }
-  /* one wall: its groups side by side, lettered once for the wall or once for each group. The lettering sits
-     halfway between the top of the wall and the top of the works it names, so there is as much wall above its
-     capitals as below its baseline (room.css centers it on that line). */
+  /* one wall: its groups side by side, lettered once for the wall (lh) or once for each group (lb). Each label is
+     placed by its group's middle line; room.css stands it one gutter above the works and sets the two together in
+     the middle of the wall, measured from the label's capitals to the bottom of the works. */
   function build1(bays, name, heads, named) {
     var s = wall(0, name), x = WALL.side;
+    if (heads) s.classList.add("lh"); else if (named) s.classList.add("lb");
     bays.forEach(function (b, i) {
       if (i) x += WALL.mid + (b.kind === "latent" ? 20 : 0);
-      if (heads && (i === 0 || (b.kind === "latent" && heads === "split"))) s.appendChild(label("head", b.name, x, b.y / 2));
-      if (named) s.appendChild(label("bay", b.name, x, b.y / 2));
+      if (heads && (i === 0 || (b.kind === "latent" && heads === "split"))) s.appendChild(label("head", b.name, x, b.y));
+      if (named) s.appendChild(label("bay", b.name, x, b.y));
       hangBay(s, b, x);
       x += b.w;
     });
@@ -348,12 +354,12 @@
   }
   function entrance() {                             // on a phone a little narrower, so its words come out larger
     var w = narrow ? 340 : ENTRY, s = wall(w, null);
-    words(s, WALL.side, 62, w - 2 * WALL.side, "room-entry", [["who", D.entry.who], ["what", D.entry.what], ["line", T.entry]]);
+    words(s, WALL.side, WALL.h / 2, w - 2 * WALL.side, "room-entry", [["who", D.entry.who], ["what", D.entry.what], ["line", T.entry]]);
     return s;
   }
   function text(paras) {                            // a wall of the thread, read up close
     var s = wall(TEXT, null);
-    words(s, 36, 58, TEXT - 72, "room-text", paras.map(function (p) { return ["", p]; }));
+    words(s, 36, WALL.h / 2, TEXT - 72, "room-text", paras.map(function (p) { return ["", p]; }));
     return s;
   }
 
@@ -422,6 +428,7 @@
       if (keep) for (var j = 0; j < plan.length; j++) if (plan[j]._key === keep) { i = j; break; }
       go(i, true);
     }
+    walkAt();
   }
 
   /* ---------- as large as the screen allows, for each way of seeing ---------- */
@@ -429,7 +436,7 @@
     body.classList.remove("see-all", "see-wall", "see-close");
     body.classList.add("see-" + see);
     seeB.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-see") === see ? "true" : "false"); });
-    var vw = view.clientWidth, vh = view.clientHeight, pad = Math.max(10, Math.min(28, vw * 0.03));
+    var vw = view.clientWidth, vh = view.clientHeight - (see === "all" ? 0 : band()), pad = Math.max(10, Math.min(28, vw * 0.03));
     var ws = plan.map(function (w) { return w._w; }), s;
     plan.forEach(function (w) { w.style.gridColumn = w.style.gridRow = ""; w.style.removeProperty("--s"); w._s = 0; });
     walls.style.gridTemplateColumns = "";
@@ -474,7 +481,9 @@
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     }
     redraw();
+    walkAt();
   }
+  function band() { return parseFloat(getComputedStyle(room).getPropertyValue("--walk")) || 0; }
 
   /* where you are along the walls, and going to a wall */
   function current() {
@@ -492,6 +501,29 @@
     if (see === "close" && b.width > r.width) left = view.scrollLeft + b.left - r.left - 16;
     view.scrollTo({ left: Math.max(0, left), behavior: now || calm ? "auto" : "smooth" });
   }
+  /* walking: which wall, of how many, and a step either way, as an arrow key or a swipe would take */
+  var walkEl = room.querySelector(".room-walk"), walkN = walkEl.querySelector(".walk-n");
+  var walkB = walkEl.querySelector(".walk-back"), walkO = walkEl.querySelector(".walk-on"), walkRaf = 0;
+  function walkBy(by) {
+    if (see === "wall") go(current() + by);
+    else view.scrollBy({ left: by * view.clientWidth * 0.7, behavior: calm ? "auto" : "smooth" });
+  }
+  function walkAt() {
+    walkEl.hidden = see === "all";
+    if (see === "all" || !plan.length) return;
+    var t = (current() + 1) + " of " + plan.length, end = view.scrollWidth - view.clientWidth;
+    if (walkN.textContent !== t) walkN.textContent = t;
+    var back = view.scrollLeft > 1, on = view.scrollLeft < end - 1, f = document.activeElement;
+    walkB.style.visibility = back ? "" : "hidden";
+    walkO.style.visibility = on ? "" : "hidden";
+    if (f === walkB && !back) walkO.focus(); else if (f === walkO && !on) walkB.focus();
+  }
+  view.addEventListener("scroll", function () {
+    if (!walkRaf) walkRaf = window.requestAnimationFrame(function () { walkRaf = 0; walkAt(); });
+  }, { passive: true });
+  walkB.addEventListener("click", function () { walkBy(-1); });
+  walkO.addEventListener("click", function () { walkBy(1); });
+
   function seeAs(to) {
     if (to === see) return;
     var key = see === "all" ? "entry" : plan[current()]._key;
@@ -556,7 +588,13 @@
     if (two) { nearBody.appendChild(figure("film", w.n)); nearBody.appendChild(figure("print", w.n)); }
     else nearBody.appendChild(figure(w.kind, w.n));
     near.setAttribute("aria-label", (two ? BOTH : K[w.kind]) + (w.kind === "latent" ? "" : ", " + w.n + " of " + (two ? COUNT.film : COUNT[w.kind])));
+    level();
     wake();
+  }
+  /* the work in the middle of the screen, level with the arrows; its caption hangs below it */
+  function level() {
+    var c = nearBody.querySelector(".near-cap");
+    nearBody.style.setProperty("--cap", (c ? c.getBoundingClientRect().height + parseFloat(getComputedStyle(c).marginTop) : 0).toFixed(1) + "px");
   }
   function open(i, from) {
     opener = from;
@@ -606,8 +644,7 @@
     e.preventDefault();
     var f = document.activeElement;
     if (f && f.closest && f.closest(".room-bar")) f.blur();   // walking the room, not the bar
-    if (see === "wall") go(current() + by);
-    else view.scrollBy({ left: by * view.clientWidth * 0.7, behavior: calm ? "auto" : "smooth" });
+    walkBy(by);
   });
   var lastWheel = 0;
   view.addEventListener("wheel", function (e) {
@@ -643,6 +680,7 @@
   function isNarrow() { return view.clientWidth < 700; }
   var pending = 0, lastW = 0, lastH = 0;
   window.addEventListener("resize", function () {
+    if (!near.hidden) level();
     window.clearTimeout(pending);
     pending = window.setTimeout(function () {
       if (view.clientWidth === lastW && view.clientHeight === lastH) return;
