@@ -1,27 +1,31 @@
 /* room.js
-   A Better Version, in one room: all one hundred works hung at once on walls drawn to scale, the way they would
-   hang in a room, behind an entrance wall with the title. Its own experience, with nothing of the site around it
-   but one way back to the series page.
+   A Better Version, in one room: all one hundred works hung at once on red walls drawn to scale, the way they
+   would hang in a museum, behind an entrance wall with the title. Its own experience, with nothing of the site
+   around it but one way back to the series page.
 
-   Hang: by kind (the films, then the varnished stills, then the condensed films and the latent film) or by model
-   (each model's films, condensed film, and varnished stills together, the latent film apart). The models go
-   unnamed; screen readers hear them as the first, second, and third model, in token order. Chance sets the order
-   once a visit, one order a model, so each film and its varnished still hold the same place in their groups.
-   A link ending in #by-model opens on the second hanging.
-   See: Everything (the whole room at once), One wall (a wall at a time, the next a swipe or an arrow key away),
-   or Up close (the walls at full height, to walk along). A screen too narrow for the room's long walls gets
-   shorter ones, a group to a wall, and opens on One wall.
+   Hang: By kind (the films, then the varnished stills, then the condensed films and the latent film), By model
+   (each model's films, condensed film, and varnished stills together, the latent film apart), or In pairs (each
+   film beside its varnished still, a model to a wall with its condensed film, the latent film apart). The models
+   go unnamed; screen readers hear them as the first, second, and third model, in token order. Chance sets the
+   order once a visit, one order a model, so each film and its varnished still hold the same place in their
+   groups. A link ending in #by-model or #in-pairs opens on that hanging.
+   See: Everything (the whole room at once), One wall (a wall at a time, the next a swipe, an arrow key, or a turn
+   of the wheel away), or Up close (the walls at full height, to walk along). A screen too narrow for the long
+   walls gets shorter ones, a group to a wall, and opens on One wall.
+
+   The room's words are the X thread that introduced the series: its first post on the entrance wall, and when
+   you walk the room (One wall, Up close), each later post on a wall of its own before the works it describes
+   (By kind), ending on its last line. Everything is an overview, too far away to read them.
 
    One clock for every film. A film is 296 frames at 24 a second; the condensed films and the latent film are 64
    times that long. Each film shows the moment the visitor's clock gives it, so the films all start over together
-   and the latent film changes color each time they do. The latent film is the room's light: the walls, the floor,
-   and the up-close view take a little of its color, so the change shows wherever you look. It keeps playing off
-   screen for that reason.
+   and the latent film changes color each time they do. The wall right around the latent film glows with its
+   color, as light from a screen does; the rest of the room stays as it is.
 
    The 48 films play from one film that holds them all (room-films.mp4, made by tools/room_media.py), each drawn
-   into its place. Only what is on screen plays. With reduced motion, the films show their 150-step frames, the
-   long films their stills, and the light holds still. A work opens up close in the room, in step with the clock.
-   Nothing is stored and nothing is sent. */
+   into its place. Only what is on screen plays. With reduced motion, the films show their 150-step frames and the
+   long films their stills. A work opens up close in the room, in step with the clock, and In pairs it opens with
+   its pair. Nothing is stored and nothing is sent. */
 (function () {
   "use strict";
   var room = document.querySelector(".room");
@@ -32,8 +36,8 @@
   var view = room.querySelector(".room-view"), walls = room.querySelector(".room-walls");
   var hangB = [].slice.call(document.querySelectorAll("[data-hang]"));
   var seeB = [].slice.call(document.querySelectorAll("[data-see]"));
-  var near = document.querySelector(".room-near");
-  var M = D.media, A = D.atlas, K = D.kinds;
+  var near = document.querySelector(".room-near"), nearBody = near.querySelector(".near-body");
+  var M = D.media, A = D.atlas, K = D.kinds, T = D.texts;
   var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var LEN = D.frames / D.fps, LONG = LEN * D.turns;
 
@@ -41,8 +45,10 @@
   var WK = { w: 64, h: 64 * 2 / 3, gap: 12 }, BIG = { w: 192, h: 128 }, LAT = { w: 330, h: 220 };
   var WALL = { h: 290, floor: 26, side: 44, mid: 60, eye: 150, gap: 10, col: 14 }, H = WALL.h + WALL.floor;
   var GW = 4 * WK.w + 3 * WK.gap, GH = 4 * WK.h + 3 * WK.gap;
+  var PAIR = { w: 2 * WK.w + 8, col: 30 };                        // a film and its varnished still, 8 cm apart
+  var PW = 4 * PAIR.w + 3 * PAIR.col, PW2 = 2 * PAIR.w + PAIR.col;  // sixteen pairs, or eight on a short wall
   var LY = WALL.h - 30 - LAT.h;                                   // the latent film hangs low and large
-  var ENTRY = 380;                                                // the entrance wall
+  var ENTRY = 420, TEXT = 280;                                    // the entrance wall, and a wall of text
   function top(h) { return WALL.h - WALL.eye - h / 2; }           // the top of something centered at eye height
 
   /* chance: one order a model, for its films and its varnished stills alike */
@@ -60,6 +66,7 @@
   var COUNT = { film: MODELS * D.per, print: MODELS * D.per, condensed: MODELS };
   var SLUG = { film: "better-", print: "varnished-", condensed: "condensed-" };
   var TOKEN = { film: 52, print: 4, condensed: 1 };              // a work's token is its number plus this; the latent film is 1
+  var BOTH = K.film + " and " + K.print;
 
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
   function at(e, x, y, w, h) {
@@ -79,7 +86,7 @@
 
   /* ---------- the stills and the films ---------- */
   var stills = { film: new Image(), print: new Image() };
-  var film = null, live = false, cells = [], longs = {}, solo = null, borrowed = null;
+  var film = null, live = false, cells = [], longs = {}, solos = [], borrowed = null;
   function from(n) {                                // where work n sits in the room's copies
     var i = n - 1;
     return [(i % A.cols) * A.cell[0] + A.pad, Math.floor(i / A.cols) * A.cell[1] + A.pad];
@@ -184,7 +191,7 @@
     }
   }
 
-  /* ---------- the latent film's light ---------- */
+  /* ---------- the glow around the latent film: its color at this moment ---------- */
   var lat = long("latent", 1), probe = el("canvas"), lit = "";
   probe.width = probe.height = 4;
   var pg = probe.getContext("2d", { willReadFrequently: true });
@@ -199,16 +206,16 @@
     } catch (x) {}
   }
   if (calm) lat.addEventListener("load", light);
-  else window.setInterval(function () { if (!document.hidden) light(); }, 80);
+  else window.setInterval(function () { if (!document.hidden && lat._seen) light(); }, 80);
 
   window.setInterval(function () {
     if (document.hidden) return;
     if (film && !film.paused) sync(film, LEN);
-    if (solo && !solo.paused) sync(solo, LEN);
+    solos.forEach(function (v) { if (!v.paused) sync(v, LEN); });
     for (var k in longs) { var v = longs[k]; if (v.tagName === "VIDEO" && !v.paused) sync(v, LONG); }
   }, 250);
 
-  /* ---------- only what is on screen plays (and the latent film, for its light) ---------- */
+  /* ---------- only what is on screen plays ---------- */
   function wake() {
     if (calm) return;
     var shown = !document.hidden, open = !near.hidden, any = false;
@@ -216,10 +223,10 @@
     if (any && shown) start(film, LEN); else if (!film.paused) film.pause();
     for (var k in longs) {
       var v = longs[k];
-      var on = shown && (v === lat || (open ? v === borrowed : v._seen && v.isConnected));
+      var on = shown && (open ? v === borrowed : v._seen && v.isConnected);
       if (on) start(v, LONG); else if (!v.paused) v.pause();
     }
-    if (solo) { if (shown) start(solo, LEN); else solo.pause(); }
+    solos.forEach(function (v) { if (shown) start(v, LEN); else v.pause(); });
   }
   var io = "IntersectionObserver" in window ? new window.IntersectionObserver(function (es) {
     es.forEach(function (e) {
@@ -231,9 +238,10 @@
   document.addEventListener("visibilitychange", function () { wake(); light(); });
 
   /* ---------- the walls ---------- */
-  var seq = [];                                     // the works in the order they hang, for walking up close
-  function work(kind, n, x, y, w, h) {
-    var a = el("a", "room-work " + kind), i = seq.length;
+  var seq = [];                                     // what opens up close, in the order it hangs
+  function entry(e) { seq.push(e); return seq.length - 1; }
+  function work(kind, n, x, y, w, h, i) {
+    var a = el("a", "room-work " + kind);
     a.href = D.series + "#" + (kind === "latent" ? "latent" : SLUG[kind] + n);
     a.setAttribute("aria-label", K[kind] + (kind === "latent" ? "" : ", " + n + " of " + COUNT[kind]));
     at(a, x, y, w, h);
@@ -254,7 +262,6 @@
       e.preventDefault();
       open(i, a);
     });
-    seq.push({ kind: kind, n: n });
     return a;
   }
   function label(cls, text, x, y) {
@@ -270,30 +277,44 @@
     s.style.setProperty("--h", H);
     s.style.setProperty("--fh", WALL.floor);
     s._w = w;
-    s.appendChild(el("div", "room-base"));
     s.appendChild(el("div", "room-floor"));
     return s;
   }
-  function grid(s, kind, m, x0) {                   // one model's sixteen, a group only screen readers name
-    var y0 = top(GH), g = el("div");
+  function group(s, name) {                         // a model's works, a group only screen readers name
+    var g = el("div");
     g.setAttribute("role", "group");
-    g.setAttribute("aria-label", NAMES[m] + ", " + K[kind]);
-    ORDER[m].forEach(function (n, i) {
-      g.appendChild(work(kind, n, x0 + (i % 4) * (WK.w + WK.gap), y0 + Math.floor(i / 4) * (WK.h + WK.gap), WK.w, WK.h));
-    });
+    g.setAttribute("aria-label", name);
     s.appendChild(g);
+    return g;
   }
-  function bay(kind, m) {                           // one model's group of one kind, or one long film
-    if (kind === "film" || kind === "print") return { kind: kind, m: m, w: GW, y: top(GH) };
-    if (kind === "condensed") return { kind: kind, m: m, w: BIG.w, y: top(BIG.h) };
-    return { kind: "latent", w: LAT.w, y: LY };
+  function grid(s, kind, m, x0) {
+    var y0 = top(GH), g = group(s, NAMES[m] + ", " + K[kind]);
+    ORDER[m].forEach(function (n, i) {
+      g.appendChild(work(kind, n, x0 + (i % 4) * (WK.w + WK.gap), y0 + Math.floor(i / 4) * (WK.h + WK.gap), WK.w, WK.h, entry({ kind: kind, n: n })));
+    });
+  }
+  function pairs(s, m, x0, half) {                  // each film beside its varnished still; on a short wall, eight of them
+    var y0 = top(GH), cols = half == null ? 4 : 2, list = half == null ? ORDER[m] : ORDER[m].slice(half * 8, half * 8 + 8);
+    var g = group(s, NAMES[m] + ", " + BOTH);
+    list.forEach(function (n, i) {
+      var x = x0 + (i % cols) * (PAIR.w + PAIR.col), y = y0 + Math.floor(i / cols) * (WK.h + WK.gap), j = entry({ kind: "pair", n: n });
+      g.appendChild(work("film", n, x, y, WK.w, WK.h, j));
+      g.appendChild(work("print", n, x + WK.w + 8, y, WK.w, WK.h, j));
+    });
+  }
+  function bay(kind, m, half) {                     // one group of one kind, or one long film
+    if (kind === "film" || kind === "print") return { kind: kind, m: m, w: GW, y: top(GH), name: K[kind] };
+    if (kind === "pairs") return { kind: kind, m: m, half: half, w: half == null ? PW : PW2, y: top(GH), name: BOTH };
+    if (kind === "condensed") return { kind: kind, m: m, w: BIG.w, y: top(BIG.h), name: K.condensed };
+    return { kind: "latent", w: LAT.w, y: LY, name: K.latent };
   }
   function hangBay(s, b, x) {
     if (b.kind === "film" || b.kind === "print") grid(s, b.kind, b.m, x);
-    else if (b.kind === "condensed") s.appendChild(work("condensed", b.m + 1, x, b.y, BIG.w, BIG.h));
+    else if (b.kind === "pairs") pairs(s, b.m, x, b.half);
+    else if (b.kind === "condensed") s.appendChild(work("condensed", b.m + 1, x, b.y, BIG.w, BIG.h, entry({ kind: "condensed", n: b.m + 1 })));
     else {
-      s.appendChild(at(el("div", "room-spill"), x - LAT.w / 2, b.y - LAT.h / 2, LAT.w * 2, LAT.h * 2));
-      s.appendChild(work("latent", 1, x, b.y, LAT.w, LAT.h));
+      s.appendChild(at(el("div", "room-glow"), x - LAT.w / 2, b.y - LAT.h / 2, LAT.w * 2, LAT.h * 2));
+      s.appendChild(work("latent", 1, x, b.y, LAT.w, LAT.h, entry({ kind: "latent", n: 1 })));
     }
   }
   /* one wall: its groups side by side, lettered at the top, or each named just above it */
@@ -301,65 +322,86 @@
     var s = wall(0, name), x = WALL.side;
     bays.forEach(function (b, i) {
       if (i) x += WALL.mid + (b.kind === "latent" ? 20 : 0);
-      if (heads && (i === 0 || (b.kind === "latent" && heads === "split"))) s.appendChild(label("head", K[b.kind], x, 7));
-      if (named) s.appendChild(label("bay", K[b.kind], x, b.y - 5));
+      if (heads && (i === 0 || (b.kind === "latent" && heads === "split"))) s.appendChild(label("head", b.name, x, 7));
+      if (named) s.appendChild(label("bay", b.name, x, b.y - 5));
       hangBay(s, b, x);
       x += b.w;
     });
     s._w = x + WALL.side;
     return s;
   }
-  function entrance() {
-    var s = wall(ENTRY, null), b = el("div", "room-entry");
-    s.classList.add("entry");
-    at(b, WALL.side, 70, ENTRY - 2 * WALL.side, 0);
-    [["who", D.entry.who], ["what", D.entry.what], ["line", D.entry.line]].forEach(function (p) {
+  function words(s, x, y, w, cls, paras) {
+    var b = at(el("div", cls), x, y, w, 0);
+    paras.forEach(function (p) {
       var t = el("p", p[0]);
       t.textContent = p[1];
       b.appendChild(t);
     });
     s.appendChild(b);
+  }
+  function entrance() {                             // on a phone a little narrower, so its words come out larger
+    var w = narrow ? 340 : ENTRY, s = wall(w, null);
+    words(s, WALL.side, 62, w - 2 * WALL.side, "room-entry", [["who", D.entry.who], ["what", D.entry.what], ["line", T.entry]]);
+    return s;
+  }
+  function text(paras) {                            // a wall of the thread, read up close
+    var s = wall(TEXT, null);
+    words(s, 36, 58, TEXT - 72, "room-text", paras.map(function (p) { return ["", p]; }));
     return s;
   }
 
-  var narrow = false, hang = location.hash === "#by-model" ? "model" : "kind", see = null, chosen = false, plan = [];
-  function order() {                                // the room's groups, in the hanging's order
-    var out = [], m;
+  var narrow = false, see = null, chosen = false, plan = [];
+  var hang = location.hash === "#by-model" ? "model" : location.hash === "#in-pairs" ? "pairs" : "kind";
+  function walls_() {
+    var P = [], walking = see !== "all", m;
+    function add(w, role, key) { w._role = role; w._key = key; P.push(w); }
+    function say(key, paras) { if (walking) add(text(paras), "text", key); }
+    function one(b, key) { add(build1([b], (b.m != null ? NAMES[b.m] + ", " : "") + b.name, true, false), "group", key); }
+    add(entrance(), "entry", "entry");
     if (hang === "kind") {
-      ["film", "print", "condensed"].forEach(function (k) { for (m = 0; m < MODELS; m++) out.push(bay(k, m)); });
+      ["film", "print"].forEach(function (k) {
+        say("t-" + k, [T[k]]);
+        if (narrow) for (m = 0; m < MODELS; m++) one(bay(k, m), k + m);
+        else add(build1([bay(k, 0), bay(k, 1), bay(k, 2)], K[k], true, false), "long", k);
+      });
+      say("t-condensed", [T.condensed]);
+      if (narrow) { for (m = 0; m < MODELS; m++) one(bay("condensed", m), "condensed" + m); one(bay("latent"), "latent"); }
+      else add(build1([bay("condensed", 0), bay("condensed", 1), bay("condensed", 2), bay("latent")], K.condensed + ", " + K.latent, "split", false), "long", "condensed");
+      say("t-end", [T.latent, T.end]);
+      if (!narrow) {
+        /* the three long walls are built to one length, each hung in its middle */
+        var longs_ = P.filter(function (w) { return w._role === "long"; });
+        var widest = Math.max.apply(null, longs_.map(function (w) { return w._w; }));
+        longs_.forEach(function (w) { w.style.setProperty("--dx", ((widest - w._w) / 2).toFixed(2)); w._w = widest; });
+      }
     } else {
-      for (m = 0; m < MODELS; m++) out.push(bay("film", m), bay("condensed", m), bay("print", m));
+      for (m = 0; m < MODELS; m++) {
+        if (hang === "model") {
+          if (narrow) { one(bay("film", m), "film" + m); one(bay("condensed", m), "condensed" + m); one(bay("print", m), "print" + m); }
+          else add(build1([bay("film", m), bay("condensed", m), bay("print", m)], NAMES[m], false, true), "long", "model" + m);
+        } else {
+          if (narrow) { one(bay("pairs", m, 0), "pairs" + m + "a"); one(bay("pairs", m, 1), "pairs" + m + "b"); one(bay("condensed", m), "condensed" + m); }
+          else add(build1([bay("pairs", m), bay("condensed", m)], NAMES[m], false, true), "long", "model" + m);
+        }
+      }
+      add(build1([bay("latent")], K.latent, true, false), narrow ? "group" : "side", "latent");
+      say("t-end", [T.end]);
     }
-    out.push(bay("latent"));
-    return out;
+    return P;
   }
-  function build() {
+  function build(keep) {
     if (!near.hidden) shut();
     if (io) io.disconnect();
-    cells = []; seq = []; plan = [entrance()];
-    var bs = order(), m;
-    if (narrow) {
-      /* a group to a wall, each wall lettered with its kind */
-      bs.forEach(function (b) { plan.push(build1([b], b.kind === "latent" ? K.latent : NAMES[b.m] + ", " + K[b.kind], true, false)); });
-    } else if (hang === "kind") {
-      plan.push(build1(bs.slice(0, 3), K.film, true, false));
-      plan.push(build1(bs.slice(3, 6), K.print, true, false));
-      plan.push(build1(bs.slice(6), K.condensed + ", " + K.latent, "split", false));
-      /* the three long walls are built to one length, each hung in its middle */
-      var widest = Math.max(plan[1]._w, plan[2]._w, plan[3]._w);
-      plan.slice(1).forEach(function (w) { w.style.setProperty("--dx", ((widest - w._w) / 2).toFixed(2)); w._w = widest; });
-    } else {
-      for (m = 0; m < MODELS; m++) plan.push(build1(bs.slice(3 * m, 3 * m + 3), NAMES[m], false, true));
-      plan.push(build1([bs[bs.length - 1]], K.latent, true, false));
-    }
+    cells = []; seq = [];
+    plan = walls_();
     walls.innerHTML = "";
     plan.forEach(function (w) {
       w.style.setProperty("--w", w._w);
+      [].forEach.call(w.querySelectorAll(".room-work"), function (a) { if (a._cell) a._cell.wall = w; });
       var sl = el("div", "room-slide");
       sl.appendChild(w);
       walls.appendChild(sl);
     });
-    plan.forEach(function (w) { [].forEach.call(w.querySelectorAll(".room-work"), function (a) { if (a._cell) a._cell.wall = w; }); });
     for (var k in longs) longs[k]._seen = false;
     layout();
     if (io) {
@@ -368,6 +410,11 @@
     }
     wake();
     hangB.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-hang") === hang ? "true" : "false"); });
+    if (see !== "all") {
+      var i = 0;
+      if (keep) for (var j = 0; j < plan.length; j++) if (plan[j]._key === keep) { i = j; break; }
+      go(i, true);
+    }
   }
 
   /* ---------- as large as the screen allows, for each way of seeing ---------- */
@@ -380,12 +427,11 @@
     plan.forEach(function (w) { w.style.gridColumn = w.style.gridRow = ""; w.style.removeProperty("--s"); w._s = 0; });
     walls.style.gridTemplateColumns = "";
     if (see === "all") {
-      var W, Hh;
       if (!narrow) {
-        /* the entrance on the left, the long walls one above another, and by model the latent film on the right */
-        var side = hang === "model" ? plan[plan.length - 1] : null, stack = plan.slice(1, side ? -1 : undefined);
-        W = ENTRY + WALL.col + Math.max.apply(null, stack.map(function (w) { return w._w; })) + (side ? WALL.col + side._w : 0);
-        Hh = stack.length * H + (stack.length - 1) * WALL.gap;
+        /* the entrance on the left, the long walls one above another, and a wall of its own for the latent film on the right */
+        var side = plan.filter(function (w) { return w._role === "side"; })[0], stack = plan.filter(function (w) { return w._role === "long"; });
+        var W = ENTRY + WALL.col + Math.max.apply(null, stack.map(function (w) { return w._w; })) + (side ? WALL.col + side._w : 0);
+        var Hh = stack.length * H + (stack.length - 1) * WALL.gap;
         walls.style.gridTemplateColumns = side ? "auto auto auto" : "auto auto";
         plan[0].style.gridColumn = "1"; plan[0].style.gridRow = "1 / span " + stack.length;
         stack.forEach(function (w, i) { w.style.gridColumn = "2"; w.style.gridRow = String(i + 1); });
@@ -441,55 +487,68 @@
   }
   function seeAs(to) {
     if (to === see) return;
-    var i = see === "all" || see == null ? 0 : current();
+    var key = see === "all" ? "entry" : plan[current()]._key;
+    var rebuild = (see === "all") !== (to === "all");   // the walls of text come and go with reading distance
     see = to;
     chosen = true;
-    layout();
-    if (see !== "all") go(i, true);
+    if (rebuild) build(key);
+    else { layout(); if (see !== "all") go(plan.map(function (w) { return w._key; }).indexOf(key), true); }
   }
 
-  /* ---------- a work up close ---------- */
-  var nearFrame = near.querySelector(".near-frame"), nearT = near.querySelector(".near-t"), nearN = near.querySelector(".near-n");
-  var nearV = near.querySelector(".near-v"), nearX = near.querySelector(".near-x");
-  var nearPrev = near.querySelector(".near-step.prev"), nearNext = near.querySelector(".near-step.next");
+  /* ---------- a work up close, and In pairs, its pair ---------- */
+  var nearX = near.querySelector(".near-x"), nearPrev = near.querySelector(".near-step.prev"), nearNext = near.querySelector(".near-step.next");
   var shown = -1, opener = null;
   function giveBack() {
     if (borrowed) { if (borrowed._home && borrowed._home.isConnected) borrowed._home.appendChild(borrowed); borrowed = null; }
-    if (solo) { solo.pause(); solo.removeAttribute("src"); try { solo.load(); } catch (x) {} solo = null; }
+    solos.forEach(function (v) { v.pause(); v.removeAttribute("src"); try { v.load(); } catch (x) {} });
+    solos = [];
+  }
+  function figure(kind, n) {
+    var f = el("figure", "near-fig"), fr = el("div", "near-frame"), cap = el("figcaption", "near-cap"), m;
+    if (kind === "film") {
+      if (calm) { m = el("img"); m.alt = ""; m.src = M + "better-" + n + "-800.jpg"; }
+      else {
+        m = videoEl();
+        m.poster = M + "better-" + n + "-poster.jpg";
+        m.src = M + "better-" + n + "-1152.mp4";
+        m.addEventListener("loadedmetadata", function () { sync(m, LEN); });
+        m.addEventListener("seeked", learned);
+        solos.push(m);
+      }
+    } else if (kind === "print") {
+      m = el("img");
+      m.alt = "";
+      m.src = M + "varnished-" + n + "-1600.jpg";
+      m.srcset = M + "varnished-" + n + "-800.jpg 800w, " + M + "varnished-" + n + "-1600.jpg 1600w";
+      m.sizes = "92vw";
+    } else {
+      m = long(kind, n);                            // the room's own copy, already playing on the clock
+      borrowed = m;
+    }
+    fr.appendChild(m);
+    var t = el("span", "near-t"), p = el("span", "near-n"), v = el("a", "near-v");
+    t.textContent = K[kind];
+    p.textContent = kind === "latent" ? "" : n + " of " + COUNT[kind];
+    v.textContent = "View on Verse";
+    v.href = D.verse + (kind === "latent" ? 1 : n + TOKEN[kind]);
+    v.rel = "noopener";
+    cap.appendChild(t);
+    if (p.textContent) cap.appendChild(p);
+    cap.appendChild(v);
+    f.appendChild(fr);
+    f.appendChild(cap);
+    return f;
   }
   function show(i) {
     i = (i + seq.length) % seq.length;
     giveBack();
-    nearFrame.innerHTML = "";
-    var w = seq[i], m;
+    nearBody.innerHTML = "";
+    var w = seq[i], two = w.kind === "pair";
     shown = i;
-    if (w.kind === "film") {
-      if (calm) { m = el("img"); m.alt = ""; m.src = M + "better-" + w.n + "-800.jpg"; }
-      else {
-        m = videoEl();
-        m.poster = M + "better-" + w.n + "-poster.jpg";
-        m.src = M + "better-" + w.n + "-1152.mp4";
-        m.addEventListener("loadedmetadata", function () { sync(m, LEN); });
-        m.addEventListener("seeked", learned);
-        solo = m;
-      }
-    } else if (w.kind === "print") {
-      m = el("img");
-      m.alt = "";
-      m.src = M + "varnished-" + w.n + "-1600.jpg";
-      m.srcset = M + "varnished-" + w.n + "-800.jpg 800w, " + M + "varnished-" + w.n + "-1600.jpg 1600w";
-      m.sizes = "92vw";
-    } else {
-      m = long(w.kind, w.n);                        // the room's own copy, already playing on the clock
-      borrowed = m;
-    }
-    nearFrame.appendChild(m);
-    var n = w.kind === "latent" ? "" : w.n + " of " + COUNT[w.kind];
-    nearT.textContent = K[w.kind];
-    nearN.textContent = n;
-    nearN.hidden = !n;
-    nearV.href = D.verse + (w.kind === "latent" ? 1 : w.n + TOKEN[w.kind]);
-    near.setAttribute("aria-label", K[w.kind] + (n ? ", " + n : ""));
+    nearBody.classList.toggle("two", two);
+    if (two) { nearBody.appendChild(figure("film", w.n)); nearBody.appendChild(figure("print", w.n)); }
+    else nearBody.appendChild(figure(w.kind, w.n));
+    near.setAttribute("aria-label", (two ? BOTH : K[w.kind]) + (w.kind === "latent" ? "" : ", " + w.n + " of " + (two ? COUNT.film : COUNT[w.kind])));
     wake();
   }
   function open(i, from) {
@@ -500,7 +559,7 @@
   }
   function shut() {
     giveBack();
-    nearFrame.innerHTML = "";
+    nearBody.innerHTML = "";
     near.hidden = true;
     shown = -1;
     wake();
@@ -510,7 +569,7 @@
   nearX.addEventListener("click", shut);
   nearPrev.addEventListener("click", function () { show(shown - 1); });
   nearNext.addEventListener("click", function () { show(shown + 1); });
-  near.addEventListener("click", function (e) { if (e.target === near) shut(); });
+  near.addEventListener("click", function (e) { if (e.target === near || e.target === nearBody) shut(); });
   var tx = 0, ty = 0;
   near.addEventListener("touchstart", function (e) { var t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
   near.addEventListener("touchend", function (e) {
@@ -527,7 +586,7 @@
       else if (k === "ArrowRight") { e.preventDefault(); show(shown + 1); }
       else if (k === "ArrowLeft") { e.preventDefault(); show(shown - 1); }
       else if (k === "Tab") {
-        var f = [nearPrev, nearNext, nearV, nearX].filter(function (x) { return x.offsetParent !== null; });
+        var f = [].slice.call(near.querySelectorAll("button, a[href]")).filter(function (x) { return x.offsetParent !== null; });
         var j = f.indexOf(document.activeElement);
         e.preventDefault();
         f[(j + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
@@ -538,6 +597,8 @@
     var by = k === "ArrowRight" || k === "PageDown" ? 1 : k === "ArrowLeft" || k === "PageUp" ? -1 : 0;
     if (!by) return;
     e.preventDefault();
+    var f = document.activeElement;
+    if (f && f.closest && f.closest(".room-bar")) f.blur();   // walking the room, not the bar
     if (see === "wall") go(current() + by);
     else view.scrollBy({ left: by * view.clientWidth * 0.7, behavior: calm ? "auto" : "smooth" });
   });
@@ -556,9 +617,10 @@
       var to = b.getAttribute("data-hang");
       if (to === hang) return;
       hang = to;
-      if (window.history && history.replaceState) history.replaceState(null, "", hang === "model" ? "#by-model" : location.pathname + location.search);
+      if (window.history && history.replaceState) {
+        history.replaceState(null, "", hang === "model" ? "#by-model" : hang === "pairs" ? "#in-pairs" : location.pathname + location.search);
+      }
       build();
-      if (see !== "all") go(0, true);
     });
   });
   seeB.forEach(function (b) { b.addEventListener("click", function () { seeAs(b.getAttribute("data-see")); }); });
@@ -570,13 +632,15 @@
     pending = window.setTimeout(function () {
       if (view.clientWidth === lastW && view.clientHeight === lastH) return;
       lastW = view.clientWidth; lastH = view.clientHeight;
-      var n = isNarrow(), i = see === "all" ? 0 : current();
+      var n = isNarrow(), key = see === "all" ? "entry" : plan[current()]._key;
       if (n !== narrow) {
         narrow = n;
         if (!chosen) see = n ? "wall" : "all";
-        build();
-      } else layout();
-      if (see !== "all") go(i, true);
+        build(key);
+      } else {
+        layout();
+        if (see !== "all") go(plan.map(function (w) { return w._key; }).indexOf(key), true);
+      }
     }, 150);
   });
 

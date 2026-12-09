@@ -1,29 +1,32 @@
 /* room.css
-   A Better Version, in one room (works/a-better-version/room/, room.js). Its own experience: gallery walls
-   and plain lettering, none of the site's furniture. The room is drawn in centimeters times --s, the pixels
-   to a centimeter, which room.js sets for the view. The room's light is the latent film's: --lit is its color
-   at this moment, and the walls, the floor, and the up-close view each take a little of it. */
-@property --lit { syntax: "<color>"; inherits: true; initial-value: #efeee9; }
+   A Better Version, in one room (works/a-better-version/room/, room.js). Its own experience: museum-red walls,
+   a dark floor, plain cream lettering, and none of the site's furniture. The room is drawn in centimeters times
+   --s, the pixels to a centimeter, which room.js sets for the view. The walls never change color; only the wall
+   right around the latent film glows with it (--lit, its color at this moment), as a screen lights a wall. */
+@property --lit { syntax: "<color>"; inherits: true; initial-value: #000; }
 :root {
-  --wall: #efeee9; --wall-top: #e2e0da; --floor: #bdbab2; --floor-far: #96938b; --base: #f7f6f2;
-  --vinyl: #24231f; --quiet: #7d796f; --line: #d7d4cc; --lit: #efeee9; --s: 1;
+  --red: #7a2a25;          /* the walls */
+  --deep: #5b1d1a;         /* the room beyond them, and the bar */
+  --floor: #2a1311;
+  --vinyl: #f2eadb;        /* lettering */
+  --quiet: rgba(242, 234, 219, 0.62);
+  --line: rgba(242, 234, 219, 0.16);
+  --lit: #000; --s: 1;
   --type: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
   transition: --lit 0.15s linear;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
-  font-family: var(--type); color: var(--vinyl); -webkit-text-size-adjust: 100%;
-  background: var(--wall-top);
-  background: color-mix(in srgb, var(--lit) 16%, var(--wall-top));
+  font-family: var(--type); color: var(--vinyl); background: var(--deep); -webkit-text-size-adjust: 100%;
 }
 .vh {
   position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
-:focus-visible { outline: 2px solid var(--vinyl); outline-offset: 3px; }
+:focus-visible { outline: 1px solid var(--vinyl); outline-offset: 4px; }
 
 /* ---------- the room and the three ways to see it ---------- */
 .room { position: relative; flex: 1 1 auto; min-height: 0; }
@@ -42,34 +45,23 @@ body {
 .see-close .room-view { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .see-close .room-walls { display: flex; align-items: center; width: max-content; height: 100%; gap: calc(var(--s) * 40px); padding: 0 calc(var(--s) * 40px); }
 
-/* ---------- walls ---------- */
+/* ---------- walls: flat red, standing on a dark floor ---------- */
 .room-wall {
-  position: relative; overflow: hidden; flex: 0 0 auto;
+  position: relative; overflow: hidden; flex: 0 0 auto; background: var(--red);
   width: calc(var(--s) * var(--w) * 1px); height: calc(var(--s) * var(--h) * 1px);
-  background: var(--wall);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--lit) 16%, var(--wall-top)), color-mix(in srgb, var(--lit) 16%, var(--wall)) 26%);
 }
-.room-floor {
-  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--s) * var(--fh) * 1px);
-  background: var(--floor);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--lit) 24%, var(--floor-far)), color-mix(in srgb, var(--lit) 24%, var(--floor)));
-}
-.room-base {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--s) * var(--fh) * 1px); height: calc(var(--s) * 7px);
-  background: var(--base); background: color-mix(in srgb, var(--lit) 12%, var(--base));
-  box-shadow: 0 calc(var(--s) * -0.6px) calc(var(--s) * 1.5px) rgba(0, 0, 0, 0.12);
-}
-/* the latent film lights the wall around it most, as light does: a bright color glows, a dark one casts nothing */
-.room-spill { pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 62%, transparent), transparent); }
+.room-floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--s) * var(--fh) * 1px); background: var(--floor); }
+/* the latent film lights the wall around it, as light does: a bright color glows, a dark one casts nothing */
+.room-glow { pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 42%, transparent), transparent); }
 
-.room-work, .room-label, .room-spill, .room-entry { position: absolute; left: calc(var(--s) * (var(--x) + var(--dx, 0)) * 1px); top: calc(var(--s) * var(--y) * 1px); }
-.room-work, .room-spill { width: calc(var(--s) * var(--iw) * 1px); height: calc(var(--s) * var(--ih) * 1px); }
+.room-work, .room-label, .room-glow, .room-entry, .room-text { position: absolute; left: calc(var(--s) * (var(--x) + var(--dx, 0)) * 1px); top: calc(var(--s) * var(--y) * 1px); }
+.room-work, .room-glow { width: calc(var(--s) * var(--iw) * 1px); height: calc(var(--s) * var(--ih) * 1px); }
 .room-work { display: block; background: #111; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
 .room-work canvas, .room-work video, .room-work img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
 .room-work.film, .room-work.condensed, .room-work.latent {
-  box-shadow: 0 0 0 calc(var(--s) * 0.9px) #090909, 0 calc(var(--s) * 1.4px) calc(var(--s) * 4px) rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 calc(var(--s) * 0.9px) #090909, 0 calc(var(--s) * 1.6px) calc(var(--s) * 4.5px) rgba(0, 0, 0, 0.5);
 }
-.room-work.print { background: #e6e4df; box-shadow: 0 calc(var(--s) * 1.1px) calc(var(--s) * 3.2px) rgba(0, 0, 0, 0.34), 0 0 0 calc(var(--s) * 0.12px) rgba(0, 0, 0, 0.25); }
+.room-work.print { background: #1c1312; box-shadow: 0 calc(var(--s) * 1.3px) calc(var(--s) * 3.6px) rgba(0, 0, 0, 0.5); }
 @media (hover: hover) { .room-work:hover { outline: 1px solid var(--vinyl); outline-offset: 2px; } }
 .room-film { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 
@@ -78,17 +70,20 @@ body {
 .room-label.head { font-size: max(11px, calc(var(--s) * 11px)); font-weight: 700; letter-spacing: 0.01em; }
 .room-label.bay { font-size: max(10px, calc(var(--s) * 5.5px)); font-weight: 500; transform: translateY(-100%); }
 .room.tiny .room-label { visibility: hidden; }
-.room-entry { width: calc(var(--s) * var(--iw) * 1px); }
-.room-entry p { margin: 0; }
+.room-entry, .room-text { width: calc(var(--s) * var(--iw) * 1px); }
+.room-entry p, .room-text p { margin: 0; }
 .room-entry .who { font-size: calc(var(--s) * 12px); font-weight: 500; }
 .room-entry .what { margin-top: 0.25em; font-size: calc(var(--s) * 27px); font-weight: 700; line-height: 1.1; letter-spacing: -0.005em; }
-.room-entry .line { margin-top: calc(var(--s) * 13px); font-size: calc(var(--s) * 13.5px); line-height: 1.42; max-width: 30em; }
+.room-entry .line { margin-top: calc(var(--s) * 13px); font-size: calc(var(--s) * 12px); line-height: 1.45; max-width: 31em; }
+/* the thread, a post to a wall */
+.room-text p { font-size: calc(var(--s) * 11px); line-height: 1.5; text-wrap: pretty; }
+.room-text p + p { margin-top: 1.1em; }
 
 /* ---------- the bar: the way out, and how to hang and see ---------- */
 .room-bar {
   flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 30px;
   padding: 11px 18px calc(11px + env(safe-area-inset-bottom, 0px));
-  background: rgba(247, 246, 242, 0.96); border-top: 1px solid var(--line); font-size: 13px; line-height: 1.3;
+  background: var(--deep); border-top: 1px solid var(--line); font-size: 13px; line-height: 1.3;
 }
 .room-out { color: inherit; text-decoration: none; margin-right: auto; }
 .room-out:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
@@ -99,7 +94,6 @@ body {
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .room-set button:hover { color: var(--vinyl); }
-.room-bar :focus-visible, .room-near button:focus-visible { outline: 1px solid var(--vinyl); outline-offset: 5px; }
 .room-set button[aria-pressed="true"] { color: var(--vinyl); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-width: 600px) {
   .room-bar { gap: 9px 20px; padding-left: 16px; padding-right: 16px; }
@@ -107,17 +101,23 @@ body {
   .room-set { gap: 13px; }
 }
 
-/* ---------- a work up close, still in the room's light ---------- */
+/* ---------- a work up close, and In pairs, its pair ---------- */
 .room-near {
-  position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  padding: calc(52px + env(safe-area-inset-top, 0px)) 4vw calc(40px + env(safe-area-inset-bottom, 0px));
-  background: var(--wall); background: color-mix(in srgb, var(--lit) 16%, var(--wall));
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  padding: calc(52px + env(safe-area-inset-top, 0px)) 4vw calc(36px + env(safe-area-inset-bottom, 0px)); background: var(--red);
 }
 .room-near[hidden] { display: none; }
-.near-frame, .near-cap { width: min(100%, calc((100vh - 170px) * 1.5)); width: min(100%, calc((100dvh - 170px) * 1.5)); }
-.near-frame { position: relative; aspect-ratio: 3 / 2; background: #111; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+.near-body { display: flex; align-items: flex-start; justify-content: center; gap: 3vw; width: 100%; }
+.near-fig { margin: 0; width: min(100%, calc((100vh - 170px) * 1.5)); width: min(100%, calc((100dvh - 170px) * 1.5)); }
+.near-body.two .near-fig { width: min(45vw, calc((100vh - 170px) * 1.5)); width: min(45vw, calc((100dvh - 170px) * 1.5)); }
+@media (max-aspect-ratio: 1 / 1) {
+  /* a tall screen: the pair one above the other */
+  .near-body.two { flex-direction: column; align-items: center; gap: 22px; }
+  .near-body.two .near-fig { width: min(92vw, calc((100vh - 260px) * 0.75)); width: min(92vw, calc((100dvh - 260px) * 0.75)); }
+}
+.near-frame { position: relative; aspect-ratio: 3 / 2; background: #111; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 .near-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
-.near-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; font-size: 13px; line-height: 1.3; }
+.near-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 12px; font-size: 13px; line-height: 1.3; }
 .near-t { font-weight: 700; }
 .near-n { color: var(--quiet); }
 .near-v { margin-left: auto; color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
