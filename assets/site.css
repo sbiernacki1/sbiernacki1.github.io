@@ -230,13 +230,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .media-note { margin-top: 10px; color: var(--pencil); }
 
 /* under the work: Full screen, and for a live work a tab of its own (view.js). On a computer they show
-   while the pointer is over the work or the keyboard reaches them; on a phone they are always there. */
+   while the pointer is over the work or the keyboard reaches them; on a phone they are always there.
+   A Better Version's way into its room sits at the left of the line, always there, and stays out of Full screen. */
 .acts { display: flex; justify-content: flex-end; align-items: baseline; gap: 18px; padding-top: 10px; font-size: 12px; line-height: 15px; }
+.acts .to-room { display: inline-block; padding: 12px 0; margin: -12px auto -12px 0; }   /* a thumb-sized target */
+.is-focus .acts .to-room { display: none; }
 .acts .full { display: none; }
 .js .acts .full { display: inline-block; }
 @media (hover: hover) and (pointer: fine) {
-  .acts { opacity: 0; transition: opacity 0.2s ease; }
-  .stage:hover .acts, .acts:focus-within, .is-focus .acts { opacity: 1; }
+  .acts > .act { opacity: 0; transition: opacity 0.2s ease; }
+  .stage:hover .acts > .act, .acts:focus-within > .act, .is-focus .acts > .act { opacity: 1; }
 }
 
 /* full screen: the work alone on the page's own light, as large as the screen allows, never cropped */
@@ -413,5 +416,5 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   html, body, .hd { transition: none; }
   .it img, .it video, .pick img, .pick video, .kind-pic img { transition: none; }
   .js .count, .js .count.is-on { transition: none; }
-  .acts { transition: none; }
+  .acts > .act { transition: none; }
 }
