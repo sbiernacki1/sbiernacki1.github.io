@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=33` at the end (`assets/site.css?v=33`). After
+Every page links to its stylesheet and scripts with `?v=34` at the end (`assets/site.css?v=34`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -204,9 +204,10 @@ in under the work and beside the set's heading (All at once, in one room). The w
 Its words are the X thread that introduced the series, as posted, less two clauses that only make sense on
 X (the seed the two posts' pictures share, and where the models' names come from). The entrance wall
 carries the name, the title, and the thread's first post. When you walk the room (One wall, Up close),
-By kind gives each later post a wall of its own just before the works it describes, and the room ends on
-its last line, "Everything you're looking at is a better version of"; By model and In pairs end on that
-line alone. Everything is an overview, too far away to read them, so it leaves those walls out.
+By kind gives each later post a wall just before the works it describes (on a phone, a wall each; on a
+wide screen, where the condensed films and the latent film hang on one wall, their two posts share the wall
+before it), and the room ends on its last line, alone, "Everything you're looking at is a better version
+of"; By model and In pairs end on that line too. Everything is an overview, too far away to read them, so it leaves those walls out.
 
 The bar at the bottom offers Hang, See, and Labels. Hang: By kind (the films, then the varnished stills, then the
 condensed films and the latent film), By model (each model's 16 films, its condensed film, and its 16

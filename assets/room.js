@@ -14,8 +14,8 @@
    walls gets shorter ones, a group to a wall, and opens on One wall.
 
    The room's words are the X thread that introduced the series: its first post on the entrance wall, and when
-   you walk the room (One wall, Up close), each later post on a wall of its own before the works it describes
-   (By kind), ending on its last line. Everything is an overview, too far away to read them.
+   you walk the room (One wall, Up close), each later post on the wall just before the works it describes
+   (By kind), ending on its last line, alone. Everything is an overview, too far away to read them.
 
    One clock for every film. A film is 296 frames at 24 a second; the condensed films and the latent film are 64
    times that long. Each film shows the moment the visitor's clock gives it, so the films all start over together
@@ -385,10 +385,15 @@
         if (narrow) for (m = 0; m < MODELS; m++) one(bay(k, m), k + m);
         else add(build1([bay(k, 0), bay(k, 1), bay(k, 2)], K[k], true, false), "long", k);
       });
-      say("t-condensed", [T.condensed]);
-      if (narrow) { for (m = 0; m < MODELS; m++) one(bay("condensed", m), "condensed" + m); one(bay("latent"), "latent"); }
+      /* on a long wall the condensed films and the latent film hang together, so their two posts share the wall before it */
+      say("t-condensed", narrow ? [T.condensed] : [T.condensed, T.latent]);
+      if (narrow) {
+        for (m = 0; m < MODELS; m++) one(bay("condensed", m), "condensed" + m);
+        say("t-latent", [T.latent]);
+        one(bay("latent"), "latent");
+      }
       else add(build1([bay("condensed", 0), bay("condensed", 1), bay("condensed", 2), bay("latent")], K.condensed + ", " + K.latent, "split", false), "long", "condensed");
-      say("t-end", [T.latent, T.end]);
+      say("t-end", [T.end]);
       if (!narrow) {
         /* the three long walls are built to one length, each hung in its middle */
         var longs_ = P.filter(function (w) { return w._role === "long"; });
