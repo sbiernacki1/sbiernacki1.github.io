@@ -70,6 +70,7 @@ body {
 .room-label.head { font-size: max(11px, calc(var(--s) * 11px)); font-weight: 700; letter-spacing: 0.01em; }
 .room-label.bay { font-size: max(10px, calc(var(--s) * 5.5px)); font-weight: 500; transform: translateY(-100%); }
 .room.tiny .room-label { visibility: hidden; }
+.room.bare .room-label { display: none; }            /* Labels: Off */
 .room-entry, .room-text { width: calc(var(--s) * var(--iw) * 1px); }
 .room-entry p, .room-text p { margin: 0; }
 .room-entry .who { font-size: calc(var(--s) * 12px); font-weight: 500; }
@@ -79,16 +80,19 @@ body {
 .room-text p { font-size: calc(var(--s) * 11px); line-height: 1.5; text-wrap: pretty; }
 .room-text p + p { margin-top: 1.1em; }
 
-/* ---------- the bar: the way out, and how to hang and see ---------- */
+/* ---------- the bar: the way out, and how to hang, see, and label ---------- */
 .room-bar {
   flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 30px;
   padding: 11px 18px calc(11px + env(safe-area-inset-bottom, 0px));
   background: var(--deep); border-top: 1px solid var(--line); font-size: 13px; line-height: 1.3;
 }
 .room-out { color: inherit; text-decoration: none; margin-right: auto; }
+.room-out-at { color: var(--quiet); }   /* where it goes, for anyone who comes to the room first */
 .room-out:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .room-set { display: flex; align-items: baseline; gap: 15px; }
 .room-set-l { color: var(--quiet); }
+/* the sets go to a line of their own, under the way out, when one line can't hold them all */
+.room-sets { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 30px; }
 .room-set button {
   font: inherit; color: var(--quiet); background: none; border: 0; border-radius: 0; padding: 10px 0; margin: -10px 0;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -96,9 +100,9 @@ body {
 .room-set button:hover { color: var(--vinyl); }
 .room-set button[aria-pressed="true"] { color: var(--vinyl); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-width: 600px) {
-  .room-bar { gap: 9px 20px; padding-left: 16px; padding-right: 16px; }
-  .room-out { flex-basis: 100%; }
-  .room-set { gap: 13px; }
+  .room-bar, .room-sets { gap: 9px 18px; }
+  .room-bar { padding-left: 16px; padding-right: 16px; }
+  .room-set { gap: 12px; }
 }
 
 /* ---------- a work up close, and In pairs, its pair ---------- */

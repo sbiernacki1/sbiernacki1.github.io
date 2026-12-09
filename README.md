@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=26` at the end (`assets/site.css?v=26`). After
+Every page links to its stylesheet and scripts with `?v=29` at the end (`assets/site.css?v=29`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -194,7 +194,8 @@ and place (`better-7-1152.mp4`). Beside the set's heading, All at once, in one r
 `works/a-better-version/room/` hangs all one hundred works at once, on walls drawn to scale, the way they
 would hang in a museum. It is its own experience: museum-red walls on a dark floor, plain cream sans-serif
 lettering, none of the site's header, footer, fonts, or colors, and its own stylesheet and script
-(`assets/room.css`, `assets/room.js`). One link leads out, back to the series page. The series page links
+(`assets/room.css`, `assets/room.js`). One link leads out, back to the series page, and says where it goes
+for anyone who comes to the room first: ← A Better Version at stephenbiernacki.com. The series page links
 in beside the set's heading (All at once, in one room). The walls never change color.
 
 Its words are the X thread that introduced the series, as posted, less two clauses that only make sense on
@@ -204,7 +205,7 @@ By kind gives each later post a wall of its own just before the works it describ
 its last line, "Everything you're looking at is a better version of"; By model and In pairs end on that
 line alone. Everything is an overview, too far away to read them, so it leaves those walls out.
 
-The bar at the bottom offers Hang and See. Hang: By kind (the films, then the varnished stills, then the
+The bar at the bottom offers Hang, See, and Labels. Hang: By kind (the films, then the varnished stills, then the
 condensed films and the latent film), By model (each model's 16 films, its condensed film, and its 16
 varnished stills together, the latent film on a wall of its own), or In pairs (each film beside its
 varnished still, a model to a wall with its condensed film, the latent film apart); a link ending in
@@ -212,8 +213,10 @@ varnished still, a model to a wall with its condensed film, the latent film apar
 wall at a time, each as large as the screen allows, the next a swipe, an arrow key, or a turn of the
 wheel away), or Up close (the walls at full height, to walk along). A screen too narrow for the long walls
 (under 700 pixels across, a phone) gets shorter walls, one group to a wall, and opens on One wall;
-anything wider opens on Everything. Chance sets the order once a visit, one order a model, so each film
-and its varnished still hold the same place in their groups, and In pairs keep it.
+anything wider opens on Everything. Labels: On, or Off for the works alone; Off takes away the lettering
+that names the works on the walls, while the entrance wall and the thread stay, and screen readers still
+hear each group's name. Chance sets the order once a visit, one order a model, so each film and its
+varnished still hold the same place in their groups, and In pairs keep it.
 
 The models go unnamed: their Model traits appear nowhere on the room, and the space between the groups is
 enough. Screen readers alone hear them, as the first, second, and third model in token order (films 53 to

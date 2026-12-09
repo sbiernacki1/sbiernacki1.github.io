@@ -25,7 +25,11 @@
    The 48 films play from one film that holds them all (room-films.mp4, made by tools/room_media.py), each drawn
    into its place. Only what is on screen plays. With reduced motion, the films show their 150-step frames and the
    long films their stills. A work opens up close in the room, in step with the clock, and In pairs it opens with
-   its pair. Nothing is stored and nothing is sent. */
+   its pair.
+
+   Labels: On, or Off for the works alone. Off takes away the lettering that names the works on the walls; the
+   entrance wall and the thread stay, and screen readers still hear each group's name. Nothing is stored and
+   nothing is sent. */
 (function () {
   "use strict";
   var room = document.querySelector(".room");
@@ -36,6 +40,7 @@
   var view = room.querySelector(".room-view"), walls = room.querySelector(".room-walls");
   var hangB = [].slice.call(document.querySelectorAll("[data-hang]"));
   var seeB = [].slice.call(document.querySelectorAll("[data-see]"));
+  var labelB = [].slice.call(document.querySelectorAll("[data-labels]"));
   var near = document.querySelector(".room-near"), nearBody = near.querySelector(".near-body");
   var M = D.media, A = D.atlas, K = D.kinds, T = D.texts;
   var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -624,6 +629,14 @@
     });
   });
   seeB.forEach(function (b) { b.addEventListener("click", function () { seeAs(b.getAttribute("data-see")); }); });
+  /* Labels: the walls' lettering comes and goes; the walls are built the same either way */
+  labelB.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("data-labels") === "on";
+      room.classList.toggle("bare", !on);
+      labelB.forEach(function (x) { x.setAttribute("aria-pressed", (x.getAttribute("data-labels") === "on") === on ? "true" : "false"); });
+    });
+  });
 
   function isNarrow() { return view.clientWidth < 700; }
   var pending = 0, lastW = 0, lastH = 0;
