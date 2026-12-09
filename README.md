@@ -213,8 +213,8 @@ varnished still, a model to a wall with its condensed film, the latent film apar
 wall at a time, each as large as the screen allows, the next a swipe, an arrow key, or a turn of the
 wheel away), or Up close (the walls at full height, to walk along). A screen too narrow for the long walls
 (under 700 pixels across, a phone) gets shorter walls, one group to a wall, and opens on One wall;
-anything wider opens on Everything. Labels: On, or Off for the works alone; Off takes away the lettering
-that names the works on the walls, while the entrance wall and the thread stay, and screen readers still
+anything wider opens on Everything. Labels: Off, the works alone, as the room opens, or On, which letters
+each group's name on the walls. The entrance wall and the thread stay either way, and screen readers always
 hear each group's name. Chance sets the order once a visit, one order a model, so each film and its
 varnished still hold the same place in their groups, and In pairs keep it.
 
