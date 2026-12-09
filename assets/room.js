@@ -41,12 +41,15 @@
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  var ORDER = D.models.map(function (name, m) {
-    var a = [];
-    for (var k = 1; k <= D.per; k++) a.push(m * D.per + k);
-    return shuffle(a);
-  });
-  var COUNT = { film: D.models.length * D.per, print: D.models.length * D.per, condensed: D.models.length };
+  /* the models go unnamed on the walls; screen readers hear them in token order */
+  var MODELS = D.models, NAMES = ["first model", "second model", "third model"];
+  var ORDER = [];
+  for (var m0 = 0; m0 < MODELS; m0++) {
+    var a0 = [];
+    for (var k0 = 1; k0 <= D.per; k0++) a0.push(m0 * D.per + k0);
+    ORDER.push(shuffle(a0));
+  }
+  var COUNT = { film: MODELS * D.per, print: MODELS * D.per, condensed: MODELS };
   var SLUG = { film: "better-", print: "varnished-", condensed: "condensed-" };
 
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
@@ -219,13 +222,6 @@
     p.setAttribute("aria-hidden", "true");
     return at(p, x, y);
   }
-  function person(x) {
-    var f = el("div", "room-person");
-    f.setAttribute("aria-hidden", "true");
-    f.style.setProperty("--x", x);
-    f.innerHTML = '<svg viewBox="0 0 46 172"><circle cx="23" cy="11" r="10"/><path d="M9 38c0-9 6-13 14-13s14 4 14 13l2 52h-5l-2-34-1 40 2 72h-9l-2-62-2 62h-9l2-72-1-40-2 34H7z"/></svg>';
-    return f;
-  }
   function wall(w, name, cls) {
     var s = el("section", "room-wall" + (cls ? " " + cls : ""));
     s.setAttribute("aria-label", name);
@@ -237,11 +233,14 @@
     s.appendChild(el("div", "room-floor"));
     return s;
   }
-  function grid(s, kind, ids, x0) {
-    var y0 = top(GH);
+  function grid(s, kind, ids, x0, name) {            // one model's sixteen, a group only screen readers name
+    var y0 = top(GH), g = el("div", "room-group");
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", name);
     ids.forEach(function (n, i) {
-      s.appendChild(work(kind, n, x0 + (i % 4) * (WK.w + WK.gap), y0 + Math.floor(i / 4) * (WK.h + WK.gap), WK.w, WK.h));
+      g.appendChild(work(kind, n, x0 + (i % 4) * (WK.w + WK.gap), y0 + Math.floor(i / 4) * (WK.h + WK.gap), WK.w, WK.h));
     });
+    s.appendChild(g);
   }
   var UNDER = 4;                                    // a label sits this far below what it names
 
@@ -255,26 +254,16 @@
         x = WALL.side;
         s = wall(0, D.kinds[kind]);
         s.appendChild(label("head hand", D.kinds[kind], WALL.side, 7));
-        D.models.forEach(function (name, m) {
-          grid(s, kind, ORDER[m], x);
-          s.appendChild(label("under mono", name, x, top(GH) + GH + UNDER));
-          x += GW + WALL.mid;
-        });
+        for (var m = 0; m < MODELS; m++) { grid(s, kind, ORDER[m], x, NAMES[m]); x += GW + WALL.mid; }
         s._w = x - WALL.mid + WALL.side;
-        s.appendChild(person(WALL.side + GW + 7));
         out.push(s);
       });
       x = WALL.side;
       s = wall(0, D.kinds.condensed + ", " + D.kinds.latent);
       s.appendChild(label("head hand", D.kinds.condensed, WALL.side, 7));
-      D.models.forEach(function (name, m) {
-        s.appendChild(work("condensed", m + 1, x, top(BIG.h), BIG.w, BIG.h));
-        s.appendChild(label("under mono", name, x, top(BIG.h) + BIG.h + UNDER));
-        x += BIG.w + WALL.mid;
-      });
+      for (var mc = 0; mc < MODELS; mc++) { s.appendChild(work("condensed", mc + 1, x, top(BIG.h), BIG.w, BIG.h)); x += BIG.w + WALL.mid; }
       s.appendChild(work("latent", 1, x + 20, LY, LAT.w, LAT.h));
       s.appendChild(label("under hand", D.kinds.latent, x + 20, LY + LAT.h + UNDER));
-      s.appendChild(person(x - WALL.mid + 17));
       s._w = x + 20 + LAT.w + WALL.side;
       out.push(s);
       /* the three walls are built to one length, each hung in its middle */
@@ -282,23 +271,20 @@
       out.forEach(function (w) { w.style.setProperty("--dx", ((widest - w._w) / 2).toFixed(2)); w._w = widest; });
       shape = { w: widest, h: 3 * (WALL.h + WALL.floor) + 2 * WALL.gap };
     } else {
-      D.models.forEach(function (name, m) {
-        var x1 = WALL.side, x2 = x1 + GW + WALL.mid, x3 = x2 + BIG.w + WALL.mid;
-        s = wall(x3 + GW + WALL.side, name);
-        s.appendChild(label("head mono", name, WALL.side, 7));
-        grid(s, "film", ORDER[m], x1);
+      for (var mm = 0; mm < MODELS; mm++) {
+        var m = mm, x1 = WALL.side, x2 = x1 + GW + WALL.mid, x3 = x2 + BIG.w + WALL.mid;
+        s = wall(x3 + GW + WALL.side, NAMES[m]);        /* the groups go unnamed: the space between them is enough */
+        grid(s, "film", ORDER[m], x1, NAMES[m] + ", " + D.kinds.film);
         s.appendChild(label("under hand", D.kinds.film, x1, top(GH) + GH + UNDER));
         s.appendChild(work("condensed", m + 1, x2, top(BIG.h), BIG.w, BIG.h));
         s.appendChild(label("under hand", D.kinds.condensed, x2, top(BIG.h) + BIG.h + UNDER));
-        grid(s, "print", ORDER[m], x3);
+        grid(s, "print", ORDER[m], x3, NAMES[m] + ", " + D.kinds.print);
         s.appendChild(label("under hand", D.kinds.print, x3, top(GH) + GH + UNDER));
-        s.appendChild(person(x2 + BIG.w + 7));
         out.push(s);
-      });
+      }
       s = wall(2 * WALL.side + LAT.w + 20, D.kinds.latent, "side");
       s.appendChild(label("head hand", D.kinds.latent, WALL.side, 7));
       s.appendChild(work("latent", 1, WALL.side, LY, LAT.w, LAT.h));
-      s.appendChild(person(WALL.side + LAT.w + 8));
       out.push(s);
       shape = { w: out[0]._w + 14 + s._w, h: 3 * (WALL.h + WALL.floor) + 2 * WALL.gap };
     }

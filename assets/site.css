@@ -423,7 +423,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   position: absolute; left: 0; right: 0; bottom: calc(var(--s) * var(--fh) * 1px); height: calc(var(--s) * 7px);
   background: var(--paper); box-shadow: 0 calc(var(--s) * -0.6px) calc(var(--s) * 1.5px) rgba(0, 0, 0, 0.12);
 }
-.room-work, .room-label, .room-person { position: absolute; left: calc(var(--s) * (var(--x) + var(--dx, 0)) * 1px); }
+.room-work, .room-label { position: absolute; left: calc(var(--s) * (var(--x) + var(--dx, 0)) * 1px); }
 .room-work, .room-label { top: calc(var(--s) * var(--y) * 1px); }
 .room-work { display: block; width: calc(var(--s) * var(--iw) * 1px); height: calc(var(--s) * var(--ih) * 1px); background: #111; }
 .room-work canvas, .room-work video, .room-work img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
@@ -435,11 +435,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .room-work:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .room-label { margin: 0; white-space: nowrap; line-height: 1.15; pointer-events: none; }
 .room-label.head.hand { font-size: max(15px, calc(var(--s) * 19px)); }
-.room-label.head.mono { font-size: max(11px, calc(var(--s) * 11px)); }
 .room-label.under.hand { font-size: max(12px, calc(var(--s) * 12px)); }
-.room-label.under.mono { font-size: max(10px, calc(var(--s) * 8px)); color: var(--pencil); }
-.room-person { bottom: calc(var(--s) * (var(--fh) - 6) * 1px); width: calc(var(--s) * 46px); height: calc(var(--s) * 172px); pointer-events: none; opacity: 0.2; }
-.room-person svg { display: block; width: 100%; height: 100%; fill: var(--ink); }
 .room-film { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 
 /* ---------- not found ---------- */

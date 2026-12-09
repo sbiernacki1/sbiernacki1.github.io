@@ -198,9 +198,10 @@ films and the latent film. By model: each model's 16 films, its condensed film, 
 stills together, with the latent film on a wall of its own; a link ending in `#by-model` opens on it.
 There is no hanging by pairs: side by side, a film and its varnished version compete. Chance sets the
 order once a visit, one order a model, so each film and its varnished still hold the same place in
-their groups. A model is named only by its Model trait as minted: above_salmon_camel (tokens 53 to 68,
-5 to 20, and 2), devoted_plum_louse (69 to 84, 21 to 36, and 3), and exact_copper_lamprey (85 to 100,
-37 to 52, and 4). A work opens on the series page (`../#better-7`).
+their groups. The models go unnamed: their Model traits appear nowhere on the room, and in the
+by-model hanging the space between the three groups is enough. Screen readers alone hear them, as the
+first, second, and third model in token order (films 53 to 68, 69 to 84, and 85 to 100). A work opens
+on the series page (`../#better-7`).
 
 Every film runs on one clock. A film is 296 frames at 24 a second, and the condensed films and the
 latent film are 64 times that long (18,944 frames, 13 min 9 s). Each film shows the moment the
