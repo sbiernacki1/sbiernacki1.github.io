@@ -322,13 +322,15 @@
       s.appendChild(work("latent", 1, x, b.y, LAT.w, LAT.h, entry({ kind: "latent", n: 1 })));
     }
   }
-  /* one wall: its groups side by side, lettered at the top, or each named just above it */
+  /* one wall: its groups side by side, lettered once for the wall or once for each group. The lettering sits
+     halfway between the top of the wall and the top of the works it names, so there is as much wall above its
+     capitals as below its baseline (room.css centers it on that line). */
   function build1(bays, name, heads, named) {
     var s = wall(0, name), x = WALL.side;
     bays.forEach(function (b, i) {
       if (i) x += WALL.mid + (b.kind === "latent" ? 20 : 0);
-      if (heads && (i === 0 || (b.kind === "latent" && heads === "split"))) s.appendChild(label("head", b.name, x, 7));
-      if (named) s.appendChild(label("bay", b.name, x, b.y - 5));
+      if (heads && (i === 0 || (b.kind === "latent" && heads === "split"))) s.appendChild(label("head", b.name, x, b.y / 2));
+      if (named) s.appendChild(label("bay", b.name, x, b.y / 2));
       hangBay(s, b, x);
       x += b.w;
     });

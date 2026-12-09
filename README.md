@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=30` at the end (`assets/site.css?v=30`). After
+Every page links to its stylesheet and scripts with `?v=31` at the end (`assets/site.css?v=31`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -216,9 +216,11 @@ varnished still, a model to a wall with its condensed film, the latent film apar
 wall at a time, each as large as the screen allows, the next a swipe, an arrow key, or a turn of the
 wheel away), or Up close (the walls at full height, to walk along). A screen too narrow for the long walls
 (under 700 pixels across, a phone) gets shorter walls, one group to a wall, and opens on One wall;
-anything wider opens on Everything. Labels: Off, the works alone, as the room opens, or On, which letters
-each group's name on the walls. The entrance wall and the thread stay either way, and screen readers always
-hear each group's name. Chance sets the order once a visit, one order a model, so each film and its
+anything wider opens on Everything. Labels: On as the room opens, or Off for the works alone. The labels
+are the names of the kinds, lettered on the walls in the regular weight, each halfway between the top of
+the wall and the top of the works it names, so there is as much wall above its capitals as below its
+baseline. The entrance wall and the thread stay either way, and screen readers always hear each group's
+name. Chance sets the order once a visit, one order a model, so each film and its
 varnished still hold the same place in their groups, and In pairs keep it.
 
 The models go unnamed: their Model traits appear nowhere on the room, and the space between the groups is

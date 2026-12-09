@@ -65,10 +65,14 @@ body {
 @media (hover: hover) { .room-work:hover { outline: 1px solid var(--vinyl); outline-offset: 2px; } }
 .room-film { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 
-/* lettering on the walls, like vinyl */
-.room-label { margin: 0; white-space: nowrap; line-height: 1.2; pointer-events: none; }
-.room-label.head { font-size: max(11px, calc(var(--s) * 11px)); font-weight: 700; letter-spacing: 0.01em; }
-.room-label.bay { font-size: max(10px, calc(var(--s) * 5.5px)); font-weight: 500; transform: translateY(-100%); }
+/* lettering on the walls, like vinyl, in the regular weight: the box is trimmed to the capitals and the
+   baseline, and centered on its line, halfway between the top of the wall and the works (room.js) */
+.room-label {
+  margin: 0; white-space: nowrap; line-height: 1; text-box: trim-both cap alphabetic; transform: translateY(-50%);
+  font-weight: 400; pointer-events: none;
+}
+.room-label.head { font-size: max(11px, calc(var(--s) * 11px)); letter-spacing: 0.01em; }
+.room-label.bay { font-size: max(10px, calc(var(--s) * 5.5px)); }
 .room.tiny .room-label { visibility: hidden; }
 .room.bare .room-label { display: none; }            /* Labels: Off */
 .room-entry, .room-text { width: calc(var(--s) * var(--iw) * 1px); }
