@@ -387,57 +387,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   .elsewhere > .portrait { grid-column: 2; grid-row: 1 / span 3; width: 100%; margin: 0; }
 }
 
-/* ---------- A Better Version, in one room (works/a-better-version/room/, room.js) ----------
-   The room is drawn in centimeters, times --s, the pixels to a centimeter, which room.js sets so the room
-   fits the screen. The walls are the page's own paper, so the room's light follows the clock like the rest. */
-.room-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 28px; margin-top: clamp(20px, 2.6vw, 36px); }
-.room-title { font-size: clamp(28px, 3vw, 44px); line-height: 1.1; text-wrap: balance; }
-.room-hang { display: none; gap: 22px; font-size: 13px; }
-.js .room-hang { display: flex; }            /* the hangings need room.js */
-.room-hang button {
-  font: inherit; color: inherit; background: none; border: 0; border-radius: 0;
-  padding: 12px 0; margin: -12px 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 0.125em;
-  text-underline-offset: 0.24em; text-decoration-skip-ink: none;
-}
-.room-hang button:hover, .room-hang button:focus-visible, .room-hang button[aria-pressed="true"] { text-decoration-color: var(--amber); }
-.room { position: relative; margin-top: clamp(14px, 1.8vw, 22px); --s: 1; }
-.room.walk .room-view { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 10px; }
-.room-walls { display: grid; justify-items: center; align-items: center; gap: calc(var(--s) * 10px) calc(var(--s) * 14px); width: max-content; margin: 0 auto; }
-.room-walls.cols2 { grid-template-columns: auto auto; }
-.room-walls.cols2 .room-wall.side { grid-column: 2; grid-row: 1 / span 3; }
-.room.walk .room-walls { grid-auto-flow: column; grid-template-columns: none; gap: calc(var(--s) * 40px); margin: 0; }
-.room.walk .room-walls.cols2 .room-wall.side { grid-column: auto; grid-row: auto; }
-.room-wall {
-  position: relative; overflow: hidden;
-  width: calc(var(--s) * var(--w) * 1px); height: calc(var(--s) * var(--h) * 1px);
-  background: var(--paper);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 6%, var(--paper)), var(--paper) 30%);
-}
-.room-floor {
-  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--s) * var(--fh) * 1px);
-  background: var(--rule);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 24%, var(--paper)), color-mix(in srgb, var(--ink) 13%, var(--paper)));
-}
-.room-base {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--s) * var(--fh) * 1px); height: calc(var(--s) * 7px);
-  background: var(--paper); box-shadow: 0 calc(var(--s) * -0.6px) calc(var(--s) * 1.5px) rgba(0, 0, 0, 0.12);
-}
-.room-work, .room-label { position: absolute; left: calc(var(--s) * (var(--x) + var(--dx, 0)) * 1px); }
-.room-work, .room-label { top: calc(var(--s) * var(--y) * 1px); }
-.room-work { display: block; width: calc(var(--s) * var(--iw) * 1px); height: calc(var(--s) * var(--ih) * 1px); background: #111; }
-.room-work canvas, .room-work video, .room-work img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
-.room-work.film, .room-work.condensed, .room-work.latent {
-  box-shadow: 0 0 0 calc(var(--s) * 0.9px) #090909, 0 calc(var(--s) * 1.4px) calc(var(--s) * 4px) rgba(0, 0, 0, 0.35);
-}
-.room-work.print { background: var(--well); box-shadow: 0 calc(var(--s) * 1.1px) calc(var(--s) * 3.2px) rgba(0, 0, 0, 0.34), 0 0 0 calc(var(--s) * 0.12px) rgba(0, 0, 0, 0.25); }
-.room-work:hover { outline: 1px solid var(--amber); outline-offset: 2px; }
-.room-work:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-.room-label { margin: 0; white-space: nowrap; line-height: 1.15; pointer-events: none; }
-.room-label.head.hand { font-size: max(15px, calc(var(--s) * 19px)); }
-.room-label.under.hand { font-size: max(12px, calc(var(--s) * 12px)); }
-.room-film { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
-
 /* ---------- not found ---------- */
 .lost { margin-top: clamp(4.5rem, 16vh, 11rem); }
 .lost h1 { font-family: var(--hand); font-size: clamp(2.75rem, 7.5vw, 5.5rem); line-height: 1.15; }

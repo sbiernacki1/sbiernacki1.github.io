@@ -191,17 +191,30 @@ and place (`better-7-1152.mp4`). Beside the set's heading, All at once, in one r
 
 ## A Better Version, in one room
 
-`works/a-better-version/room/` hangs all one hundred works at once, on walls drawn to scale, the way
-they would hang in a room (`assets/room.js`). Its words are its title, the two hangings, and the way
-back to the series. By kind, the first hanging: the films, then the varnished stills, then the condensed
-films and the latent film. By model: each model's 16 films, its condensed film, and its 16 varnished
-stills together, with the latent film on a wall of its own; a link ending in `#by-model` opens on it.
-There is no hanging by pairs: side by side, a film and its varnished version compete. Chance sets the
-order once a visit, one order a model, so each film and its varnished still hold the same place in
-their groups. The models go unnamed: their Model traits appear nowhere on the room, and in the
-by-model hanging the space between the three groups is enough. Screen readers alone hear them, as the
-first, second, and third model in token order (films 53 to 68, 69 to 84, and 85 to 100). A work opens
-on the series page (`../#better-7`).
+`works/a-better-version/room/` hangs all one hundred works at once, on walls drawn to scale, the way they
+would hang in a room. It is its own experience: none of the site's header, footer, fonts, or colors, and
+its own stylesheet and script (`assets/room.css`, `assets/room.js`). Its lettering is plain sans-serif
+vinyl. One link leads out, back to the series page. The series page links in beside the set's heading
+(All at once, in one room).
+
+An entrance wall carries the name, the title, and the series' published line: "I trained three models
+and gave each the same prompt. Same interrogation, different memories." The bar at the bottom offers
+Hang and See. Hang: By kind (the films, then the varnished stills, then the condensed films and the
+latent film) or By model (each model's 16 films, its condensed film, and its 16 varnished stills
+together, the latent film on a wall of its own); a link ending in `#by-model` opens on it. There is no
+hanging by pairs: side by side, a film and its varnished version compete. See: Everything (the whole
+room at once), One wall (a wall at a time, each as large as the screen allows, the next a swipe, an
+arrow key, or a turn of the wheel away), or Up close (the walls at full height, to walk along). A screen
+too narrow for the long walls (under 700 pixels across, a phone) gets shorter walls, one group to a
+wall, and opens on One wall; anything wider opens on Everything. Chance sets the order once a visit,
+one order a model, so each film and its varnished still hold the same place in their groups.
+
+The models go unnamed: their Model traits appear nowhere on the room, and the space between the groups
+is enough. Screen readers alone hear them, as the first, second, and third model in token order (films
+53 to 68, 69 to 84, and 85 to 100). A work opens up close in the room, larger and still on the clock,
+with its kind, its place in the kind (7 of 48), and View on Verse for its token; arrows or a swipe walk
+to the next in the order it hangs, and Close or Esc returns. A new tab still opens it on the series
+page (`../#better-7`).
 
 Every film runs on one clock. A film is 296 frames at 24 a second, and the condensed films and the
 latent film are 64 times that long (18,944 frames, 13 min 9 s). Each film shows the moment the
@@ -210,19 +223,24 @@ so the films start over together and the latent film changes color each time the
 color for exactly one film, and the condensed films give each of the seal's 64 characters a turn one
 film long. So every copy here keeps every frame; check a new copy's frame count before it goes up.
 
+The latent film is the room's light. Its color at this moment (read from the film itself as it plays)
+is `--lit`, and the walls, the floor, and the up-close view take a little of it, so each time the films
+start over the whole room's light changes with it, on any wall, at any size. Around the latent film the
+wall glows with its color, as light does: a bright color glows, a dark one casts nothing. The latent
+film keeps playing off screen for that reason; everything else plays only on screen.
+
 The 48 films play from one film that holds them all, `room-films.mp4` (1856 x 960, each film whole in
 a tile of 216 x 144), and each is drawn into its place: one film to fetch and play instead of 48, so a
 phone can keep up and the films can't drift apart. `room-films.jpg` holds their 150-step frames and
-`room-varnished.jpg` the varnished stills, the same way. `tools/room_media.py` makes all three from
-the copies here; run it again if any of them change. The condensed films and the latent film play
-from their own copies. Only what is on screen plays. With reduced motion, the films show their
-150-step frames and the long films their stills, as on the series page.
+`room-varnished.jpg` the varnished stills, the same way. `tools/room_media.py` makes all three from the
+copies here; run it again if any of them change. The condensed films and the latent film play from
+their own copies. With reduced motion, the films show their 150-step frames, the long films their
+stills, and the light holds still at the latent film's cover.
 
-A screen big enough shows the whole room at once. Where the films would come out under 30 pixels
-wide (a phone), the walls stand in a row as large as the screen allows, with the latent film whole,
-and you walk along them. The walls are the page's paper, so the room's light follows the clock too.
-The room's card shows `room-1600.jpg`, the room hung by kind with its stills (`a-better-version-room`
-in `tools/share_card.py`). A page within a work's asks for a card of its own, `<work>-<page>.jpg`.
+The room's card shows `room-1600.jpg`, its three long walls hung by kind with their stills
+(`a-better-version-room` in `tools/share_card.py`). A page within a work's asks for a card of its own,
+`<work>-<page>.jpg`. The page itself is built from the series page's head (its meta and icons), with
+nothing of the site's around the room.
 
 ## Adding an image or a live work
 
