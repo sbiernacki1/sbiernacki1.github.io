@@ -187,7 +187,41 @@ films hang as their covers, the 150-step frames, not as loops, so their wall sta
 The films and the condensed films play as copies 1152 pixels wide, every frame kept (H.264 at CRF 29,
 `-preset slow`); the latent film is small enough to play as minted, byte for byte, with its cover as
 the poster. Everything was made from the files as minted, and the files here are named only by kind
-and place (`better-7-1152.mp4`).
+and place (`better-7-1152.mp4`). Beside the set's heading, All at once, in one room goes to the room.
+
+## A Better Version, in one room
+
+`works/a-better-version/room/` hangs all one hundred works at once, on walls drawn to scale, the way
+they would hang in a room (`assets/room.js`). Its words are its title, the two hangings, and the way
+back to the series. By kind, the first hanging: the films, then the varnished stills, then the condensed
+films and the latent film. By model: each model's 16 films, its condensed film, and its 16 varnished
+stills together, with the latent film on a wall of its own; a link ending in `#by-model` opens on it.
+There is no hanging by pairs: side by side, a film and its varnished version compete. Chance sets the
+order once a visit, one order a model, so each film and its varnished still hold the same place in
+their groups. A model is named only by its Model trait as minted: above_salmon_camel (tokens 53 to 68,
+5 to 20, and 2), devoted_plum_louse (69 to 84, 21 to 36, and 3), and exact_copper_lamprey (85 to 100,
+37 to 52, and 4). A work opens on the series page (`../#better-7`).
+
+Every film runs on one clock. A film is 296 frames at 24 a second, and the condensed films and the
+latent film are 64 times that long (18,944 frames, 13 min 9 s). Each film shows the moment the
+visitor's clock gives it, eased a little faster or slower when it drifts and moved when it's far off,
+so the films start over together and the latent film changes color each time they do: it holds each
+color for exactly one film, and the condensed films give each of the seal's 64 characters a turn one
+film long. So every copy here keeps every frame; check a new copy's frame count before it goes up.
+
+The 48 films play from one film that holds them all, `room-films.mp4` (1856 x 960, each film whole in
+a tile of 216 x 144), and each is drawn into its place: one film to fetch and play instead of 48, so a
+phone can keep up and the films can't drift apart. `room-films.jpg` holds their 150-step frames and
+`room-varnished.jpg` the varnished stills, the same way. `tools/room_media.py` makes all three from
+the copies here; run it again if any of them change. The condensed films and the latent film play
+from their own copies. Only what is on screen plays. With reduced motion, the films show their
+150-step frames and the long films their stills, as on the series page.
+
+A screen big enough shows the whole room at once. Where the films would come out under 30 pixels
+wide (a phone), the walls stand in a row as large as the screen allows, with the latent film whole,
+and you walk along them. The walls are the page's paper, so the room's light follows the clock too.
+The room's card shows `room-1600.jpg`, the room hung by kind with its stills (`a-better-version-room`
+in `tools/share_card.py`). A page within a work's asks for a card of its own, `<work>-<page>.jpg`.
 
 ## Adding an image or a live work
 

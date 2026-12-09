@@ -198,13 +198,15 @@ def check_cards(files):
             continue
         m = re.fullmatch(re.escape(SITE) + r"(assets/share/([a-z0-9-]+)\.jpg|assets/og\.png)\?v=\d+", imgs[0])
         work = re.fullmatch(r"works/([^/]+)/index\.html", f)
+        inner = re.fullmatch(r"works/([^/]+)/([^/]+)/index\.html", f)     # a page within a work's, like its room
+        own = work.group(1) if work else f"{inner.group(1)}-{inner.group(2)}" if inner else None
         if not m:
             say("Cards", f"{f}: asks for {imgs[0]}")
             continue
-        if work and m.group(2) != work.group(1):
-            say("Cards", f"{f}: should ask for its own card, assets/share/{work.group(1)}.jpg?v=N")
+        if own and m.group(2) != own:
+            say("Cards", f"{f}: should ask for its own card, assets/share/{own}.jpg?v=N")
             continue
-        if not work and m.group(2):
+        if not own and m.group(2):
             say("Cards", f"{f}: asks for a work's card, but isn't that work's page")
         path = os.path.join(ROOT, m.group(1))
         if not os.path.isfile(path):
@@ -212,7 +214,7 @@ def check_cards(files):
         im = Image.open(path)
         if im.size != (1200, 630):
             say("Cards", f"{m.group(1)} is {im.size[0]} x {im.size[1]}, not 1200 x 630")
-        elif work:
+        elif own:
             im = im.convert("RGB")
             ends, noon = [im.getpixel((66, 102)), im.getpixel((531, 102))], im.getpixel((299, 102))
             if any(max(c) > 40 for c in ends) or min(noon) < 238:
