@@ -231,10 +231,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 
 /* under the work: Full screen, and for a live work a tab of its own (view.js). On a computer they show
    while the pointer is over the work or the keyboard reaches them; on a phone they are always there.
-   A Better Version's way into its room sits at the left of the line, always there, and stays out of Full screen. */
+   A Better Version's way into its room (See all 100 works as an exhibition) sits at the left of the line, always
+   there, and stays out of Full screen. */
 .acts { display: flex; justify-content: flex-end; align-items: baseline; gap: 18px; padding-top: 10px; font-size: 12px; line-height: 15px; }
-.acts .to-room { display: inline-block; padding: 12px 0; margin: -12px auto -12px 0; }   /* a thumb-sized target */
+.acts .to-room { display: inline-block; padding: 12px 0; margin: -12px auto -12px 0; text-wrap: balance; }   /* a thumb-sized target; two even lines where one won't fit */
 .is-focus .acts .to-room { display: none; }
+.acts > .act { flex: none; white-space: nowrap; }   /* Full screen keeps its one line; the link beside it does the wrapping */
 .acts .full { display: none; }
 .js .acts .full { display: inline-block; }
 @media (hover: hover) and (pointer: fine) {

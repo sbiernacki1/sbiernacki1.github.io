@@ -69,7 +69,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=34` at the end (`assets/site.css?v=34`). After
+Every page links to its stylesheet and scripts with `?v=35` at the end (`assets/site.css?v=35`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes.
@@ -187,10 +187,12 @@ films hang as their covers, the 150-step frames, not as loops, so their wall sta
 The films and the condensed films play as copies 1152 pixels wide, every frame kept (H.264 at CRF 29,
 `-preset slow`); the latent film is small enough to play as minted, byte for byte, with its cover as
 the poster. Everything was made from the files as minted, and the files here are named only by kind
-and place (`better-7-1152.mp4`). All at once, in one room goes to the room from two places: under the
-work, at the left of the line where Full screen appears, always there, on the first screen of a phone or a
-computer, and staying in view beside the words on a wide screen; and beside the set's heading. Full screen
-leaves it out, so the work is alone.
+and place (`better-7-1152.mp4`). "See all 100 works as an exhibition" goes to the room from two places:
+under the work, at the left of the line where Full screen appears, always there, on the first screen of a
+phone or a computer, and staying in view beside the words on a wide screen; and beside the set's heading.
+Full screen leaves it out, so the work is alone. The link says what the room is, an exhibition, in the
+site's literal voice; "room" is the room's own picture of itself and stays inside it. Where a phone is too
+narrow for the link on one line beside Full screen, it takes two even lines.
 
 ## A Better Version, in one room
 
@@ -199,7 +201,8 @@ would hang in a museum. It is its own experience: museum-red walls on a dark flo
 lettering, none of the site's header, footer, fonts, or colors, and its own stylesheet and script
 (`assets/room.css`, `assets/room.js`). One link leads out, back to the series page, and says where it goes
 for anyone who comes to the room first: ← A Better Version at stephenbiernacki.com. The series page links
-in under the work and beside the set's heading (All at once, in one room). The walls never change color.
+in under the work and beside the set's heading (See all 100 works as an exhibition). The walls never
+change color.
 
 Its words are the X thread that introduced the series, as posted, less two clauses that only make sense on
 X (the seed the two posts' pictures share, and where the models' names come from). The entrance wall
