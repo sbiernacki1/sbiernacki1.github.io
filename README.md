@@ -271,8 +271,15 @@ the walls either side load their first bytes (`preload="metadata"`, no seeking),
 you reach them. The walking line reads where you are from the scroll position alone; the walls' centers and
 the view's size are kept whenever the room is laid out, so nothing else is measured while the walls move. With reduced motion, the films show their 150-step frames and the long films their stills.
 
+From outside, the page calls itself an exhibition, in the site's literal voice: its title is "A Better
+Version, as an exhibition", its description is "All 100 works of A Better Version, shown together as an
+exhibition.", and the series page's links say "See all 100 works as an exhibition". The room is its own
+picture of itself, and the word stays inside it.
+
 The room's card shows `room-1600.jpg`, its three long walls hung by kind with their stills
-(`a-better-version-room` in `tools/share_card.py`). A page within a work's asks for a card of its own,
+(`a-better-version-room` in `tools/share_card.py`), under the title "A Better Version, as an exhibition".
+The picture is the room as it opens on a wide screen with reduced motion (1680 x 1050, the walls after the
+entrance); draw it again when the room's layout changes, then the card, and raise the card's `?v`. A page within a work's asks for a card of its own,
 `<work>-<page>.jpg`. The page itself is built from the series page's head (its meta and icons), with
 nothing of the site's around the room.
 
