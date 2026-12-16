@@ -130,7 +130,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   padding: calc(16px + env(safe-area-inset-top, 0px)) 0 14px;
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
-  transition: background-color 3s linear;
+  box-shadow: -1px 0 0 var(--paper), 1px 0 0 var(--paper);   /* a frame's edge is drawn a pixel outside it: cover that too as it passes under */
+  transition: background-color 3s linear, box-shadow 3s linear;
 }
 .nm { grid-column: 1; font-family: var(--hand); font-size: 26px; line-height: 1; }
 .nm a { text-decoration-color: transparent; }
@@ -231,11 +232,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 
 /* under the work: Full screen, and for a live work a tab of its own (view.js). On a computer they show
    while the pointer is over the work or the keyboard reaches them; on a phone they are always there.
-   A Better Version's way into its room (See all 100 works as an exhibition) sits at the left of the line, always
-   there, and stays out of Full screen. */
+   A Better Version's ways on (See all 100 works as an exhibition, See how it was made) sit at the left of the
+   line, always there, and stay out of Full screen. */
 .acts { display: flex; justify-content: flex-end; align-items: baseline; gap: 18px; padding-top: 10px; font-size: 12px; line-height: 15px; }
 .acts .to-room { display: inline-block; padding: 12px 0; margin: -12px auto -12px 0; text-wrap: balance; }   /* a thumb-sized target; two even lines where one won't fit */
 .is-focus .acts .to-room { display: none; }
+/* with See how it was made beside it: on one line where both fit, one under the other on a phone */
+.acts .ways { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-right: auto; }
+.acts .ways a { display: inline-block; padding: 12px 0; margin: -12px 0; text-wrap: balance; }
+.is-focus .acts .ways { display: none; }
 .acts > .act { flex: none; white-space: nowrap; }   /* Full screen keeps its one line; the link beside it does the wrapping */
 .acts .full { display: none; }
 .js .acts .full { display: inline-block; }
@@ -391,6 +396,106 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   .elsewhere > .group { grid-column: 1; }
   .elsewhere > .portrait { grid-column: 2; grid-row: 1 / span 3; width: 100%; margin: 0; }
 }
+
+/* ---------- how it was made: A Better Version shown with its own files ----------
+   works/a-better-version/how-it-was-made/, built by tools/how_it_was_made.py and run by made.js.
+   Each part is its words, then what they describe, top to bottom. The page has no footer: it ends on the
+   series' last line, alone. */
+.made { margin-top: clamp(36px, 4.4vw, 64px); }
+/* the opening, set like the front page's bio */
+.made-lead, .made-end { max-width: 640px; font-size: clamp(21px, 1.85vw, 27px); line-height: 1.44; text-wrap: pretty; }
+.made-part, .made-credit { margin-top: clamp(64px, 8vw, 128px); }
+.made-part > .prose + * { margin-top: clamp(20px, 2.2vw, 30px); }
+/* one film, or the pair: the series page's frame, never cropped, within 74% of the screen's height */
+.made-stage { width: min(100%, 860px, calc(74vh * 1.5)); }
+.made .frame { --ar: 3 / 2; }
+.made .frame > img { object-fit: fill; }   /* an 800 x 533 still in a 3 : 2 frame: a third of a pixel taller, never cropped */
+.made .frame > canvas, .made .frame noscript > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.made-film .frame, .made-long .frame { cursor: pointer; }
+/* the first film itself stays in the page, tiny and clear, so every browser keeps it going; the canvas shows its frames */
+.made .frame > .made-src { inset: auto; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+.js .made video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+/* under the first film: its count, Play while it is held, and the slider that holds it on a step */
+.made-ctl, .made-try { display: none; }
+.js .made-ctl, .js .made-try { display: block; }
+.made-line { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding-top: 10px; font-size: 12px; line-height: 15px; }
+.made-count { white-space: nowrap; }
+.made-play[aria-pressed="true"] { color: var(--pencil); }   /* still there, pressed, for someone who played it from the keyboard */
+.made-range {
+  --knob: 16px;
+  display: block; width: 100%; height: 36px; margin: 6px 0 0; padding: 0; border: 0; border-radius: 0; background: none;
+  -webkit-appearance: none; appearance: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.made-range::-webkit-slider-runnable-track { height: 1px; background: var(--pencil); }
+.made-range::-moz-range-track { height: 1px; background: var(--pencil); }
+.made-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob);
+  margin-top: calc(0.5px - var(--knob) / 2); border: 1.5px solid var(--ink); border-radius: 50%; background: var(--amber);
+}
+.made-range::-moz-range-thumb {
+  box-sizing: border-box; width: var(--knob); height: var(--knob); border: 1.5px solid var(--ink); border-radius: 50%; background: var(--amber);
+}
+/* Under a finger the knob looks the same but is 44 pixels to take hold of (a phone's slider moves only by its
+   knob). The slider reaches that much further each side, into the page's margin, so the knob still travels
+   from one edge of the film to the other, along a line drawn as wide as the film. */
+@media (pointer: coarse) {
+  .made-range {
+    --knob: 20px; --grab: 44px; --over: calc((var(--grab) - var(--knob)) / 2);
+    --dot: radial-gradient(circle at center, var(--amber) 0 8.5px, var(--ink) 9px 10px, transparent 10.5px);
+    --rail: linear-gradient(var(--pencil), var(--pencil)) no-repeat center / calc(100% - 2 * var(--over)) 100%;
+    width: calc(100% + 2 * var(--over)); height: 44px; margin-left: calc(0px - var(--over)); margin-right: calc(0px - var(--over));
+  }
+  .made-range::-webkit-slider-runnable-track { background: var(--rail); }
+  .made-range::-moz-range-track { background: var(--rail); }
+  .made-range::-webkit-slider-thumb { width: var(--grab); height: var(--grab); margin-top: calc(0.5px - var(--grab) / 2); border: 0; border-radius: 0; background: var(--dot); }
+  .made-range::-moz-range-thumb { width: var(--grab); height: var(--grab); border: 0; border-radius: 0; background: var(--dot); }
+}
+.made-range:focus-visible, .made-say:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* the film's 150-step frame beside its varnished version: side by side, or one above the other on a phone */
+.made-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }   /* as wide as the film above it (made-stage) */
+.made-fig figcaption, .made-seed, .made-fn { color: var(--pencil); }
+.made-fig figcaption { margin-top: 10px; }
+.made-seed { margin-top: 18px; }
+/* the seal: a sentence in, and 64 places, 16 across and 4 down, that are there before anyone types */
+.made-try { max-width: 36rem; }
+.made-ask { display: block; }
+.made-say {
+  display: block; width: 100%; margin-top: 8px; padding: 6px 0 7px; font: inherit; font-size: 16px; color: var(--ink);
+  background: transparent; border: 0; border-bottom: 1px solid var(--pencil); border-radius: 0;
+}
+.made-places {
+  --line: var(--rule);
+  display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); margin-top: 24px;
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line); font-size: clamp(13px, 3.5vw, 18px); line-height: 1;
+}
+/* drawn a little firmer than the site's other thin lines: empty, the places are all there is to see */
+@supports (color: color-mix(in srgb, red 50%, transparent)) { .made-places { --line: color-mix(in srgb, var(--pencil) 50%, transparent); } }
+.made-places span { display: grid; place-items: center; aspect-ratio: 4 / 5; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.made-fn { margin-top: 14px; text-wrap: balance; }
+.made-nb { white-space: nowrap; }
+/* the three condensed films: in a row, or one above the other on a phone */
+.made-trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 48rem) {
+  .made-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .made-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
+}
+/* notes, by year, oldest first, and numbers: each there once its text file holds something */
+.made-h { color: var(--pencil); font-size: 13px; }
+.made-year { margin-top: 22px; }
+.made-year + .made-year { margin-top: 36px; }
+.made-y { color: var(--pencil); }
+.made-list { margin-top: 10px; }
+.made-list li { display: grid; grid-template-columns: 4.25em minmax(0, 1fr); column-gap: 1em; align-items: baseline; }
+.made-list li + li { margin-top: 8px; }
+.made-date { color: var(--pencil); white-space: nowrap; }
+.made-note { max-width: 34em; font-size: clamp(1.3125rem, 1.25rem + 0.25vw, 1.4375rem); line-height: 1.45; text-wrap: pretty; }
+.made-nums { margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; }
+@media (min-width: 48rem) { .made-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px clamp(32px, 4vw, 64px); } }
+.made-num { display: block; font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.15; }
+.made-what { display: block; margin-top: 6px; color: var(--pencil); }
+/* the series page's credit line, then the end text, alone, last */
+.made-credit { max-width: 560px; }
+.made-end { max-width: none; margin: clamp(72px, 10vw, 160px) 0 clamp(56px, 8vw, 120px); text-wrap: balance; }   /* on one line where it fits */
 
 /* ---------- not found ---------- */
 .lost { margin-top: clamp(4.5rem, 16vh, 11rem); }

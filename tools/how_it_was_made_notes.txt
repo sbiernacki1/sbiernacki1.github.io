@@ -1,0 +1,12 @@
+# Notes for works/a-better-version/how-it-was-made/
+#
+# One note a line, starting with its date. Any of these work:
+#   2025-07-14 The note.
+#   July 14, 2025: The note.
+#   Jul 2025: A note dated to the month.
+# Or give a year on a line of its own and leave it out of the lines under it:
+#   2025
+#   Jul 14: The note.
+# The page lists them oldest first, grouped by year. Lines that start with # are not shown.
+# While this file holds no notes, the page has no Notes section.
+# After pasting, run: python3 tools/how_it_was_made.py

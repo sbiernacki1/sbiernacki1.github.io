@@ -14,7 +14,8 @@ each problem it finds, or "All good."
   Pager     Previous and Next walk through the works in that order: no Previous on the first, and
             the last one's Next goes to the Statement
   Cards     every work page asks for its own card, assets/share/<page>.jpg?v=N, 1200 x 630, with one
-            description and the day's bar under the name; every other page asks for the site's
+            description and the day's bar under the name; a page within a work's asks for a card of
+            its own (<work>-<page>.jpg) or for its work's; every other page asks for the site's
             card, assets/og.png?v=N
   Versions  every page asks for the stylesheet and scripts with the same ?v= number
   Words     no page says Buy or gives a price, and no page shows an email address, except that
@@ -26,6 +27,9 @@ each problem it finds, or "All good."
   Metadata  no picture or video carries words inside it, where image tools often keep a prompt or
             settings: no text, EXIF or XMP in a PNG or JPEG, and no title, comment or other tag in an
             MP4 or WebM, beyond the name of the program that wrote it (STAMP, below)
+  Made      A Better Version, how it was made: its wall texts are the room's, word for word (build it
+            again with tools/how_it_was_made.py when the room's change); it ends on the end text,
+            with no footer after it; its 149 stills are here; and its own rules refuse any sending
 
 --never adds words that must never appear on the site, as a regular expression. Keep such words out
 of this file and out of the repository, which is public.
@@ -203,7 +207,7 @@ def check_cards(files):
         if not m:
             say("Cards", f"{f}: asks for {imgs[0]}")
             continue
-        if own and m.group(2) != own:
+        if own and m.group(2) != own and not (inner and m.group(2) == inner.group(1)):   # a page within a work's may show its work's card
             say("Cards", f"{f}: should ask for its own card, assets/share/{own}.jpg?v=N")
             continue
         if not own and m.group(2):
@@ -401,6 +405,43 @@ def check_metadata(files):
                 say("Metadata", f"{f} carries words inside it ({', '.join(sorted(set(found)))}): save it again without them")
 
 
+# ---------- Made ----------
+MADE = "works/a-better-version/how-it-was-made/index.html"
+ROOM = "works/a-better-version/room/index.html"
+
+
+def check_made(files):
+    if MADE not in files or ROOM not in files:
+        return
+    data = re.search(r'<script type="application/json" class="room-data">(.*?)</script>', read(ROOM), re.S)
+    texts = json.loads(data.group(1))["texts"] if data else {}
+    s = soup(MADE)
+    for key, want in texts.items():
+        have = " ".join(p.get_text() for p in s.select(f'[data-text="{key}"]'))
+        if have != want:
+            say("Made", f"{MADE}: its {key} text isn't the room's, word for word; run tools/how_it_was_made.py")
+    for p in s.select("[data-text]"):
+        if p["data-text"] not in texts:
+            say("Made", f"{MADE}: it has a {p['data-text']} text, which the room doesn't")
+    main_ = s.select_one("main")
+    last = [c for c in main_.find_all(recursive=False)][-1] if main_ else None
+    if last is None or last.get("data-text") != "end" or last.get_text().rstrip().endswith("."):
+        say("Made", f"{MADE}: it should end on the end text, alone, with no period")
+    if s.select_one("footer") or s.select_one("nav.pager"):
+        say("Made", f"{MADE}: nothing follows the end text, so it has no footer and no Next")
+    policy = s.find("meta", attrs={"http-equiv": "Content-Security-Policy"})
+    if policy is None or "connect-src 'none'" not in policy.get("content", ""):
+        say("Made", f"{MADE}: its rules must refuse any sending (connect-src 'none'), or its promise about what is typed isn't kept")
+    film = s.select_one("figure.made-film")
+    if film is not None and film.get("data-steps"):
+        folder = urlparse(urljoin(SITE + MADE[:-len("index.html")], film["data-steps"])).path.lstrip("/")
+        missing = [n for n in range(2, 151) if not os.path.isfile(os.path.join(ROOT, folder, f"{n:03d}.jpg"))]
+        if missing:
+            say("Made", f"{folder} is missing {len(missing)} of its 149 stills (run tools/how_it_was_made.py --stills)")
+    else:
+        say("Made", f"{MADE}: the first film doesn't say where its stills are")
+
+
 def main(args):
     never = []
     while "--never" in args:
@@ -417,6 +458,7 @@ def main(args):
     check_dashes(files)
     check_search(files)
     check_metadata(files)
+    check_made(files)
     for p in problems:
         print(p)
     pages = sum(f.endswith(".html") for f in files)

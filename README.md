@@ -5,7 +5,9 @@ Every page is a folder with an `index.html`, so URLs stay clean (`/works/vestige
 
 ## Making a change
 
-The pages are plain files, edited directly: nothing generates them. To change the site:
+The pages are plain files, edited directly: nothing generates them, except A Better Version's three
+(the series page, its room, and how it was made), which tools build; change those in their tools, below,
+and run them. To change the site:
 
 1. Edit the files. To add a work, see Adding a work below.
 2. Run `python3 tools/check.py` and fix whatever it reports.
@@ -17,10 +19,16 @@ The pages are plain files, edited directly: nothing generates them. To change th
   page's list and wall agree, Previous and Next run in order, every work page has its own share card,
   the `?v=` numbers match, no page says Buy or gives a price, no page but Elsewhere shows an email
   address (and Elsewhere shows only the inquiry address), no new text has an em dash, the front
-  page's search data still matches the site, and no picture or video carries words inside it, where
-  image tools often keep a prompt or settings (Metadata). `--never` adds words that must never
-  appear on the site; keep such words out of the repository, which is public, and give them only
-  when running it.
+  page's search data still matches the site, no picture or video carries words inside it, where
+  image tools often keep a prompt or settings (Metadata), and the page that shows how A Better Version
+  was made still says what the room says and ends where it should (Made). `--never` adds words that
+  must never appear on the site; keep such words out of the repository, which is public, and give
+  them only when running it.
+- `a_better_version.py` builds A Better Version's series page, `a_better_version_room.py` its room, and
+  `how_it_was_made.py` the page that shows how it was made. Run them in that order when the first
+  changes, since the other two take their heads from it; the third reads its words from the second's
+  page. Notes and numbers for the third are pasted into `how_it_was_made_notes.txt` and
+  `how_it_was_made_numbers.txt`; `how_it_was_made.py --stills` cuts its stills from the film.
 - `share_card.py` draws a work's share card. `share_card.py --check` shows whether a machine draws
   them exactly as the site's were drawn.
 - `site_card.py` draws the site's own share card, from `site_card.html`.
@@ -69,10 +77,10 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=35` at the end (`assets/site.css?v=35`). After
+Every page links to its stylesheet and scripts with `?v=36` at the end (`assets/site.css?v=36`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
-minutes.
+minutes. The three built pages read the number from the pages, so build them after raising it, not before.
 
 ## Not on the site yet
 
@@ -280,8 +288,104 @@ The room's card shows `room-1600.jpg`, its three long walls hung by kind with th
 (`a-better-version-room` in `tools/share_card.py`), under the title "A Better Version, as an exhibition".
 The picture is the room as it opens on a wide screen with reduced motion (1680 x 1050, the walls after the
 entrance); draw it again when the room's layout changes, then the card, and raise the card's `?v`. A page within a work's asks for a card of its own,
-`<work>-<page>.jpg`. The page itself is built from the series page's head (its meta and icons), with
-nothing of the site's around the room.
+`<work>-<page>.jpg`, or for its work's. The page itself is built by `tools/a_better_version_room.py` from the
+series page's head (its meta and icons), with nothing of the site's around the room.
+
+## A Better Version, how it was made
+
+`works/a-better-version/how-it-was-made/` shows how the series was made, with the work's own files. It is
+documentation, not a work, and a regular page of the site: its header, its type, its width, and the series
+page's share card. `tools/how_it_was_made.py` builds it; `assets/made.js` runs it; its styles are in
+`site.css` (how it was made).
+
+Its words are the room's wall texts, exactly: the tool reads them from the room page's data each time it
+runs, and `check.py` (Made) says so if the room's words change and this page hasn't been built again. Top
+to bottom: the entry text; the film text and the first film; the print text and the film's 150-step frame
+beside its varnished version; the condensed text's first sentence and the seal box; the rest of the
+condensed text and the three condensed films; the latent text and the latent film; the series page's
+credit line; and the end text, alone, last, with no period. The only other words are the labels at the
+top of the tool (the count, Play, 150 steps, Varnished, the seed, Type a sentence., and the line under the
+places), and for screen readers the page's name, the slider's label (Steps), the series page's own
+descriptions of the works, and first, second, and third model for the condensed films. No headings but
+Notes and Numbers, no numbers on the parts, no icons, nothing that moves but the films. The Model traits,
+working names, and work IDs appear nowhere, nor does the seal, its salt, or anything that ties a color or
+a work to a character: the room's `lit` colors stay in the room.
+
+The way back is the entry text's own first words, A Better Version, which link to the series page; the
+page's name is in the tab and read to screen readers, not printed (as on the front page and Elsewhere).
+The page has no footer, the only regular page without one, so that nothing follows the end text; its color
+still follows the visitor's clock. The series page will link to it under the work, beside the way into the
+room (See how it was made): `MADE` in `tools/a_better_version.py` turns that on, and it stays off until
+Stephen has tried the page on his phone.
+
+**The first film and its count.** The film is 296 frames at 24 a second. Counting from 1, frame n shows
+the whole image made in n + 1 steps, up to frame 149 (150 steps); after that, frame n shows 299 - n steps,
+down to 3. Never say that the film shows one image forming: each frame is the whole image made again at
+that step count. The count under the film must be the count of the picture beside it, exactly, so a
+picture and its count are always set together, from one reading:
+
+- The film itself stays in the page out of sight, and each of its frames is drawn onto a canvas. Where the
+  browser can hand over a frame with its own time stamp (`VideoFrame`), that frame is drawn and counted
+  from its stamp. The film's clock (`currentTime`) is a frame off the picture on screen more than half the
+  time in Chrome, so only a browser that gives nothing better is counted by it.
+- The slider (a real range input, 2 to 150) holds the film on a step. It follows the film while it plays;
+  a press, a drag, or an arrow key holds. Once the film has been playing and its stamps have proved true
+  (twelve frames stamped exactly on the film's frame times, and never one between them), a hold goes to that frame of the
+  film (aimed at the middle of its time), reads the stamp of the frame that arrives, and draws it only
+  if it is the frame asked for; so a held frame is the film's own, in the film's own tones, and nothing
+  more is fetched. The film has a keyframe only at frames 1 and 251, so a hold near 150 steps takes
+  about a fifth of a second, and less lower down.
+- Otherwise the hold shows that step's still, exact by its name: before the film has played (reduced
+  motion, or a phone that won't play a film until it is tapped, as an iPhone in Low Power Mode), in a
+  browser that doesn't stamp frames or stamps them with a clock's reading, or if the film doesn't come to
+  rest on the frame asked for. The 149 stills are `assets/works/a-better-version/better-1-steps/002.jpg`
+  to `150.jpg` (23 MB in all, fetched one at a time and only when shown), cut from the film here by
+  `python3 tools/how_it_was_made.py --stills`; cut them again if the film's copy changes.
+- Play (a word, shown only while the film is held) resumes from the step on screen. A tap on the film
+  holds it or plays it. Off screen, the film pauses.
+- Under a finger the knob looks the same but has 44 pixels to take hold of, since a phone's slider moves
+  only by its knob; the slider reaches 12 pixels into the page's margin each side so the knob still travels
+  from one edge of the film to the other. A finger holds the film only by touching the knob, so one
+  passing over the line on its way down the page doesn't stop it; a mouse holds it by pressing anywhere.
+
+Tested in Chromium, reading the canvas beside the count: playing, held by keys, by a drag, and by a tap,
+on a phone's and a computer's screen and with the processor slowed, the count was the picture's in every
+look, and with stamps taken away, made into clock readings, or with no frame callbacks at all, every hold
+was exact from the stills. In that last case alone (a browser with neither stamps nor frame callbacks),
+the running count can be a step off while the film moves; held, it is exact. Safari is untested here.
+
+**The pair.** The film's 150-step frame (`better-1-800.jpg`) beside its varnished version
+(`varnished-1-800.jpg`), side by side from 768 pixels across and one above the other below that, labeled
+150 steps and Varnished, with Seed 812732919 under both. Nothing moves and nothing slides.
+
+**The seal.** A box labeled Type a sentence., and under it 64 places, 16 across and 4 down, drawn before
+anyone types and empty until they do. At every keystroke the places show the SHA-256 of exactly what is in
+the box (its UTF-8 bytes, nothing trimmed), as 64 lowercase hex characters, worked out in the page by a
+small function of its own, checked against known answers and ten thousand others. An empty box leaves the
+places empty. The line under them, "Nothing you type leaves this page.", has to stay true: the script
+asks only for the film and its stills, stores nothing, and never touches the address; the box is not in a
+form, keeps no history (`autocomplete="off"`), and has spelling help off (`spellcheck="false"`), because
+some browsers send what they check to a server. The page also carries a Content-Security-Policy that
+refuses every request a script could make (`connect-src 'none'`) and every file from another site, so even
+a script added later could not send anything; `check.py` (Made) keeps that rule in place. If an embed
+or an outside file is ever wanted on this page, that policy must change first, and the line with it.
+No example is filled in, and there is no copy or share button.
+
+**The long films.** The three condensed films, in a row from 768 pixels across, and the latent film load
+and play only while they are on screen, silent. They keep one clock, started by the first of them to play,
+so the three change in the same moments and the latent film turns with them; one that falls behind is
+eased or moved to the clock, as in the room. A tap holds one, or plays it.
+
+**Reduced motion.** The films wait for a tap: the first film shows its poster (its first frame, 2 steps)
+with Play, and the slider works from the stills; the long films show their stills until tapped.
+
+**Without JavaScript** the words, the pair, and the films are there (the first film plays; the long films
+have the browser's own controls); the count, the slider, and the seal box are left out.
+
+**Notes and numbers.** Two sections wait for Stephen's text: Notes (dated lines, oldest first, grouped by
+year) and Numbers (a number, then what it counts), between the latent film and the credit line. Paste
+the lines into `tools/how_it_was_made_notes.txt` and `tools/how_it_was_made_numbers.txt` (each file says
+how), then run `python3 tools/how_it_was_made.py`. A section whose file holds nothing is left out.
 
 ## Adding an image or a live work
 
