@@ -68,14 +68,17 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 # An entry is (its date, its line, what it shows). Take out an entry, or one thing from what it shows, and
 # nothing else needs touching. What an entry shows is, in order, any of:
 #   image(file, caption)                    one picture, as wide as the column, linked to its full-size file
+#                                           (edge=False: no hairline round it, for one whose ground is the page's own)
 #   row([(file, label, alt), ...], caption) pictures side by side on a wide screen, one above the other on a phone
 #   strip(file, caption)                    the 369 x 1 picture, shown as itself, stretched
 #   text(file, caption)                     a text excerpt, every character as in the file (wraps=True lets it wrap)
 #   SEAL_BOX, PAIR, CONDENSED, LATENT       the four parts the page already had, as built
 # In lines, captions, labels, and alt text, straight quotes and apostrophes are set as the page sets them
-# (curly), and `backticks` mark a file's name, set in the monospace. Text excerpts are never touched.
+# (curly), and `backticks` mark a file's name, set in the monospace. In lines and captions a time stays on
+# one line with its am or pm (9:58 pm), and so does a length in minutes and seconds (13 min 9 s). Text
+# excerpts are never touched.
 # Alt text says what a picture is in its caption's words; a lone picture's alt is its caption.
-def image(file, caption, keep=0): return ("image", file, caption, keep)
+def image(file, caption, keep=0, edge=True): return ("image", file, caption, keep, edge)
 def row(pictures, caption): return ("row", pictures, caption)
 def strip(file, caption): return ("strip", file, caption)
 def text(file, caption, wraps=False): return ("text", file, caption, wraps)
@@ -85,14 +88,14 @@ NOTES = [
     ("Jul 23, 2025", "The oldest file in the folder is from this night, 9:58 pm.", []),
     ("Oct 19, 2026", "1,105 images from four models, all rendered on my Mac. Decided to make no more.", []),
     ("Oct 24", "Every work becomes a film: one seed, made again at every step count.", [
-        image("first-film-all-149-images.jpg", "The first film's 149 images, from 2 steps to 150.", keep=1600),
+        image("first-film-all-149-images.jpg", "The first film's 149 images, from 2 steps to 150.", keep=1600, edge=False),
     ]),
     ("Oct 24", "Stopped upscaling. 824 images had been upscaled to 6144 \u00d7 4096. None of those files are in the work.", []),
     ("Oct 25", "179 of the 1,105 were still standing.", []),
     ("Oct 28", "The rented H100 made different images from the same seeds and settings. I went with them and let go of the ones I'd chosen on the Mac.", [
         row([("one-seed-on-the-mac-seed-3345648654.jpg", "My Mac", "Seed 3345648654 on my Mac"),
              ("one-seed-on-the-h100-seed-3345648654.jpg", "The rented H100", "Seed 3345648654 on the rented H100")],
-            "Seed 3345648654, with the same settings on both machines. The one on the right is in the work."),
+            "Seed 3345648654, with the same settings on both machines. The H100's is in the work."),
     ]),
     ("Oct 31", "Decided on one more work, made from the seal.", [SEAL_BOX]),
     ("Nov 1 to 2", "Eight varnished versions of each of the 179.", [
@@ -105,7 +108,7 @@ NOTES = [
     ("Nov 11", "Decided to add three condensed works, one per model. The first idea was a blend.", [
         image("composite-1-sixteen-blended-nov-11.jpg", "Sixteen images from one model, blended."),
     ]),
-    ("Nov 12", "Went back on October 19. The rented H100 rendered 500 new seeds per model overnight, at 20 steps each. 234 went forward.", []),
+    ("Nov 12", "Went back on the October 19 decision. The rented H100 rendered 500 new seeds per model overnight, at 20 steps each. 234 went forward.", []),
     ("Nov 13", "A second rented H100 reproduced the first one's image to within 3 levels in 255.", []),
     ("Nov 18 to 20", "One rented H100 rendered 2,980 images for 20 films in a single run of about 45 hours.", [
         text("text-2-ladder-script-lines-19-23-and-47-53.txt", "From the script that rendered them, lines 19 to 23 and 47 to 53."),
@@ -172,12 +175,21 @@ def curly(s):
     return s.replace("'", "\u2019")                               # any other is an apostrophe, or closes
 
 
+TOGETHER = re.compile(r"\b\d{1,2}:\d{2} [ap]m\b|\b\d+ min \d+ s\b")
+
+
+def together(markup):
+    """a time stays on one line with its am or pm (9:58 pm), and so does a length in minutes and seconds (13 min 9 s);
+    the words themselves are not changed, so what is read, copied, or compared is the same"""
+    return TOGETHER.sub(lambda m: f'<span class="made-nb">{m.group(0)}</span>', markup)
+
+
 def words(s, plain=False):
     """a line, caption, or label as HTML: curly marks, and `a file's name` in the monospace (plain: as text, for alt)"""
     parts = re.split(r"`([^`]*)`", s)
     if plain:
         return "".join(p if i % 2 else curly(p) for i, p in enumerate(parts))
-    return "".join(f"<code>{esc(p)}</code>" if i % 2 else esc(curly(p)) for i, p in enumerate(parts))
+    return "".join(f"<code>{esc(p)}</code>" if i % 2 else together(esc(curly(p))) for i, p in enumerate(parts))
 
 
 # ---------- what the other pages say ----------
@@ -318,7 +330,7 @@ def files(src):
 
 
 # ---------- the page ----------
-def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw"):
+def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw", edge=True):
     ws = webs(file, keep)
     full, fw, fh = ws[-1]
     shown = ws[0]                                    # the smallest stands in where a browser can't choose
@@ -327,7 +339,7 @@ def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw"):
         pick = f' srcset="{", ".join(f"{UP}{p} {w}w" for p, w, _ in offer)}" sizes="{slot}"'
     else:
         pick = ""
-    return (f'<a class="made-pic" href="{UP}{full}"><img src="{UP}{shown[0]}"{pick} width="{shown[1]}" height="{shown[2]}" '
+    return (f'<a class="made-pic{"" if edge else " made-bare"}" href="{UP}{full}"><img src="{UP}{shown[0]}"{pick} width="{shown[1]}" height="{shown[2]}" '
             f'alt="{att(words(alt, plain=True))}" loading="lazy" decoding="async"></a>')
 
 
@@ -385,11 +397,11 @@ def build():
                  f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}varnished-1-800.jpg" width="800" height="533" alt="{att(alt["varnished"])}" loading="lazy" decoding="async"></div>'
                  f'<figcaption>{VARNISHED}</figcaption></figure>'
                  f'</div><p class="made-seed">{SEED}</p>'
-                 f'<figcaption class="made-cap" data-text="print">{esc(T["print"])}</figcaption></figure>'),
+                 f'<figcaption class="made-cap" data-text="print">{together(esc(T["print"]))}</figcaption></figure>'),
         "condensed": (f'<figure class="made-show made-wide"><div class="made-trio">{trio}</div>'
-                      f'<figcaption class="made-cap" data-text="condensed">{esc(rest)}</figcaption></figure>'),
+                      f'<figcaption class="made-cap" data-text="condensed">{together(esc(rest))}</figcaption></figure>'),
         "latent": (f'<figure class="made-show"><div class="made-stage">{latent}</div>'
-                   f'<figcaption class="made-cap" data-text="latent">{esc(T["latent"])}</figcaption></figure>'),
+                   f'<figcaption class="made-cap" data-text="latent">{together(esc(T["latent"]))}</figcaption></figure>'),
     }
     used = set()
 
@@ -400,8 +412,8 @@ def build():
             used.add(kind)
             return built[kind]
         if kind == "image":
-            _, file, cap, keep = x
-            return f'<figure class="made-show">{picture(file, cap, keep)}<figcaption class="made-cap">{words(cap)}</figcaption></figure>'
+            _, file, cap, keep, edge = x
+            return f'<figure class="made-show">{picture(file, cap, keep, edge=edge)}<figcaption class="made-cap">{words(cap)}</figcaption></figure>'
         if kind == "row":
             _, pics, cap = x
             n = len(pics)

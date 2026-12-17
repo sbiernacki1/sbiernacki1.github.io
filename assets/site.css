@@ -496,6 +496,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 /* a picture links to its full-size file; nothing happens on the way there */
 .made-pic { display: block; }
 .made-pic img, .made-strip { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px var(--rule); }
+/* a picture whose own ground is the page's night paper sits on the page with no hairline round it */
+.made-bare img { box-shadow: none; }
 .made-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 /* the 369 by 1 picture, shown as itself: each of its pixels a band */
 .made-strip { height: 48px; image-rendering: crisp-edges; image-rendering: pixelated; }

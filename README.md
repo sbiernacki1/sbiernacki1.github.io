@@ -55,6 +55,10 @@ and Playwright with its Chromium for the site's card.
 - The site's words match Stephen's bio canon, his file of the tagline, the bios and the Statement.
   It isn't kept here, since everything here is public. When the words change here, the canon
   changes in the same sitting; ask him for it.
+- Everything here is public: every file, every commit message, and every earlier version of both.
+  Write nothing private into any of them, this README included: no name and no value that Stephen
+  hasn't put on the site himself, and no list of what is kept off it. Words that must never appear
+  on the site are given to `check.py` as it runs (`--never`) and are written nowhere here.
 
 ## Put it online (GitHub Pages + stephenbiernacki.com)
 
@@ -80,7 +84,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=37` at the end (`assets/site.css?v=37`). After
+Every page links to its stylesheet and scripts with `?v=38` at the end (`assets/site.css?v=38`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -312,7 +316,9 @@ rewrote it: change the words there and run the tool. Taking out an entry, or one
 shows, touches nothing else. Add no words of your own to the page: if something seems to need explaining,
 tell Stephen. Straight quotes and apostrophes in lines, captions, labels, and alt text are set curly, as
 the page sets its other words; a file's name in a caption goes between backticks in the list and is set
-in the monospace. What an entry can show:
+in the monospace. In lines and captions a time stays on one line with its am or pm (9:58 pm), and a length
+in minutes and seconds stays together (13 min 9 s): the tool does this as it builds, the words are not
+changed, and nothing inside a text excerpt is touched. What an entry can show:
 
 - **A picture.** It fills the column (860 pixels at most, the first film's width) and links to its
   full-size file, which is the file Stephen attached, byte for byte, in
@@ -320,7 +326,9 @@ in the monospace. What an entry can show:
   and 1600 pixels wide, JPEG, quality 90, progressive, never enlarged), and the browser chooses. The
   first-film sheet and the two page captures are never shown under 1600 pixels, because their detail
   matters. No lightbox, no carousel, no hover effect: the link opens the file. Alt text says what the
-  picture is in its caption's words; a lone picture's alt is its caption.
+  picture is in its caption's words; a lone picture's alt is its caption. Each has the site's hairline
+  round it but the first-film sheet (`edge=False`): its own ground is the page's night paper, so at
+  night it sits on the page with nothing round it, and by day it is a dark sheet on the light page.
 - **Pictures in a row.** Two or three sit side by side from 768 pixels across and one above the other
   below that. Each can have a label under it (My Mac, The rented H100); the caption is under them all.
 - **The 369 by 1 picture.** The file itself, stretched to the column and 48 pixels tall with
@@ -354,10 +362,10 @@ The only other words are the labels at the top of the tool (the count, Play, 150
 seed, Type a sentence., and the line under the places), and for screen readers the page's name, the
 slider's label (Steps), the series page's own descriptions of the works, and first, second, and third
 model for the condensed films. No timeline graphics: no line, no dots, no icons, no counters, no headings
-inside the notes, and nothing that moves but the films. The Model traits, working names, and work IDs
-appear nowhere (not in the words, the alt text, or a file's name), nor does the seal, its salt, anything
-that ties a color or a work to a character, anything about the prompt beyond the room's sentences, or
-where the training images came from: the room's `lit` colors stay in the room. Say pair or counterpart.
+inside the notes, and nothing that moves but the films. The page shows what Stephen gives it and nothing
+more: his lines and captions, the files he attaches, and the room's words. That holds for its code, its
+alt text, and its files' names as well. The models are the first, second, and third model, as in the room.
+Say pair or counterpart.
 
 The way back is the entry text's own first words, A Better Version, which link to the series page; the
 page's name is in the tab and read to screen readers, not printed (as on the front page and Elsewhere).
