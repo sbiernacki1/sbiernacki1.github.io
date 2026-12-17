@@ -1,0 +1,9 @@
+time,variant,reasoning,result,seconds,bytes,size,model,content flag,blurred
+2026-11-01T21:00:30,3,reasoning on,saved,92,7067683,2496x1664,seedream-v5-pro-edit,false,false
+2026-11-01T21:00:17,2,reasoning on,saved,106,5601271,2496x1664,seedream-v5-pro-edit,false,false
+2026-11-01T21:00:08,1,reasoning on,saved,126,6179036,2496x1664,seedream-v5-pro-edit,false,false
+2026-11-01T21:00:49,4,reasoning on,saved,102,5836683,2496x1664,seedream-v5-pro-edit,false,false
+2026-11-01T21:01:27,6,reasoning on,saved,103,6293824,2496x1664,seedream-v5-pro-edit,false,false
+2026-11-01T21:00:58,5,reasoning on,saved,144,4988265,2496x1664,seedream-v5-pro-edit,false,false
+2026-11-01T21:01:41,7,reasoning on,saved,110,5465183,2496x1664,seedream-v5-pro-edit,false,false
+2026-11-01T21:02:02,8,reasoning on,saved,105,4979085,2496x1664,seedream-v5-pro-edit,false,false

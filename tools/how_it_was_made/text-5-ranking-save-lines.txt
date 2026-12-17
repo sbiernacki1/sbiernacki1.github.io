@@ -1,0 +1,13 @@
+ "app": "A Better Version — head to head",
+ …
+ "seats": 16,
+ "finished": true,
+ "choices": 138,
+ …
+ "steadiness": {
+  "pairsAskedAgain": 24,
+  "answeredTheSame": 16
+ },
+ …
+    "ms": 3073,
+    "t": "2026-11-22T15:23:39.512Z"

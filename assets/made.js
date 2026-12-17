@@ -26,6 +26,9 @@
    The long films (the three condensed films and the latent film) load and play only while they are on
    screen. They keep one clock, started by the first of them to play, so they stay in step.
 
+   The text excerpts. One whose lines are wider than its column scrolls sideways inside itself; while it
+   does, it can be reached with Tab and scrolled with the arrow keys.
+
    Nothing is stored and nothing is sent. */
 (function () {
   "use strict";
@@ -405,5 +408,21 @@
     }, 250);
     document.addEventListener("visibilitychange", wake);
     wake();
+  })();
+
+  /* ---------- the text excerpts: one that scrolls sideways can be reached and scrolled from the keyboard ---------- */
+  (function () {
+    var pres = document.querySelectorAll("pre.made-text");
+    if (!pres.length) return;
+    function fit() {
+      for (var k = 0; k < pres.length; k++) {
+        if (pres[k].scrollWidth > pres[k].clientWidth + 1) pres[k].setAttribute("tabindex", "0");
+        else pres[k].removeAttribute("tabindex");
+      }
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("load", fit);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fit);   // the lines' widths are the font's
   })();
 })();

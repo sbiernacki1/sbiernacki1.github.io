@@ -21,14 +21,17 @@ and run them. To change the site:
   address (and Elsewhere shows only the inquiry address), no new text has an em dash, the front
   page's search data still matches the site, no picture or video carries words inside it, where
   image tools often keep a prompt or settings (Metadata), and the page that shows how A Better Version
-  was made still says what the room says and ends where it should (Made). `--never` adds words that
+  was made still says what the room says, ends where it should, shows each text excerpt exactly as its
+  file is, and shows pictures that carry nothing but their picture (Made). `--never` adds words that
   must never appear on the site; keep such words out of the repository, which is public, and give
   them only when running it.
 - `a_better_version.py` builds A Better Version's series page, `a_better_version_room.py` its room, and
   `how_it_was_made.py` the page that shows how it was made. Run them in that order when the first
   changes, since the other two take their heads from it; the third reads its words from the second's
-  page. Notes and numbers for the third are pasted into `how_it_was_made_notes.txt` and
-  `how_it_was_made_numbers.txt`; `how_it_was_made.py --stills` cuts its stills from the film.
+  page. The third's dated notes (every line and caption) are in a list at the top of the tool, and the
+  text excerpts it shows are in `tools/how_it_was_made/`; `how_it_was_made.py --files FOLDER` takes new
+  pictures and excerpts in, `--stills` cuts the first film's stills, and `--report` prints the page's
+  words and its pictures' files.
 - `share_card.py` draws a work's share card. `share_card.py --check` shows whether a machine draws
   them exactly as the site's were drawn.
 - `site_card.py` draws the site's own share card, from `site_card.html`.
@@ -77,7 +80,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=36` at the end (`assets/site.css?v=36`). After
+Every page links to its stylesheet and scripts with `?v=37` at the end (`assets/site.css?v=37`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -293,30 +296,75 @@ series page's head (its meta and icons), with nothing of the site's around the r
 
 ## A Better Version, how it was made
 
-`works/a-better-version/how-it-was-made/` shows how the series was made, with the work's own files. It is
-documentation, not a work, and a regular page of the site: its header, its type, its width, and the series
-page's share card. `tools/how_it_was_made.py` builds it; `assets/made.js` runs it; its styles are in
-`site.css` (how it was made).
+`works/a-better-version/how-it-was-made/` shows how the series was made, as dated notes, each with the
+files it has to show. It is documentation, not a work, and a regular page of the site: its header, its
+type, its width, and the series page's share card. `tools/how_it_was_made.py` builds it; `assets/made.js`
+runs it; its styles are in `site.css` (how it was made).
 
-Its words are the room's wall texts, exactly: the tool reads them from the room page's data each time it
-runs, and `check.py` (Made) says so if the room's words change and this page hasn't been built again. Top
-to bottom: the entry text; the film text and the first film; the print text and the film's 150-step frame
-beside its varnished version; the condensed text's first sentence and the seal box; the rest of the
-condensed text and the three condensed films; the latent text and the latent film; the series page's
-credit line; and the end text, alone, last, with no period. The only other words are the labels at the
-top of the tool (the count, Play, 150 steps, Varnished, the seed, Type a sentence., and the line under the
-places), and for screen readers the page's name, the slider's label (Steps), the series page's own
-descriptions of the works, and first, second, and third model for the condensed films. No headings but
-Notes and Numbers, no numbers on the parts, no icons, nothing that moves but the films. The Model traits,
-working names, and work IDs appear nowhere, nor does the seal, its salt, or anything that ties a color or
-a work to a character: the room's `lit` colors stay in the room.
+Top to bottom: the room's entry text; its film text and the first film, with its count and slider; the
+notes, 25 of them, oldest first; the series page's credit line; and the room's end text, alone, last,
+with no period. Nothing else: no other sections and no block of numbers.
+
+**The notes.** An entry is its date (the site's small text), one line (in the hand, the page's body
+text), and then what it shows, in order, each thing with its caption under it in the small text. Every
+line and caption is in one list, `NOTES`, at the top of `tools/how_it_was_made.py`, as Stephen drafted or
+rewrote it: change the words there and run the tool. Taking out an entry, or one thing from what an entry
+shows, touches nothing else. Add no words of your own to the page: if something seems to need explaining,
+tell Stephen. Straight quotes and apostrophes in lines, captions, labels, and alt text are set curly, as
+the page sets its other words; a file's name in a caption goes between backticks in the list and is set
+in the monospace. What an entry can show:
+
+- **A picture.** It fills the column (860 pixels at most, the first film's width) and links to its
+  full-size file, which is the file Stephen attached, byte for byte, in
+  `assets/works/a-better-version/made/`. Beside it are web sizes made as the site makes its stills (800
+  and 1600 pixels wide, JPEG, quality 90, progressive, never enlarged), and the browser chooses. The
+  first-film sheet and the two page captures are never shown under 1600 pixels, because their detail
+  matters. No lightbox, no carousel, no hover effect: the link opens the file. Alt text says what the
+  picture is in its caption's words; a lone picture's alt is its caption.
+- **Pictures in a row.** Two or three sit side by side from 768 pixels across and one above the other
+  below that. Each can have a label under it (My Mac, The rented H100); the caption is under them all.
+- **The 369 by 1 picture.** The file itself, stretched to the column and 48 pixels tall with
+  `image-rendering: pixelated`, never resampled; it has no other size and no link.
+- **A text excerpt.** The attached file's contents in a plain `pre` block in the monospace: every
+  character and every space as in the file, including each line that is only an ellipsis, with no
+  coloring, no line numbers, and no frame. The files are in `tools/how_it_was_made/`, and are never
+  corrected, completed, re-indented, or reflowed. A long line scrolls sideways inside the block (and then
+  the block can be reached with Tab and scrolled with the arrow keys); only the plan sentence may wrap.
+  The font would join some pairs of characters (two equals signs become one long one), so that is turned
+  off in excerpts. It has no arrow, so the two arrows in the films script are drawn from the device's
+  own monospace.
+- **One of the four parts the page already had,** each once: the seal box, whole (its sentence, Type a
+  sentence., the 64 places, and the line under them); the film's 150-step frame beside its varnished
+  version; the three condensed films; and the latent film. The last three keep the room's words that
+  went with them, word for word, as their captions (the print text, the condensed text after its first
+  sentence, and the latent text): the tool reads them from the room page's data each time it runs, and
+  `check.py` (Made) says so if the room's words change and this page hasn't been built again. The three
+  condensed films keep the page's full width; everything else keeps the column.
+
+To take in new or changed files: `python3 tools/how_it_was_made.py --files FOLDER`. It copies each picture
+the notes name as it is, makes its web sizes, copies each text excerpt byte for byte, and prints what each
+picture carries besides its picture. The attached pictures carry no metadata, and the web sizes are saved
+with none; `check.py` (Made) reads every file in `made/` and fails on any EXIF, XMP, comment, color
+profile, or content-credential block in a JPEG, or any text chunk in a PNG, and it compares each excerpt
+on the page with its file, character for character. Use only the files Stephen attaches for this page and
+what is already in the repository. `python3 tools/how_it_was_made.py --report` prints the page's words in
+order and each picture's files, for reporting back to him.
+
+The only other words are the labels at the top of the tool (the count, Play, 150 steps, Varnished, the
+seed, Type a sentence., and the line under the places), and for screen readers the page's name, the
+slider's label (Steps), the series page's own descriptions of the works, and first, second, and third
+model for the condensed films. No timeline graphics: no line, no dots, no icons, no counters, no headings
+inside the notes, and nothing that moves but the films. The Model traits, working names, and work IDs
+appear nowhere (not in the words, the alt text, or a file's name), nor does the seal, its salt, anything
+that ties a color or a work to a character, anything about the prompt beyond the room's sentences, or
+where the training images came from: the room's `lit` colors stay in the room. Say pair or counterpart.
 
 The way back is the entry text's own first words, A Better Version, which link to the series page; the
 page's name is in the tab and read to screen readers, not printed (as on the front page and Elsewhere).
 The page has no footer, the only regular page without one, so that nothing follows the end text; its color
 still follows the visitor's clock. The series page will link to it under the work, beside the way into the
 room (See how it was made): `MADE` in `tools/a_better_version.py` turns that on, and it stays off until
-Stephen has tried the page on his phone.
+Stephen says so.
 
 **The first film and its count.** The film is 296 frames at 24 a second. Counting from 1, frame n shows
 the whole image made in n + 1 steps, up to frame 149 (150 steps); after that, frame n shows 299 - n steps,
@@ -356,7 +404,8 @@ the running count can be a step off while the film moves; held, it is exact. Saf
 
 **The pair.** The film's 150-step frame (`better-1-800.jpg`) beside its varnished version
 (`varnished-1-800.jpg`), side by side from 768 pixels across and one above the other below that, labeled
-150 steps and Varnished, with Seed 812732919 under both. Nothing moves and nothing slides.
+150 steps and Varnished, with Seed 812732919 under both, and the room's print text as the caption.
+Nothing moves and nothing slides.
 
 **The seal.** A box labeled Type a sentence., and under it 64 places, 16 across and 4 down, drawn before
 anyone types and empty until they do. At every keystroke the places show the SHA-256 of exactly what is in
@@ -379,13 +428,9 @@ eased or moved to the clock, as in the room. A tap holds one, or plays it.
 **Reduced motion.** The films wait for a tap: the first film shows its poster (its first frame, 2 steps)
 with Play, and the slider works from the stills; the long films show their stills until tapped.
 
-**Without JavaScript** the words, the pair, and the films are there (the first film plays; the long films
-have the browser's own controls); the count, the slider, and the seal box are left out.
-
-**Notes and numbers.** Two sections wait for Stephen's text: Notes (dated lines, oldest first, grouped by
-year) and Numbers (a number, then what it counts), between the latent film and the credit line. Paste
-the lines into `tools/how_it_was_made_notes.txt` and `tools/how_it_was_made_numbers.txt` (each file says
-how), then run `python3 tools/how_it_was_made.py`. A section whose file holds nothing is left out.
+**Without JavaScript** the words, the pictures, the excerpts, and the films are there (the first film
+plays; the long films have the browser's own controls); the count, the slider, and the seal box are left
+out.
 
 ## Adding an image or a live work
 

@@ -1,0 +1,21 @@
+  1105  01 Library
+     4  02 Contact Sheets
+     4  03 Atlas
+     4  04 Flipbooks
+   100  05 Selections
+    15  06 Records
+   106  07 Latent (back pocket)
+    36  08 Scripts
+   413  09 Top frames
+  3797  10 Ladders
+  3339  11 Venice
+   105  12 Films
+    35  13 Varnish wear mockup (Nov 4)
+   309  14 Condensed composites (Nov 11)
+  1353  15 Walls (Nov 25)
+   153  16 Mint files (Dec 5)
+   155  17 Upload set (Dec 6)
+    21  18 How it was made (Dec 16)
+  7496  97 Pick App Files — do not edit
+   716  98 Compare App Files — do not edit
+  3316  99 App Files — do not edit

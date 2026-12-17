@@ -1,0 +1,11 @@
+"Token ID on chain","Number in the upload","Title","Kind"
+"1","100","A Latent Version of","latent"
+"2","097","A Condensed Version of","condensed"
+"3","098","A Condensed Version of","condensed"
+"4","099","A Condensed Version of","condensed"
+"5","049","A Varnished Version of","varnished"
+…
+"52","096","A Varnished Version of","varnished"
+"53","001","A Better Version of","film"
+…
+"100","048","A Better Version of","film"

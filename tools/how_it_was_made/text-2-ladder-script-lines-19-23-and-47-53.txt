@@ -1,0 +1,13 @@
+// Auto-save off; the Mac plugged in with  caffeinate -dims  running in Terminal.
+//
+// If the connection drops, it waits a minute and tries again, for up to 30 minutes.
+// If a frame takes far longer than the GPU takes, it stops without saving it, in case
+// Draw Things has switched to rendering on your Mac.
+…
+  c.model = "flux_1_dev_q8p.ckpt";
+  c.loras = [{ file: m.lora, weight: 2.5, mode: "all" }];
+  c.width = 1536; c.height = 1024;
+  c.seed = work[2];
+  c.seedMode = 2;                 // Scale Alike
+  c.steps = steps;
+  c.sampler = 10;                 // Euler A Trailing

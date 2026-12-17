@@ -1,0 +1,4 @@
+FPS = 24                                                              # 12 until Nov 18, 2026
+ORDERS = {False: list(range(2, 151)) + list(range(149, 2, -1)),       # 2 → 150 → 3, the film
+          True: list(range(1, 151)) + list(range(149, 1, -1))}        # 1 → 150 → 2, with step 1 (kept on file)
+assert len(ORDERS[False]) == 296 and len(ORDERS[True]) == 298 and 1 not in ORDERS[False]

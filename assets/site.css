@@ -479,20 +479,36 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   .made-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .made-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
 }
-/* notes, by year, oldest first, and numbers: each there once its text file holds something */
-.made-h { color: var(--pencil); font-size: 13px; }
-.made-year { margin-top: 22px; }
-.made-year + .made-year { margin-top: 36px; }
-.made-y { color: var(--pencil); }
-.made-list { margin-top: 10px; }
-.made-list li { display: grid; grid-template-columns: 4.25em minmax(0, 1fr); column-gap: 1em; align-items: baseline; }
-.made-list li + li { margin-top: 8px; }
-.made-date { color: var(--pencil); white-space: nowrap; }
-.made-note { max-width: 34em; font-size: clamp(1.3125rem, 1.25rem + 0.25vw, 1.4375rem); line-height: 1.45; text-wrap: pretty; }
-.made-nums { margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; }
-@media (min-width: 48rem) { .made-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px clamp(32px, 4vw, 64px); } }
-.made-num { display: block; font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.15; }
-.made-what { display: block; margin-top: 6px; color: var(--pencil); }
+/* The notes: dated entries, oldest first. A date in the site's small text, its line in the hand, then what the
+   entry has to show, each thing with its caption under it. No rules, dots, or headings: the dates and the
+   files are the design. */
+.made-notes { margin-top: clamp(64px, 8vw, 128px); }
+.made-note + .made-note { margin-top: clamp(44px, 5.5vw, 72px); }
+.made-when, .made-cap { color: var(--pencil); }
+.made-what { margin-top: 6px; max-width: 34em; font-size: clamp(1.3125rem, 1.25rem + 0.25vw, 1.4375rem); line-height: 1.6; text-wrap: pretty; }
+/* a thing shown: as wide as the column the first film set, but for the three condensed films, which keep the page's width */
+.made-show { width: min(100%, 860px); margin-top: clamp(20px, 2.2vw, 30px); }
+.made-show.made-wide { width: auto; }
+.made-what + .made-show { margin-top: clamp(16px, 1.8vw, 22px); }
+.made-show > .prose + .made-try { margin-top: clamp(20px, 2.2vw, 30px); }
+.made-cap { max-width: 560px; margin-top: 12px; text-wrap: pretty; }
+.made-cap code { font: inherit; }
+/* a picture links to its full-size file; nothing happens on the way there */
+.made-pic { display: block; }
+.made-pic img, .made-strip { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px var(--rule); }
+.made-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+/* the 369 by 1 picture, shown as itself: each of its pixels a band */
+.made-strip { height: 48px; image-rendering: crisp-edges; image-rendering: pixelated; }
+/* a text excerpt: the file as it is, in the monospace; a long line scrolls sideways inside it. Every
+   character is drawn as itself: the font would otherwise join two equals signs into one long one */
+.made-text { margin: 0; font: 12px/1.6 var(--mono); font-variant-ligatures: none; white-space: pre; overflow-x: auto; }
+.made-text.made-wraps { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }
+.made-text:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (min-width: 48rem) {
+  .made-row { gap: 12px; }
+  .made-row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .made-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 /* the series page's credit line, then the end text, alone, last */
 .made-credit { max-width: 560px; }
 .made-end { max-width: none; margin: clamp(72px, 10vw, 160px) 0 clamp(56px, 8vw, 120px); text-wrap: balance; }   /* on one line where it fits */

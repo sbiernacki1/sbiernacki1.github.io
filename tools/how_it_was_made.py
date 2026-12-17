@@ -1,31 +1,36 @@
 # -*- coding: utf-8 -*-
-"""Builds works/a-better-version/how-it-was-made/index.html:  python3 tools/how_it_was_made.py [--stills]
+"""Builds works/a-better-version/how-it-was-made/index.html:  python3 tools/how_it_was_made.py
 
-How A Better Version was made, shown with the work's own files: documentation, not a work. A regular page
-of the site (its header, type, and width, and the series page's share card), with no footer, so that it
-ends on the series' last line, alone.
+How A Better Version was made, as dated notes, each with the files it has to show: documentation, not a work.
+A regular page of the site (its header, type, and width, and the series page's share card), with no footer,
+so that it ends on the series' last line, alone.
 
-Its words are the room's wall texts, read from the room page's data as they stand (entry, film, print,
-condensed, latent, end), so the two can't say different things; tools/check.py says so if the room's words
-change and this page hasn't been built again. The other words are the labels below, the series page's own
-credit line and descriptions (read from the series page), and the notes and numbers.
+Top to bottom: the room's entry text; its film text and the first film, with its count and slider; the
+notes, oldest first (NOTES, below: every line and caption is there, as Stephen drafted or rewrote it); the
+series page's credit line; and the room's end text. Four things the first version showed in parts of their
+own now sit in the notes where they belong: the seal box, the 150-step frame beside its varnished version,
+the three condensed films, and the latent film. The room's words that went with them are their captions,
+word for word, read from the room page's data each time this runs; tools/check.py (Made) says so if the
+room's words change and this page hasn't been built again.
 
-Notes and numbers are pasted into the two text files beside this one, then this is run again:
-  tools/how_it_was_made_notes.txt     one note a line, starting with its date
-  tools/how_it_was_made_numbers.txt   one a line: a number, then what it counts
-A section whose file holds nothing is left out of the page. Each file says how to write its lines.
+  python3 tools/how_it_was_made.py                 build the page
+  python3 tools/how_it_was_made.py --files DIR     first take the notes' files from DIR: each picture goes to
+                                                   assets/works/a-better-version/made/ as it is (the full size
+                                                   a visitor opens), with web sizes beside it (JPEG, quality 90,
+                                                   progressive, no metadata, as the site makes its stills), and
+                                                   each text excerpt to tools/how_it_was_made/, byte for byte
+  python3 tools/how_it_was_made.py --stills        cut the first film's 149 stills again from the film here
+  python3 tools/how_it_was_made.py --report        print the page's words in order, and each picture's files
 
---stills cuts the first film's frames on the way up, 2 steps to 150, from the film in this repository
-(assets/works/a-better-version/better-1-1152.mp4) into better-1-steps/002.jpg to 150.jpg: JPEG at quality 90,
-progressive, no metadata, like the site's other stills. The page shows one while the film is held and can't
-give the frame itself (see assets/made.js). Needs ffmpeg and Pillow."""
+Needs Pillow; --stills needs ffmpeg."""
 import html
 import json
 import os
 import re
+import shutil
+import struct
 import subprocess
 import sys
-from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,12 +39,14 @@ ROOM = "works/a-better-version/room/index.html"
 OUT = "works/a-better-version/how-it-was-made/index.html"
 UP = "../../../"
 A = "assets/works/a-better-version/"
+PICS = A + "made/"                                  # the notes' pictures
+TEXTS = os.path.join(HERE, "how_it_was_made")       # the notes' text excerpts, as attached
 
 TITLE = "A Better Version, how it was made, by Stephen Biernacki"
 HEADING = "A Better Version, how it was made"       # for screen readers and the page's outline; not printed
 DESC = "How the 100 works of A Better Version were made."
 SEAL = "I hashed the prompt into 64 characters and call it the seal."   # the condensed text's first sentence
-# the labels: every word on the page that isn't a wall text, the credit line, a note, or a number
+# the labels of the page's working parts
 STEPS = "{n} steps"
 PLAY = "Play"
 SLIDER = "Steps"                                    # the slider's label, for screen readers
@@ -47,7 +54,6 @@ TOP, VARNISHED = "150 steps", "Varnished"
 SEED = "Seed 812732919"
 ASK = "Type a sentence."
 FN = ("SHA-256", ", the function I used. Nothing you type leaves this page.")
-NOTES, NUMBERS = "Notes", "Numbers"
 MODELS = ["first model", "second model", "third model"]   # the condensed films, told apart for screen readers only
 
 FILM = {"w": 1152, "h": 768, "frames": 296, "fps": 24}
@@ -55,6 +61,94 @@ FILM = {"w": 1152, "h": 768, "frames": 296, "fps": 24}
 # every file comes from this site.
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
        "media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'")
+
+
+# ---------- the notes ----------
+# Every line and caption on the page is here, together, as a draft for Stephen to rewrite.
+# An entry is (its date, its line, what it shows). Take out an entry, or one thing from what it shows, and
+# nothing else needs touching. What an entry shows is, in order, any of:
+#   image(file, caption)                    one picture, as wide as the column, linked to its full-size file
+#   row([(file, label, alt), ...], caption) pictures side by side on a wide screen, one above the other on a phone
+#   strip(file, caption)                    the 369 x 1 picture, shown as itself, stretched
+#   text(file, caption)                     a text excerpt, every character as in the file (wraps=True lets it wrap)
+#   SEAL_BOX, PAIR, CONDENSED, LATENT       the four parts the page already had, as built
+# In lines, captions, labels, and alt text, straight quotes and apostrophes are set as the page sets them
+# (curly), and `backticks` mark a file's name, set in the monospace. Text excerpts are never touched.
+# Alt text says what a picture is in its caption's words; a lone picture's alt is its caption.
+def image(file, caption, keep=0): return ("image", file, caption, keep)
+def row(pictures, caption): return ("row", pictures, caption)
+def strip(file, caption): return ("strip", file, caption)
+def text(file, caption, wraps=False): return ("text", file, caption, wraps)
+SEAL_BOX, PAIR, CONDENSED, LATENT = ("seal",), ("pair",), ("condensed",), ("latent",)
+
+NOTES = [
+    ("Jul 23, 2025", "The oldest file in the folder is from this night, 9:58 pm.", []),
+    ("Oct 19, 2026", "1,105 images from four models, all rendered on my Mac. Decided to make no more.", []),
+    ("Oct 24", "Every work becomes a film: one seed, made again at every step count.", [
+        image("first-film-all-149-images.jpg", "The first film's 149 images, from 2 steps to 150.", keep=1600),
+    ]),
+    ("Oct 24", "Stopped upscaling. 824 images had been upscaled to 6144 \u00d7 4096. None of those files are in the work.", []),
+    ("Oct 25", "179 of the 1,105 were still standing.", []),
+    ("Oct 28", "The rented H100 made different images from the same seeds and settings. I went with them and let go of the ones I'd chosen on the Mac.", [
+        row([("one-seed-on-the-mac-seed-3345648654.jpg", "My Mac", "Seed 3345648654 on my Mac"),
+             ("one-seed-on-the-h100-seed-3345648654.jpg", "The rented H100", "Seed 3345648654 on the rented H100")],
+            "Seed 3345648654, with the same settings on both machines. The one on the right is in the work."),
+    ]),
+    ("Oct 31", "Decided on one more work, made from the seal.", [SEAL_BOX]),
+    ("Nov 1 to 2", "Eight varnished versions of each of the 179.", [
+        text("text-1-varnish-log-first-film.txt", "`log.csv`: the eight rows for the first film, of 3,336."),
+        image("picking-page-eight-versions-of-the-first-film.jpg",
+              "The page I picked on, at the first film: eight versions around its 150-step frame. I picked the fifth.", keep=1600),
+        PAIR,
+    ]),
+    ("Nov 11", "Dropped the fourth model. It never fit the other three.", []),
+    ("Nov 11", "Decided to add three condensed works, one per model. The first idea was a blend.", [
+        image("composite-1-sixteen-blended-nov-11.jpg", "Sixteen images from one model, blended."),
+    ]),
+    ("Nov 12", "Went back on October 19. The rented H100 rendered 500 new seeds per model overnight, at 20 steps each. 234 went forward.", []),
+    ("Nov 13", "A second rented H100 reproduced the first one's image to within 3 levels in 255.", []),
+    ("Nov 18 to 20", "One rented H100 rendered 2,980 images for 20 films in a single run of about 45 hours.", [
+        text("text-2-ladder-script-lines-19-23-and-47-53.txt", "From the script that rendered them, lines 19 to 23 and 47 to 53."),
+        image("the-2980-images-as-one-picture-nov-21.jpg", "The next day: the 2,980 images of those 20 films, averaged into one."),
+    ]),
+    ("Nov 19", "Two of the new films didn't open on static. The rest did.", [
+        text("text-3-plan-sentence-nov-19.txt", "From the plan. A ladder is one film's images.", wraps=True),
+    ]),
+    ("Nov 20", "Rendered step 1 again for five works. It came back different every time.", [
+        row([("first-film-step-1-nov-18-0910pm.jpg", "", "Step 1 of the first film, Nov 18 at 9:10 pm"),
+             ("first-film-step-1-again-nov-20-1119am.jpg", "", "Step 1 of the first film, Nov 20 at 11:19 am"),
+             ("first-film-step-1-again-nov-20-1130am.jpg", "", "Step 1 of the first film, Nov 20 at 11:30 am")],
+            "Step 1 of the first film, three times: Nov 18 at 9:10 pm, then Nov 20 at 11:19 am and 11:30 am."),
+    ]),
+    ("Nov 21", "The films start at step 2.", [
+        text("text-4-films-script-lines-38-41.txt", "`Films \u2014 ffmpeg.py`, lines 38 to 41."),
+    ]),
+    ("Nov 22", "The latent work becomes a film: one color for each of the seal's 64 characters, each held for the length of one film.", [
+        strip("training-images-one-pixel-each-369x1.png", "The images the models were trained on, each shrunk to one pixel: 369 pixels."),
+        LATENT,
+    ]),
+    ("Nov 22", "Couldn't cut. Went back through the ones I'd dropped, and the list grew.", []),
+    ("Nov 22 to 26", "Ranked them two at a time instead: 91 works, 931 choices. 193 pairs came up again. I chose the same work 84 times.", [
+        image("ranking-page-one-of-the-931-choices.jpg",
+              "The ranking page, set to one of the 931 choices: Nov 22, 10:23 am. I kept the pair on the right in 3 seconds.", keep=1600),
+        text("text-5-ranking-save-lines.txt", "From the first model's save: 138 of the 931 choices, and the record of the choice above."),
+    ]),
+    ("Nov 24", "Tried adding their light, squeezing them into strata, and letting the seal pick. The seal gave 16 per model a reason.", [
+        row([("composite-2-all-of-their-light-added-nov-24.jpg", "", "A sketch from one model's sixteen: all of their light added"),
+             ("composite-3-squeezed-into-strata-nov-24.jpg", "", "A sketch from one model's sixteen: each squeezed to a sixteenth of its height"),
+             ("composite-4-the-seal-picks-stand-in-seal-nov-24.jpg", "", "A sketch from one model's sixteen: 16 by 4 places picked by a stand-in seal")],
+            "Three sketches from that day, each from one model's sixteen: all of their light added, each squeezed to a sixteenth of its height, and 16 by 4 places picked by a stand-in seal."),
+    ]),
+    ("Nov 29", "The condensed works became films.", [CONDENSED]),
+    ("Dec 5", "All 48 locked. The varnished works are plain stills. I had built versions that changed with the hour. None of them are in the work.", []),
+    ("Dec 6", "Minted all 100 at 12:50 pm. The four kinds came out in reverse order. I left it.", [
+        text("text-6-token-ids-on-chain.txt", "`Token IDs on chain (Dec 6).csv`"),
+    ]),
+    ("Dec 9", "Announced.", []),
+    ("Dec 16", "The working folder, as it stands.", [
+        text("text-7-working-folder-listing.txt", "Files in each numbered folder."),
+    ]),
+]
 
 
 def read(path):
@@ -68,6 +162,22 @@ def esc(s):
 
 def att(s):
     return html.escape(s, quote=True)
+
+
+def curly(s):
+    """straight quotes and apostrophes, set as the page sets them"""
+    s = re.sub(r'(^|[\s(\[\u2014-])"', "\\1\u201c", s)          # a double quote that opens
+    s = s.replace('"', "\u201d")                                  # any other closes
+    s = re.sub(r"(^|[\s(\[\u2014-])'(?=\w)", "\\1\u2018", s)     # a single quote that opens a word
+    return s.replace("'", "\u2019")                               # any other is an apostrophe, or closes
+
+
+def words(s, plain=False):
+    """a line, caption, or label as HTML: curly marks, and `a file's name` in the monospace (plain: as text, for alt)"""
+    parts = re.split(r"`([^`]*)`", s)
+    if plain:
+        return "".join(p if i % 2 else curly(p) for i, p in enumerate(parts))
+    return "".join(f"<code>{esc(p)}</code>" if i % 2 else esc(curly(p)) for i, p in enumerate(parts))
 
 
 # ---------- what the other pages say ----------
@@ -96,105 +206,131 @@ def series():
     return head, header, credit, alt, card_alt, v
 
 
-# ---------- notes and numbers, as pasted ----------
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-MON = {m.lower(): i + 1 for i, m in enumerate(MONTHS)}
-MON.update({m: i + 1 for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
-                                            "september", "october", "november", "december"])})
-MON["sept"] = 9
-SEP = r"\s*(?:[:–—|-]|\t)?\s*"          # what may stand between a date and its note
-MNAME = r"([A-Za-z]{3,9})\.?"
+
+# ---------- the notes' files ----------
+def size(path):
+    from PIL import Image
+    with Image.open(os.path.join(ROOT, path)) as im:
+        return im.size
 
 
-def pasted(name):
-    path = os.path.join(HERE, name)
-    if not os.path.isfile(path):
-        return []
-    with open(path, encoding="utf-8") as fh:
-        return [ln.strip() for ln in fh.read().replace("﻿", "").split("\n") if ln.strip() and not ln.lstrip().startswith("#")]
-
-
-def month(word):
-    m = MON.get(word.lower())
-    if not m:
-        raise ValueError(word)
-    return m
-
-
-def note(line, year):
-    """one pasted line -> (year, month, day or 0, text); a line that is only a year sets the year for the lines after it"""
-    for pat, how in (
-        (r"(\d{4})-(\d{1,2})-(\d{1,2})" + SEP + r"(.+)", lambda g: (int(g[0]), int(g[1]), int(g[2]), g[3])),
-        (r"(\d{4})-(\d{1,2})" + SEP + r"(.+)", lambda g: (int(g[0]), int(g[1]), 0, g[2])),
-        (r"(\d{1,2})/(\d{1,2})/(\d{4})" + SEP + r"(.+)", lambda g: (int(g[2]), int(g[0]), int(g[1]), g[3])),
-        (MNAME + r"\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})" + SEP + r"(.+)", lambda g: (int(g[2]), month(g[0]), int(g[1]), g[3])),
-        (r"(\d{1,2})(?:st|nd|rd|th)?\s+" + MNAME + r",?\s+(\d{4})" + SEP + r"(.+)", lambda g: (int(g[2]), month(g[1]), int(g[0]), g[3])),
-        (MNAME + r",?\s+(\d{4})" + SEP + r"(.+)", lambda g: (int(g[1]), month(g[0]), 0, g[2])),
-        (MNAME + r"\s+(\d{1,2})(?:st|nd|rd|th)?" + SEP + r"(.+)", lambda g: (year, month(g[0]), int(g[1]), g[2])),
-        (r"(\d{1,2})/(\d{1,2})" + SEP + r"(.+)", lambda g: (year, int(g[0]), int(g[1]), g[2])),
-    ):
-        m = re.fullmatch(pat, line)
-        if not m:
-            continue
-        try:
-            y, mo, d, text = how(m.groups())
-            if y is None:
-                continue
-            date(y, mo, d or 1)
-        except ValueError:
-            continue
-        return y, mo, d, text.strip()
-    return None
-
-
-def notes():
-    out, year = [], None
-    for line in pasted("how_it_was_made_notes.txt"):
-        if re.fullmatch(r"\d{4}:?", line):
-            year = int(line.rstrip(":"))
-            continue
-        got = note(line, year)
-        if not got:
-            sys.exit(f"Notes: this line doesn't start with a date I can read:\n  {line}")
-        out.append(got)
-    order = sorted(range(len(out)), key=lambda i: (out[i][0], out[i][1], out[i][2] or 0, i))   # oldest first; same day, as pasted
-    return [out[i] for i in order]
-
-
-def numbers():
+def webs(file, keep=0):
+    """a picture's files on the site: [(path, width, height)], smallest first, the full-size file last"""
+    stem, ext = os.path.splitext(file)
+    full = PICS + file
+    w, h = size(full)
     out = []
-    for line in pasted("how_it_was_made_numbers.txt"):
-        m = re.fullmatch(r"(.+?)(?:\t+|\s{2,}|\s*\|\s*)(.+)", line) or re.fullmatch(r"(\S+)\s+(.+)", line)
-        if not m:
-            sys.exit(f"Numbers: this line isn't a number and then what it counts:\n  {line}")
-        out.append((m.group(1).strip(), m.group(2).strip()))
+    for n in (800, 1600):
+        if n < w and n >= keep:
+            path = f"{PICS}{stem}-{n}.jpg"
+            if os.path.isfile(os.path.join(ROOT, path)):
+                out.append((path,) + size(path))
+    return out + [(full, w, h)]
+
+
+def excerpt(file):
+    with open(os.path.join(TEXTS, file), encoding="utf-8", newline="") as fh:
+        return fh.read()
+
+
+def pictures():
+    """every picture the notes name, in order, with how much of its width must be kept"""
+    out = []
+    for _, _, shows in NOTES:
+        for x in shows:
+            if x[0] == "image":
+                out.append((x[1], x[3]))
+            elif x[0] == "row":
+                out += [(f, 0) for f, _, _ in x[1]]
+            elif x[0] == "strip":
+                out.append((x[1], -1))               # shown as itself: no other sizes
     return out
 
 
-def notes_html(ns):
-    if not ns:
-        return ""
-    years = []
-    for y, mo, d, text in ns:
-        if not years or years[-1][0] != y:
-            years.append((y, []))
-        when = MONTHS[mo - 1] + (f" {d}" if d else "")
-        stamp = f"{y}-{mo:02d}" + (f"-{d:02d}" if d else "")
-        years[-1][1].append(f'<li><time class="made-date" datetime="{stamp}">{when}</time><span class="hand made-note">{esc(text)}</span></li>')
-    body = "".join(f'<div class="made-year"><h3 class="made-y">{y}</h3><ul class="made-list">{"".join(ls)}</ul></div>' for y, ls in years)
-    return (f'<section class="made-part made-notes" aria-labelledby="made-notes"><h2 class="made-h" id="made-notes">{NOTES}</h2>'
-            f'{body}</section>\n')
+def metadata(path):
+    """what a picture carries besides its picture: nothing, if this returns an empty list"""
+    with open(path, "rb") as fh:
+        b = fh.read()
+    found = []
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        i = 8
+        while i + 8 <= len(b):
+            n, t = struct.unpack(">I4s", b[i:i + 8])
+            if t in (b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"iCCP", b"tIME"):
+                found.append(t.decode())
+            if t == b"IEND":
+                break
+            i += 12 + n
+    elif b[:2] == b"\xff\xd8":
+        names = {0xE1: "EXIF or XMP (APP1)", 0xE2: "a color profile (APP2)", 0xEB: "a content-credential block (APP11)",
+                 0xEC: "APP12", 0xED: "IPTC (APP13)", 0xEE: "Adobe (APP14)", 0xFE: "a comment"}
+        i = 2
+        while i + 4 <= len(b) and b[i] == 0xFF and b[i + 1] not in (0xD9, 0xDA):
+            n = struct.unpack(">H", b[i + 2:i + 4])[0]
+            m = b[i + 1]
+            if m in names or (0xE1 <= m <= 0xEF):
+                found.append(names.get(m, f"APP{m - 0xE0}"))
+            i += 2 + n
+    else:
+        found.append("not a JPEG or a PNG")
+    return found
 
 
-def numbers_html(ns):
-    if not ns:
-        return ""
-    rows = "".join(f'<li><span class="hand made-num">{esc(n)}</span><span class="made-what">{esc(w)}</span></li>' for n, w in ns)
-    return (f'<section class="made-part made-numbers" aria-labelledby="made-numbers"><h2 class="made-h" id="made-numbers">{NUMBERS}</h2>'
-            f'<ul class="made-nums">{rows}</ul></section>\n')
+def files(src):
+    """take the notes' files from a folder: pictures as they are, web sizes made beside them, text excerpts byte for byte"""
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    os.makedirs(os.path.join(ROOT, PICS), exist_ok=True)
+    os.makedirs(TEXTS, exist_ok=True)
+    missing = []
+    for file, keep in pictures():
+        a, b = os.path.join(src, file), os.path.join(ROOT, PICS, file)
+        if not os.path.isfile(a):
+            missing.append(file)
+            continue
+        shutil.copyfile(a, b)
+        stem = os.path.splitext(file)[0]
+        with Image.open(b) as im:
+            w, h = im.size
+            made = []
+            for n in (800, 1600):
+                path = os.path.join(ROOT, PICS, f"{stem}-{n}.jpg")
+                if keep >= 0 and n < w and n >= keep:
+                    small = im.convert("RGB").resize((n, max(1, round(h * n / w))), Image.LANCZOS)
+                    small.save(path, "JPEG", quality=90, optimize=True, progressive=True)
+                    made.append(n)
+                elif os.path.isfile(path):
+                    os.remove(path)
+        carried = {p: metadata(os.path.join(ROOT, p)) for p, _, _ in (webs(file, max(keep, 0)) if keep >= 0 else [(PICS + file, w, h)])}
+        bad = {p: m for p, m in carried.items() if m}
+        print(f"  {file}: {w} x {h}, {os.path.getsize(b):,} bytes; web sizes {made or 'none'}; metadata: {bad or 'none'}")
+    for _, _, shows in NOTES:
+        for x in shows:
+            if x[0] == "text":
+                a = os.path.join(src, x[1])
+                if not os.path.isfile(a):
+                    missing.append(x[1])
+                    continue
+                shutil.copyfile(a, os.path.join(TEXTS, x[1]))
+                print(f"  {x[1]}: {os.path.getsize(a):,} bytes, as it is")
+    if missing:
+        sys.exit("Not in that folder:\n  " + "\n  ".join(missing))
 
 
 # ---------- the page ----------
+def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw"):
+    ws = webs(file, keep)
+    full, fw, fh = ws[-1]
+    shown = ws[0]                                    # the smallest stands in where a browser can't choose
+    offer = ws[:-1] + ([ws[-1]] if fw <= 2000 else [])   # a browser may choose among the web sizes, and the full size if it is no bigger than a screen wants
+    if len(offer) > 1:
+        pick = f' srcset="{", ".join(f"{UP}{p} {w}w" for p, w, _ in offer)}" sizes="{slot}"'
+    else:
+        pick = ""
+    return (f'<a class="made-pic" href="{UP}{full}"><img src="{UP}{shown[0]}"{pick} width="{shown[1]}" height="{shown[2]}" '
+            f'alt="{att(words(alt, plain=True))}" loading="lazy" decoding="async"></a>')
+
+
 def build():
     T = room_texts()
     head, header, credit, alt, card_alt, v = series()
@@ -230,12 +366,72 @@ def build():
              f'poster="{UP}{A}better-1-poster.jpg" width="{fw}"><source src="{UP}{A}better-1-1152.mp4" type="video/mp4"/></video></noscript>')
     start = STEPS.format(n=2)
 
+    # the four parts the page already had, as built; the room's words that went with three of them are their captions
+    built = {
+        "seal": ('<div class="made-show">'
+                 f'<div class="prose hand"><p data-text="condensed">{esc(SEAL)}</p></div>'
+                 '<div class="made-try">'
+                 f'<label class="made-ask" for="made-say">{ASK}</label>'
+                 '<input class="made-say" id="made-say" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" '
+                 'aria-describedby="made-fn" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">'
+                 f'<div class="made-places" aria-hidden="true" translate="no">{places}</div>'
+                 '<p class="vh made-hash" translate="no"></p>'
+                 f'<p class="made-fn" id="made-fn"><span class="made-nb">{FN[0]}</span>{FN[1]}</p>'
+                 '</div></div>'),
+        "pair": ('<figure class="made-show">'
+                 '<div class="made-pair made-stage">'
+                 f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}better-1-800.jpg" width="800" height="533" alt="{att(card_alt)}" loading="lazy" decoding="async"></div>'
+                 f'<figcaption>{TOP}</figcaption></figure>'
+                 f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}varnished-1-800.jpg" width="800" height="533" alt="{att(alt["varnished"])}" loading="lazy" decoding="async"></div>'
+                 f'<figcaption>{VARNISHED}</figcaption></figure>'
+                 f'</div><p class="made-seed">{SEED}</p>'
+                 f'<figcaption class="made-cap" data-text="print">{esc(T["print"])}</figcaption></figure>'),
+        "condensed": (f'<figure class="made-show made-wide"><div class="made-trio">{trio}</div>'
+                      f'<figcaption class="made-cap" data-text="condensed">{esc(rest)}</figcaption></figure>'),
+        "latent": (f'<figure class="made-show"><div class="made-stage">{latent}</div>'
+                   f'<figcaption class="made-cap" data-text="latent">{esc(T["latent"])}</figcaption></figure>'),
+    }
+    used = set()
+
+    def show(x):
+        kind = x[0]
+        if kind in built:
+            assert kind not in used, f"{kind} is shown twice"
+            used.add(kind)
+            return built[kind]
+        if kind == "image":
+            _, file, cap, keep = x
+            return f'<figure class="made-show">{picture(file, cap, keep)}<figcaption class="made-cap">{words(cap)}</figcaption></figure>'
+        if kind == "row":
+            _, pics, cap = x
+            n = len(pics)
+            slot = {2: "(min-width: 60rem) 424px, (min-width: 48rem) 47vw, 94vw", 3: "(min-width: 60rem) 279px, (min-width: 48rem) 31vw, 94vw"}[n]
+            cells = "".join(f'<figure class="made-fig">{picture(f, a, 0, slot)}' + (f"<figcaption>{words(label)}</figcaption>" if label else "") + "</figure>"
+                            for f, label, a in pics)
+            return f'<figure class="made-show"><div class="made-row made-row-{n}">{cells}</div><figcaption class="made-cap">{words(cap)}</figcaption></figure>'
+        if kind == "strip":
+            _, file, cap = x
+            w, h = size(PICS + file)
+            return (f'<figure class="made-show"><img class="made-strip" src="{UP}{PICS}{file}" width="{w}" height="{h}" alt="{att(words(cap, plain=True))}" loading="lazy" decoding="async">'
+                    f'<figcaption class="made-cap">{words(cap)}</figcaption></figure>')
+        if kind == "text":
+            _, file, cap, wraps = x
+            body = esc(excerpt(file))
+            if body.startswith("\n"):
+                body = "\n" + body                   # a browser drops one line break right after <pre>: give it one to drop
+            return (f'<figure class="made-show"><pre class="made-text{" made-wraps" if wraps else ""}" data-file="{att(file)}">{body}</pre>'
+                    f'<figcaption class="made-cap">{words(cap)}</figcaption></figure>')
+        raise ValueError(kind)
+
+    notes = "".join(f'<li class="made-note"><p class="made-when">{esc(when)}</p><p class="hand made-what">{words(line)}</p>{"".join(show(x) for x in shows)}</li>\n'
+                    for when, line, shows in NOTES)
+
     main = (
         '<main id="main" class="made">\n'
         f'<h1 class="vh">{esc(HEADING)}</h1>\n'
-        # 1. the opening: the entry text, whose first words are the way back to the series page
+        # the opening: the room's entry text, whose first words are the way back to the series page
         f'<p class="hand made-lead" data-text="entry"><a href="../">A Better Version</a>{esc(lead)}</p>\n'
-        # 2. steps: the first film, its count, and the slider that holds it on a step
+        # the room's film text, and the first film, its count, and the slider that holds it on a step
         '<section class="made-part">'
         f'<div class="prose hand"><p data-text="film">{esc(T["film"])}</p></div>'
         f'<figure class="made-film made-stage" data-src="{UP}{A}better-1-1152.mp4" data-steps="{UP}{A}better-1-steps/">'
@@ -246,37 +442,9 @@ def build():
         f'<label class="vh" for="made-step">{SLIDER}</label>'
         f'<input class="made-range" id="made-step" type="range" min="2" max="150" step="1" value="2" aria-valuetext="{start}"></div>'
         '</figure></section>\n'
-        # 3. varnish: the film's 150-step frame beside its varnished version
-        '<section class="made-part">'
-        f'<div class="prose hand"><p data-text="print">{esc(T["print"])}</p></div>'
-        '<div class="made-pair made-stage">'
-        f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}better-1-800.jpg" width="800" height="533" alt="{att(card_alt)}" loading="lazy" decoding="async"></div>'
-        f'<figcaption>{TOP}</figcaption></figure>'
-        f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}varnished-1-800.jpg" width="800" height="533" alt="{att(alt["varnished"])}" loading="lazy" decoding="async"></div>'
-        f'<figcaption>{VARNISHED}</figcaption></figure>'
-        f'</div><p class="made-seed">{SEED}</p></section>\n'
-        # 4. the seal: a sentence in, 64 characters out, worked out in the browser
-        '<section class="made-part">'
-        f'<div class="prose hand"><p data-text="condensed">{esc(SEAL)}</p></div>'
-        '<div class="made-try">'
-        f'<label class="made-ask" for="made-say">{ASK}</label>'
-        '<input class="made-say" id="made-say" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" '
-        'aria-describedby="made-fn" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">'
-        f'<div class="made-places" aria-hidden="true" translate="no">{places}</div>'
-        '<p class="vh made-hash" translate="no"></p>'
-        f'<p class="made-fn" id="made-fn"><span class="made-nb">{FN[0]}</span>{FN[1]}</p>'
-        '</div></section>\n'
-        # 5. condensed: the three films, in step
-        '<section class="made-part">'
-        f'<div class="prose hand"><p data-text="condensed">{esc(rest)}</p></div>'
-        f'<div class="made-trio">{trio}</div></section>\n'
-        # 6. latent
-        '<section class="made-part">'
-        f'<div class="prose hand"><p data-text="latent">{esc(T["latent"])}</p></div>'
-        f'<div class="made-stage">{latent}</div></section>\n'
-        # 7 and 8. notes and numbers, once they are pasted
-        + notes_html(notes()) + numbers_html(numbers()) +
-        # 9. the series page's credit line, and 10. the end text, alone, last
+        # the notes, oldest first
+        f'<ol class="made-notes">\n{notes}</ol>\n'
+        # the series page's credit line, and the room's end text, alone, last
         f'<div class="record made-credit"><p>{credit}</p></div>\n'
         f'<p class="hand made-end" data-text="end">{esc(T["end"])}</p>\n'
         '</main>\n'
@@ -286,7 +454,42 @@ def build():
     os.makedirs(os.path.dirname(os.path.join(ROOT, OUT)), exist_ok=True)
     with open(os.path.join(ROOT, OUT), "w", encoding="utf-8") as fh:
         fh.write(page)
-    print(f"{OUT}: {len(page)} bytes, ?v={v}, notes {'in' if notes() else 'left out'}, numbers {'in' if numbers() else 'left out'}")
+    left = sorted(set(built) - used)
+    print(f"{OUT}: {len(page.encode('utf-8')):,} bytes, ?v={v}, {len(NOTES)} notes" + (f"; not shown: {', '.join(left)}" if left else ""))
+
+
+def report():
+    """the page's words, in order, and each picture's files: for Stephen"""
+    T = room_texts()
+    _, _, credit, alt, card_alt, _ = series()
+    out = [T["entry"], "", T["film"], "[the first film: 2 steps ... 150 steps, Play]", ""]
+    for when, line, shows in NOTES:
+        out += [when, words(line, plain=True)]
+        for x in shows:
+            if x[0] == "image":
+                out.append(f"  [picture: {x[1]}]  caption: {words(x[2], plain=True)}")
+            elif x[0] == "row":
+                for f, label, a in x[1]:
+                    out.append(f"  [picture: {f}]" + (f"  label: {words(label, plain=True)}" if label else "") + f"  alt: {words(a, plain=True)}")
+                out.append(f"  caption: {words(x[2], plain=True)}")
+            elif x[0] == "strip":
+                out.append(f"  [picture, shown as itself: {x[1]}]  caption: {words(x[2], plain=True)}")
+            elif x[0] == "text":
+                out.append(f"  [text: {x[1]}]  caption: {words(x[2], plain=True)}")
+            elif x[0] == "seal":
+                out.append(f"  {SEAL}  [the box: {ASK} / 64 places / {FN[0]}{FN[1]}]")
+            elif x[0] == "pair":
+                out.append(f"  [the pair: {TOP} / {VARNISHED} / {SEED}]  caption: {T['print']}")
+            elif x[0] == "condensed":
+                out.append(f"  [the three condensed films]  caption: {T['condensed'][len(SEAL) + 1:]}")
+            elif x[0] == "latent":
+                out.append(f"  [the latent film]  caption: {T['latent']}")
+        out.append("")
+    out += [html.unescape(credit).replace("\u2060", ""), "", T["end"], "", "Pictures as published:"]
+    for file, keep in pictures():
+        for p, w, h in (webs(file, max(keep, 0)) if keep >= 0 else [(PICS + file,) + size(PICS + file)]):
+            out.append(f"  {p}: {w} x {h}, {os.path.getsize(os.path.join(ROOT, p)):,} bytes; metadata: {', '.join(metadata(os.path.join(ROOT, p))) or 'none'}")
+    print("\n".join(out))
 
 
 # ---------- the stills ----------
@@ -313,6 +516,11 @@ def stills():
 
 
 if __name__ == "__main__":
-    if "--stills" in sys.argv[1:]:
+    args = sys.argv[1:]
+    if "--files" in args:
+        files(args[args.index("--files") + 1])
+    if "--stills" in args:
         stills()
     build()
+    if "--report" in args:
+        report()

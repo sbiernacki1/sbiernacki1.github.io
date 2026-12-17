@@ -20,16 +20,19 @@ each problem it finds, or "All good."
   Versions  every page asks for the stylesheet and scripts with the same ?v= number
   Words     no page says Buy or gives a price, and no page shows an email address, except that
             Elsewhere shows the inquiry address (INQUIRIES, below)
-  Dashes    no file has more em dashes than it had at the last commit
+  Dashes    no file has more em dashes than it had at the last commit (a page's <pre> and <code> don't
+            count: they hold a file's contents or its name, as they are)
   Search    the front page's search data says only what the site says: the bio word for word, the
             portrait, and the profiles listed under Social and Art on Elsewhere (every link there
             but the email address)
   Metadata  no picture or video carries words inside it, where image tools often keep a prompt or
             settings: no text, EXIF or XMP in a PNG or JPEG, and no title, comment or other tag in an
             MP4 or WebM, beyond the name of the program that wrote it (STAMP, below)
-  Made      A Better Version, how it was made: its wall texts are the room's, word for word (build it
-            again with tools/how_it_was_made.py when the room's change); it ends on the end text,
-            with no footer after it; its 149 stills are here; and its own rules refuse any sending
+  Made      A Better Version, how it was made: the room's words on it are the room's, word for word
+            (build it again with tools/how_it_was_made.py when the room's change); it ends on the end
+            text, with no footer after it; its 149 stills are here; its own rules refuse any sending;
+            each text excerpt is its file, character for character; and its notes' pictures carry
+            nothing but their picture (no EXIF, XMP, comment, color profile, or content credentials)
 
 --never adds words that must never appear on the site, as a regular expression. Keep such words out
 of this file and out of the repository, which is public.
@@ -255,13 +258,17 @@ def check_words(files, never):
                     say("Words", f"{f}: {what}, near {h[max(0, m.start() - 40):m.end() + 40]!r}")
 
 
+AS_IS = re.compile(r"<(pre|code)\b[^>]*>.*?</\1>", re.S)   # a file's contents, or its name: not the site's own words
+
+
 def check_dashes(files):
     for f in files:
         if not f.endswith(TEXT):
             continue
-        now = read(f).count("\u2014")
+        own = (lambda t: AS_IS.sub("", t)) if f.endswith(".html") else (lambda t: t)
+        now = own(read(f)).count("\u2014")
         before = subprocess.run(["git", "-C", ROOT, "show", "HEAD:" + f], capture_output=True, text=True)
-        was = before.stdout.count("\u2014") if before.returncode == 0 else 0
+        was = own(before.stdout).count("\u2014") if before.returncode == 0 else 0
         if now > was:
             say("Dashes", f"{f}: {now - was} new em dash{'es' if now - was > 1 else ''}; new text goes without them")
 
@@ -410,6 +417,33 @@ MADE = "works/a-better-version/how-it-was-made/index.html"
 ROOM = "works/a-better-version/room/index.html"
 
 
+def bare(path):
+    """what a picture carries besides its picture: an empty list, if nothing"""
+    with open(os.path.join(ROOT, path), "rb") as fh:
+        b = fh.read()
+    found = []
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        i = 8
+        while i + 8 <= len(b):
+            n, t = struct.unpack(">I4s", b[i:i + 8])
+            if t in (b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"iCCP", b"tIME"):
+                found.append(t.decode())
+            if t == b"IEND":
+                break
+            i += 12 + n
+    elif b[:2] == b"\xff\xd8":
+        names = {0xE1: "EXIF or XMP", 0xE2: "a color profile", 0xEB: "content credentials", 0xED: "IPTC", 0xFE: "a comment"}
+        i = 2
+        while i + 4 <= len(b) and b[i] == 0xFF and b[i + 1] not in (0xD9, 0xDA):
+            n = struct.unpack(">H", b[i + 2:i + 4])[0]
+            if 0xE1 <= b[i + 1] <= 0xEF or b[i + 1] == 0xFE:
+                found.append(names.get(b[i + 1], f"APP{b[i + 1] - 0xE0}"))
+            i += 2 + n
+    else:
+        found.append("neither a JPEG nor a PNG")
+    return found
+
+
 def check_made(files):
     if MADE not in files or ROOM not in files:
         return
@@ -418,7 +452,8 @@ def check_made(files):
     s = soup(MADE)
     for key, want in texts.items():
         have = " ".join(p.get_text() for p in s.select(f'[data-text="{key}"]'))
-        if have != want:
+        whole = key in ("entry", "film", "end")       # the top and the bottom are always there; the rest go with what the notes show
+        if (have != want) if whole else (have not in want):
             say("Made", f"{MADE}: its {key} text isn't the room's, word for word; run tools/how_it_was_made.py")
     for p in s.select("[data-text]"):
         if p["data-text"] not in texts:
@@ -440,6 +475,22 @@ def check_made(files):
             say("Made", f"{folder} is missing {len(missing)} of its 149 stills (run tools/how_it_was_made.py --stills)")
     else:
         say("Made", f"{MADE}: the first film doesn't say where its stills are")
+    # a text excerpt is its file, character for character (html.parser keeps every line break a browser would show)
+    for pre in s.select("pre[data-file]"):
+        path = os.path.join(ROOT, "tools", "how_it_was_made", pre["data-file"])
+        if not os.path.isfile(path):
+            say("Made", f"{MADE}: the excerpt {pre['data-file']} has no file in tools/how_it_was_made/")
+            continue
+        with open(path, encoding="utf-8", newline="") as fh:
+            want = fh.read()
+        if pre.get_text() != (("\n" + want) if want.startswith("\n") else want):
+            say("Made", f"{MADE}: the excerpt {pre['data-file']} isn't its file, character for character; run tools/how_it_was_made.py")
+    # the notes' pictures carry nothing but their picture
+    for f in files:
+        if f.startswith("assets/works/a-better-version/made/"):
+            carried = bare(f)
+            if carried:
+                say("Made", f"{f} carries {', '.join(sorted(set(carried)))}: save it again without")
 
 
 def main(args):

@@ -1,9 +1,0 @@
-# Numbers for works/a-better-version/how-it-was-made/
-#
-# One a line: a number, then what it counts.
-#   48 films
-#   13 min 9 s | the length of each condensed film
-# The number ends at the first space; put " | " (or a tab) after it when the number itself has spaces.
-# The page lists them in this order. Lines that start with # are not shown.
-# While this file holds no numbers, the page has no Numbers section.
-# After pasting, run: python3 tools/how_it_was_made.py
