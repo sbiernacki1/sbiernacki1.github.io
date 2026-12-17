@@ -1,0 +1,8 @@
+// By day the work wears its varnish: the dreamlike version lies over the top frame, full at the viewer's noon, half at sunset and sunrise,
+// and gone in the middle of the night, when the work shows its top frame. After dark, now and then, the bold version jolts
+// in for an eighth of a second: most often in the dead of night, about a quarter as often at dusk and dawn, never by day.
+const STEPS = 150;                       // 150 flat steps each way, like the film
+const FILM = 1000 / 24;                  // one frame of the film, which plays at 24 frames a second
+let JOLT = 3 * FILM;                     // a jolt lasts 3 film frames, an eighth of a second (a sixth until Nov 20, when you found it too slow)
+const EDGE = 0.25;                       // at sunset and sunrise the jolts come a quarter as often as in the dead of night
+let AVG = 180;                           // this work's own pace: average seconds between jolts in the dead of night (the prototype sets it per work)

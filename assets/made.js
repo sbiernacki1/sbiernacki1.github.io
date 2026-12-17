@@ -24,7 +24,9 @@
    refuse every way a script could send anything, and every file from another site.
 
    The long films (the three condensed films and the latent film) load and play only while they are on
-   screen. They keep one clock, started by the first of them to play, so they stay in step.
+   screen. They keep one clock, started by the first of them to play, so they stay in step. A short film
+   in the notes follows the same rules (only while on screen, silent, looping, held or played by a tap,
+   and waiting for a tap with reduced motion), on its own clock.
 
    The text excerpts. One whose lines are wider than its column scrolls sideways inside itself; while it
    does, it can be reached with Tab and scrolled with the arrow keys.
@@ -344,15 +346,15 @@
     fill();
   })();
 
-  /* ---------- the long films: only while on screen, and in step ---------- */
+  /* ---------- the long films: only while on screen, and in step; a short film in the notes: only while on screen ---------- */
   (function () {
-    var figs = document.querySelectorAll(".made-long");
+    var figs = document.querySelectorAll(".made-long, .made-clip");
     if (!figs.length) return;
     var LONG = 64 * 296 / 24;                     // 64 turns, each as long as one of the 48 films
     var t0 = null, all = [], i;
     function clock() { return ((window.performance.now() - t0) / 1000) % LONG; }
     function sync(v) {
-      if (t0 === null || v.readyState < 1 || v.seeking) return;
+      if (v._own || t0 === null || v.readyState < 1 || v.seeking) return;   // a short film keeps its own time
       var at = clock(), off = v.currentTime - at;
       off = ((off + LONG / 2) % LONG + LONG) % LONG - LONG / 2;   // how far ahead of the clock it is, the short way round
       if (Math.abs(off) > 0.3) {
@@ -390,7 +392,8 @@
       v._src = fig.getAttribute("data-src");
       v._off = calm;                              // with reduced motion, it waits for a tap
       v._seen = !io;
-      v.addEventListener("playing", function () { if (t0 === null) t0 = window.performance.now() - v.currentTime * 1000; });
+      v._own = fig.classList.contains("made-clip");
+      v.addEventListener("playing", function () { if (!v._own && t0 === null) t0 = window.performance.now() - v.currentTime * 1000; });
       v.addEventListener("loadedmetadata", function () { if (!v.paused) sync(v); });
       v.addEventListener("seeked", function () {
         if (v._jump) { v._lead = Math.min(3, Math.max(0.05, (window.performance.now() - v._jump) / 1000 + 0.05)); v._jump = 0; }

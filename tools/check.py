@@ -32,7 +32,8 @@ each problem it finds, or "All good."
             (build it again with tools/how_it_was_made.py when the room's change); it ends on the end
             text, with no footer after it; its 149 stills are here; its own rules refuse any sending;
             each text excerpt is its file, character for character; and its notes' pictures carry
-            nothing but their picture (no EXIF, XMP, comment, color profile, or content credentials)
+            nothing but their picture (no EXIF, XMP, comment, color profile, or content credentials),
+            nor does a film among them (no tags, no XMP, no dates)
 
 --never adds words that must never appear on the site, as a regular expression. Keep such words out
 of this file and out of the repository, which is public.
@@ -439,9 +440,45 @@ def bare(path):
             if 0xE1 <= b[i + 1] <= 0xEF or b[i + 1] == 0xFE:
                 found.append(names.get(b[i + 1], f"APP{b[i + 1] - 0xE0}"))
             i += 2 + n
+    elif b[4:8] == b"ftyp":
+        found += film_extras(b)
     else:
-        found.append("neither a JPEG nor a PNG")
+        found.append("neither a JPEG, a PNG, nor an MP4")
     return found
+
+
+def film_extras(b, i=0, end=None):
+    """what an MP4 carries besides its picture: any tag at all, XMP, or a date (the encoder's own name in the
+    stream is not counted: every film has one)"""
+    out, end = [], len(b) if end is None else end
+    while i + 8 <= end:
+        n, t = struct.unpack(">I4s", b[i:i + 8])
+        head = 8
+        if n == 1:
+            n, head = struct.unpack(">Q", b[i + 8:i + 16])[0], 16
+        elif n == 0:
+            n = end - i
+        if n < head:
+            break
+        name = t.decode("latin-1")
+        if name in ("moov", "trak", "mdia", "udta"):
+            out += film_extras(b, i + head, i + n)
+        elif name == "meta":
+            out += film_extras(b, i + head + 4, i + n)
+        elif name == "ilst":
+            if n > head:
+                out.append("tags")
+        elif name in ("uuid", "keys", "XMP_"):
+            out.append("XMP or other added data")
+        elif name in ("mvhd", "tkhd", "mdhd"):
+            wide = b[i + head] == 1
+            made = b[i + head + 4:i + head + (20 if wide else 12)]
+            if any(made):
+                out.append("a date")
+        elif name in ("desc", "ldes", "titl", "auth", "cprt") or name.startswith("\xa9"):
+            out.append("tags")
+        i += n
+    return out
 
 
 def check_made(files):

@@ -411,7 +411,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .made .frame { --ar: 3 / 2; }
 .made .frame > img { object-fit: fill; }   /* an 800 x 533 still in a 3 : 2 frame: a third of a pixel taller, never cropped */
 .made .frame > canvas, .made .frame noscript > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
-.made-film .frame, .made-long .frame { cursor: pointer; }
+.made-film .frame, .made-long .frame, .made-clip .frame { cursor: pointer; }
 /* the first film itself stays in the page, tiny and clear, so every browser keeps it going; the canvas shows its frames */
 .made .frame > .made-src { inset: auto; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 .js .made video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }

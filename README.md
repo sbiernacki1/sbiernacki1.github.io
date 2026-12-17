@@ -84,7 +84,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=38` at the end (`assets/site.css?v=38`). After
+Every page links to its stylesheet and scripts with `?v=39` at the end (`assets/site.css?v=39`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -341,6 +341,12 @@ changed, and nothing inside a text excerpt is touched. What an entry can show:
   The font would join some pairs of characters (two equals signs become one long one), so that is turned
   off in excerpts. It has no arrow, so the two arrows in the films script are drawn from the device's
   own monospace.
+- **A short film.** In the first film's frame (860 pixels at most, never cropped), under its poster
+  until it plays. It follows the long films' rules: it loads and plays only while it is on screen, silent
+  and looping; a tap holds it or plays it; with reduced motion it waits for a tap; without JavaScript it
+  has the browser's own controls. It keeps its own time, apart from the long films' clock. The film and
+  its poster are the attached files, byte for byte, in `made/`; neither is resized or encoded again. Its
+  alt text is its caption. The one there now runs 17 seconds and holds one flash, three frames long.
 - **One of the four parts the page already had,** each once: the seal box, whole (its sentence, Type a
   sentence., the 64 places, and the line under them); the film's 150-step frame beside its varnished
   version; the three condensed films; and the latent film. The last three keep the room's words that
@@ -350,11 +356,11 @@ changed, and nothing inside a text excerpt is touched. What an entry can show:
   condensed films keep the page's full width; everything else keeps the column.
 
 To take in new or changed files: `python3 tools/how_it_was_made.py --files FOLDER`. It copies each picture
-the notes name as it is, makes its web sizes, copies each text excerpt byte for byte, and prints what each
-picture carries besides its picture. The attached pictures carry no metadata, and the web sizes are saved
-with none; `check.py` (Made) reads every file in `made/` and fails on any EXIF, XMP, comment, color
-profile, or content-credential block in a JPEG, or any text chunk in a PNG, and it compares each excerpt
-on the page with its file, character for character. Use only the files Stephen attaches for this page and
+the notes name as it is, makes its web sizes, copies a film and each text excerpt byte for byte, and
+prints what each picture carries besides its picture. The attached pictures carry no metadata, and the web
+sizes are saved with none; `check.py` (Made) reads every file in `made/` and fails on any EXIF, XMP,
+comment, color profile, or content-credential block in a JPEG, any text chunk in a PNG, or any tag, XMP,
+or date in a film, and it compares each excerpt on the page with its file, character for character. Use only the files Stephen attaches for this page and
 what is already in the repository. `python3 tools/how_it_was_made.py --report` prints the page's words in
 order and each picture's files, for reporting back to him.
 
@@ -428,7 +434,10 @@ a script added later could not send anything; `check.py` (Made) keeps that rule 
 or an outside file is ever wanted on this page, that policy must change first, and the line with it.
 No example is filled in, and there is no copy or share button.
 
-**The long films.** The three condensed films, in a row from 768 pixels across, and the latent film load
+**The long films, and the short one.** The short film in the notes is run by the same part of `made.js`
+as the long films, and differs in one thing: it is never moved to their clock, and never starts it.
+
+The three condensed films, in a row from 768 pixels across, and the latent film load
 and play only while they are on screen, silent. They keep one clock, started by the first of them to play,
 so the three change in the same moments and the latent film turns with them; one that falls behind is
 eased or moved to the clock, as in the room. A tap holds one, or plays it.

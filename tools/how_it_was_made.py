@@ -17,8 +17,9 @@ room's words change and this page hasn't been built again.
   python3 tools/how_it_was_made.py --files DIR     first take the notes' files from DIR: each picture goes to
                                                    assets/works/a-better-version/made/ as it is (the full size
                                                    a visitor opens), with web sizes beside it (JPEG, quality 90,
-                                                   progressive, no metadata, as the site makes its stills), and
-                                                   each text excerpt to tools/how_it_was_made/, byte for byte
+                                                   progressive, no metadata, as the site makes its stills), a
+                                                   film and its poster go there as they are too, and each text
+                                                   excerpt goes to tools/how_it_was_made/, byte for byte
   python3 tools/how_it_was_made.py --stills        cut the first film's 149 stills again from the film here
   python3 tools/how_it_was_made.py --report        print the page's words in order, and each picture's files
 
@@ -71,6 +72,8 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 #                                           (edge=False: no hairline round it, for one whose ground is the page's own)
 #   row([(file, label, alt), ...], caption) pictures side by side on a wide screen, one above the other on a phone
 #   strip(file, caption)                    the 369 x 1 picture, shown as itself, stretched
+#   film(file, poster, caption)             a short film, in the first film's frame: it loads and plays only while it
+#                                           is on screen, silent and looping, and waits for a tap with reduced motion
 #   text(file, caption)                     a text excerpt, every character as in the file (wraps=True lets it wrap)
 #   SEAL_BOX, PAIR, CONDENSED, LATENT       the four parts the page already had, as built
 # In lines, captions, labels, and alt text, straight quotes and apostrophes are set as the page sets them
@@ -81,6 +84,7 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 def image(file, caption, keep=0, edge=True): return ("image", file, caption, keep, edge)
 def row(pictures, caption): return ("row", pictures, caption)
 def strip(file, caption): return ("strip", file, caption)
+def film(file, poster, caption): return ("film", file, poster, caption)
 def text(file, caption, wraps=False): return ("text", file, caption, wraps)
 SEAL_BOX, PAIR, CONDENSED, LATENT = ("seal",), ("pair",), ("condensed",), ("latent",)
 
@@ -143,7 +147,12 @@ NOTES = [
             "Three sketches from that day, each from one model's sixteen: all of their light added, each squeezed to a sixteenth of its height, and 16 by 4 places picked by a stand-in seal."),
     ]),
     ("Nov 29", "The condensed works became films.", [CONDENSED]),
-    ("Dec 5", "All 48 locked. The varnished works are plain stills. I had built versions that changed with the hour. None of them are in the work.", []),
+    ("Dec 5", "All 48 locked. The varnished works are plain stills. I had built versions that changed with the hour. None of them are in the work.", [
+        text("text-8-token-prototype-lines-36-43.txt", "`Varnished token prototype (Nov 20, faster jolts).html`, lines 36 to 43."),
+        film("varnished-token-prototype-nov-20-on-the-first-film-1152.mp4", "varnished-token-prototype-nov-20-on-the-first-film-poster.jpg",
+             "The prototype running on the first film: noon to the middle of the night two hours at a time, one jolt, and back to noon."),
+        image("jolt-lab-nov-20-on-the-first-film.jpg", "The page where I tried how long a jolt should last and how often it should come.", keep=1600),
+    ]),
     ("Dec 6", "Minted all 100 at 12:50 pm. The four kinds came out in reverse order. I left it.", [
         text("text-6-token-ids-on-chain.txt", "`Token IDs on chain (Dec 6).csv`"),
     ]),
@@ -256,7 +265,14 @@ def pictures():
                 out += [(f, 0) for f, _, _ in x[1]]
             elif x[0] == "strip":
                 out.append((x[1], -1))               # shown as itself: no other sizes
+            elif x[0] == "film":
+                out.append((x[2], -1))               # a film's poster, as it is
     return out
+
+
+def reels():
+    """every film the notes name"""
+    return [x[1] for _, _, shows in NOTES for x in shows if x[0] == "film"]
 
 
 def metadata(path):
@@ -316,6 +332,13 @@ def files(src):
         carried = {p: metadata(os.path.join(ROOT, p)) for p, _, _ in (webs(file, max(keep, 0)) if keep >= 0 else [(PICS + file, w, h)])}
         bad = {p: m for p, m in carried.items() if m}
         print(f"  {file}: {w} x {h}, {os.path.getsize(b):,} bytes; web sizes {made or 'none'}; metadata: {bad or 'none'}")
+    for file in reels():
+        a = os.path.join(src, file)
+        if not os.path.isfile(a):
+            missing.append(file)
+            continue
+        shutil.copyfile(a, os.path.join(ROOT, PICS, file))
+        print(f"  {file}: {os.path.getsize(a):,} bytes, as it is")
     for _, _, shows in NOTES:
         for x in shows:
             if x[0] == "text":
@@ -358,11 +381,11 @@ def build():
     header = header.replace('"../../', '"' + UP)
     assert header.count(UP) == 4, header
 
-    def films(d):                                    # a film that loads and plays only while it is on screen (made.js)
-        name, video, poster, w, h = d
+    def films(d, cls="made-long"):                   # a film that loads and plays only while it is on screen (made.js):
+        name, video, poster, w, h = d                # made-long, one of the long films, in step; made-clip, a short one on its own clock
         fallback = (f'<noscript><video aria-label="{att(name)}" controls="" height="{h}" loop="" muted="" playsinline="" preload="none" '
                     f'poster="{UP}{poster}" width="{w}"><source src="{UP}{video}" type="video/mp4"/></video></noscript>')
-        return (f'<figure class="made-long" data-src="{UP}{video}"><div class="frame">'
+        return (f'<figure class="{cls}" data-src="{UP}{video}"><div class="frame">'
                 f'<img src="{UP}{poster}" width="{w}" height="{h}" alt="{att(name)}" loading="lazy" decoding="async">{fallback}</div></figure>')
 
     lead = T["entry"][len("A Better Version"):]
@@ -421,6 +444,12 @@ def build():
             cells = "".join(f'<figure class="made-fig">{picture(f, a, 0, slot)}' + (f"<figcaption>{words(label)}</figcaption>" if label else "") + "</figure>"
                             for f, label, a in pics)
             return f'<figure class="made-show"><div class="made-row made-row-{n}">{cells}</div><figcaption class="made-cap">{words(cap)}</figcaption></figure>'
+        if kind == "film":
+            _, file, poster, cap = x
+            assert os.path.isfile(os.path.join(ROOT, PICS, file)), f"{file} is not in {PICS}"
+            w, h = size(PICS + poster)
+            clip = films((words(cap, plain=True), PICS + file, PICS + poster, w, h), "made-clip")
+            return f'<figure class="made-show"><div class="made-stage">{clip}</div><figcaption class="made-cap">{words(cap)}</figcaption></figure>'
         if kind == "strip":
             _, file, cap = x
             w, h = size(PICS + file)
@@ -496,11 +525,15 @@ def report():
                 out.append(f"  [the three condensed films]  caption: {T['condensed'][len(SEAL) + 1:]}")
             elif x[0] == "latent":
                 out.append(f"  [the latent film]  caption: {T['latent']}")
+            elif x[0] == "film":
+                out.append(f"  [film: {x[1]}, poster {x[2]}]  caption: {words(x[3], plain=True)}")
         out.append("")
     out += [html.unescape(credit).replace("\u2060", ""), "", T["end"], "", "Pictures as published:"]
     for file, keep in pictures():
         for p, w, h in (webs(file, max(keep, 0)) if keep >= 0 else [(PICS + file,) + size(PICS + file)]):
             out.append(f"  {p}: {w} x {h}, {os.path.getsize(os.path.join(ROOT, p)):,} bytes; metadata: {', '.join(metadata(os.path.join(ROOT, p))) or 'none'}")
+    for file in reels():
+        out.append(f"  {PICS}{file}: {os.path.getsize(os.path.join(ROOT, PICS, file)):,} bytes, a film, as it came (tools/check.py reads what it carries)")
     print("\n".join(out))
 
 
