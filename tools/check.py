@@ -504,11 +504,15 @@ def check_made(files):
         if p["data-text"] not in texts:
             say("Made", f"{MADE}: it has a {p['data-text']} text, which the room doesn't")
     main_ = s.select_one("main")
-    last = [c for c in main_.find_all(recursive=False)][-1] if main_ else None
-    if last is None or last.get("data-text") != "end" or last.get_text().rstrip().endswith("."):
-        say("Made", f"{MADE}: it should end on the end text, alone, with no period")
+    kids = main_.find_all(recursive=False) if main_ else []
+    # the end text is the last line of text; after it come only the series page's two ways on
+    if len(kids) < 2 or kids[-2].get("data-text") != "end" or kids[-2].get_text().rstrip().endswith("."):
+        say("Made", f"{MADE}: the end text should be its last line of text, with no period")
+    elif [(a.get("href"), a.get_text()) for a in kids[-1].find_all("a")] != [("../room/", "See all 100 works as an exhibition"), ("../", "Back to A Better Version")] \
+            or kids[-1].get_text() != "See all 100 works as an exhibitionBack to A Better Version":
+        say("Made", f"{MADE}: after the end text come only its two links, to the room and back to the series page")
     if s.select_one("footer") or s.select_one("nav.pager"):
-        say("Made", f"{MADE}: nothing follows the end text, so it has no footer and no Next")
+        say("Made", f"{MADE}: nothing but its two links follows the end text, so it has no footer and no Next")
     policy = s.find("meta", attrs={"http-equiv": "Content-Security-Policy"})
     if policy is None or "connect-src 'none'" not in policy.get("content", ""):
         say("Made", f"{MADE}: its rules must refuse any sending (connect-src 'none'), or its promise about what is typed isn't kept")

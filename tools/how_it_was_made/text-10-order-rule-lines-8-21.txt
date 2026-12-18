@@ -1,0 +1,14 @@
+The rule, exactly:
+  1. How different two works are. Each work's top frame and its varnished version are taken as
+     the 600 x 400 copies in 15 Walls (Nov 25)/small, blurred (Gaussian, radius 6), and reduced to
+     48 x 32 (bilinear). The difference between two works is the mean absolute difference of
+     those pixels. It is taken once for the top frames and once for the varnished versions, and
+     each is divided by the set's middle pair, so 1.0 is a typical pair.
+  2. Variety in a row: the mean, over the 15 pairs of neighbors in the order, of the average of
+     the two differences (top frames and varnished versions).
+  3. Variety in the condensed picture (the seal picks, 16 by 4 places): the mean, over the 108
+     pairs of neighboring places, of the top-frame difference between the two works shown there.
+     Two neighboring places that show the same work count as zero.
+  4. Each of the two is put on a scale from 0, the least any order of the sixteen can have, to
+     100, the most any order can have.
+  5. The order is the one whose two scores add up to the most.

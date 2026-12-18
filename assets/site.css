@@ -419,8 +419,13 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
 /* ---------- how it was made: A Better Version shown with its own files ----------
    works/a-better-version/how-it-was-made/, built by tools/how_it_was_made.py and run by made.js.
    Each part is its words, then what they describe, top to bottom. The page has no footer: it ends on the
-   series' last line, alone. */
+   series' last line, then the two ways on that the series page has. */
 .made { margin-top: clamp(36px, 4.4vw, 64px); }
+/* the top: the way back to the series page in the small text the dates use, then the page's title as a work's */
+.made-up a, .made-out a { position: relative; display: inline-block; }
+.made-up a::before, .made-out a::before { content: ""; position: absolute; inset: -12px 0; }   /* a thumb-sized target */
+.made-title { margin-top: 6px; }
+.made-title + .made-lead { margin-top: clamp(20px, 2.4vw, 32px); }
 /* the opening, set like the front page's bio */
 .made-lead, .made-end { max-width: 640px; font-size: clamp(21px, 1.85vw, 27px); line-height: 1.44; text-wrap: pretty; }
 .made-part, .made-credit { margin-top: clamp(64px, 8vw, 128px); }
@@ -528,8 +533,12 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
   scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
 .made-reel > * { scroll-snap-align: start; scroll-snap-stop: always; }
 .made-reel:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-/* the 369 by 1 picture, shown as itself: each of its pixels a band */
+/* a picture of one pixel per image, shown as itself: each of its pixels a band (the 369 by 1), or a block that
+   keeps its square (the 65 by 17s); where it is clear, the page's paper shows through */
 .made-strip { height: 48px; image-rendering: crisp-edges; image-rendering: pixelated; }
+.made-strip.made-grid { height: auto; }
+/* a picture shown as itself whose edges stay hard at any size */
+.made-hard img { image-rendering: crisp-edges; image-rendering: pixelated; }
 /* a text excerpt: the file as it is, in the monospace; a long line scrolls sideways inside it. Every
    character is drawn as itself: the font would otherwise join two equals signs into one long one */
 .made-text { margin: 0; font: 12px/1.6 var(--mono); font-variant-ligatures: none; white-space: pre; overflow-x: auto; }
@@ -542,9 +551,17 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
   /* on a wide screen they sit side by side in one row */
   .made-reel { grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; overflow: visible; scroll-snap-type: none; }
 }
-/* the series page's credit line, then the end text, alone, last */
+/* the series page's credit line, then the end text, the last line of text */
 .made-credit { max-width: 560px; }
-.made-end { max-width: none; margin: clamp(72px, 10vw, 160px) 0 clamp(56px, 8vw, 120px); text-wrap: balance; }   /* on one line where it fits */
+.made-end { max-width: none; margin: clamp(72px, 10vw, 160px) 0 0; text-wrap: balance; }   /* on one line where it fits */
+/* then the two ways on, set as the series page sets its two: side by side where both fit, one under the other where
+   they don't, each target stopping halfway to the other (448 pixels: both links' words and the space between) */
+.made-out { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 14px 18px; margin: clamp(28px, 3.2vw, 44px) 0 clamp(56px, 8vw, 120px);
+  font-size: 12px; line-height: 15px; }
+@container (width < 449px) {
+  .made-out a:first-child::before { bottom: -7px; }
+  .made-out a:last-child::before { top: -7px; }
+}
 
 /* ---------- not found ---------- */
 .lost { margin-top: clamp(4.5rem, 16vh, 11rem); }

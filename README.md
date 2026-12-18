@@ -21,7 +21,7 @@ and run them. To change the site:
   address (and Elsewhere shows only the inquiry address), no new text has an em dash, the front
   page's search data still matches the site, no picture or video carries words inside it, where
   image tools often keep a prompt or settings (Metadata), and the page that shows how A Better Version
-  was made can still be reached from the series page, says what the room says, ends where it should,
+  was made can still be reached from the series page, says what the room says, ends on the end text and its two links,
   shows each text excerpt exactly as its file is, and shows pictures that carry nothing but their
   picture (Made). `--never` adds words that must never appear on the site; keep such words out of the
   repository, which is public, and give them only when running it.
@@ -91,7 +91,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=42` at the end (`assets/site.css?v=42`). After
+Every page links to its stylesheet and scripts with `?v=43` at the end (`assets/site.css?v=43`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -363,6 +363,11 @@ changed, and nothing inside a text excerpt is touched. What an entry can show:
   row.
 - **The 369 by 1 picture.** The file itself, stretched to the column and 48 pixels tall with
   `image-rendering: pixelated`, never resampled; it has no other size and no link.
+- **The two 65 by 17 pictures** (the 1,105 under Oct 19, the 179 still standing under Oct 25). Shown
+  the same way, as wide as the column, keeping their proportions, so each pixel is a hard-edged
+  block. In the 179's, a dropped image is clear, and the page's paper shows through by day and night.
+- **The sixty-four layers (Nov 22).** The file itself, as wide as the column with no hairline and its
+  edges kept hard at any size (`image-rendering: pixelated`), never resampled; it links to itself.
 - **A text excerpt.** The attached file's contents in a plain `pre` block in the monospace: every
   character and every space as in the file, including each line that is only an ellipsis, with no
   coloring, no line numbers, and no frame. The files are in `tools/how_it_was_made/`, and are never
@@ -403,11 +408,15 @@ more: his lines and captions, the files he attaches, and the room's words. That 
 alt text, and its files' names as well. The models are the first, second, and third model, as in the room.
 Say pair or counterpart.
 
-The way back is the entry text's own first words, A Better Version, which link to the series page; the
-page's name is in the tab and read to screen readers, not printed (as on the front page and Elsewhere).
-The page has no footer, the only regular page without one, so that nothing follows the end text; its color
-still follows the visitor's clock. The series page links to it under the work, after the way into the
-room: See how it was made. No other page links to it.
+At the top, A Better Version, in the small text the dates use, links back to the series page, and under it
+the page's title, How it was made, is set in the hand as a work page sets its title. The entry text's own
+first words, A Better Version, also link back. The tab reads A Better Version, how it was made, by
+Stephen Biernacki. The end text is the page's last line of text. After it come the series page's two
+ways on, set as the series page sets its two: See all 100 works as an exhibition (to the room) and Back
+to A Better Version. Side by side where both fit, one under the other where they don't (a column
+narrower than 449 pixels), each target stopping halfway to the other. The page has no footer, the only
+regular page without one; its color still follows the visitor's clock. The series page links to it
+under the work, after the way into the room: See how it was made. No other page links to it.
 
 **The first film and its count.** The film is 296 frames at 24 a second. Counting from 1, frame n shows
 the whole image made in n + 1 steps, up to frame 149 (150 steps); after that, frame n shows 299 - n steps,

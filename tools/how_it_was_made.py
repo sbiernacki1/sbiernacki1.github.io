@@ -44,7 +44,7 @@ PICS = A + "made/"                                  # the notes' pictures
 TEXTS = os.path.join(HERE, "how_it_was_made")       # the notes' text excerpts, as attached
 
 TITLE = "A Better Version, how it was made, by Stephen Biernacki"
-HEADING = "A Better Version, how it was made"       # for screen readers and the page's outline; not printed
+HEADING = "How it was made"                        # the page's title, in the hand, under the way back to the series page
 DESC = "How the 100 works of A Better Version were made."
 SEAL = "I hashed the prompt into 64 characters and call it the seal."   # the condensed text's first sentence
 # the labels of the page's working parts
@@ -69,11 +69,14 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 # An entry is (its date, its line, what it shows). Take out an entry, or one thing from what it shows, and
 # nothing else needs touching. What an entry shows is, in order, any of:
 #   image(file, caption)                    one picture, as wide as the column, linked to its full-size file
-#                                           (edge=False: no hairline round it, for one whose ground is the page's own)
+#                                           (edge=False: no hairline round it, for one whose ground is the page's own;
+#                                           hard=True: shown as itself, never resampled, its edges hard at any size)
 #   row([(file, label, alt), ...], caption) pictures side by side on a wide screen. On a phone two or three sit one
 #                                           above the other; more than three do not stack: the row scrolls sideways,
 #                                           one picture at a time, with the edge of the next one showing
-#   strip(file, caption)                    the 369 x 1 picture, shown as itself, stretched
+#   strip(file, caption, alt)               a picture of one pixel per image, shown as itself, as wide as the column,
+#                                           every pixel a hard-edged block: one pixel tall, it is stretched to a band;
+#                                           taller, it keeps its proportions. Where it is clear, the page shows through
 #   film(file, poster, caption)             a short film, in the first film's frame: it loads and plays only while it
 #                                           is on screen, silent and looping, and waits for a tap with reduced motion
 #   text(file, caption)                     a text excerpt, every character as in the file (wraps=True lets it wrap)
@@ -83,21 +86,32 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 # one line with its am or pm (9:58 pm), and so does a length in minutes and seconds (13 min 9 s). Text
 # excerpts are never touched.
 # Alt text says what a picture is in its caption's words; a lone picture's alt is its caption.
-def image(file, caption, keep=0, edge=True): return ("image", file, caption, keep, edge)
+def image(file, caption, keep=0, edge=True, hard=False): return ("image", file, caption, -1 if hard else keep, edge, hard)
 def row(pictures, caption): return ("row", pictures, caption)
-def strip(file, caption): return ("strip", file, caption)
+def strip(file, caption, alt=None): return ("strip", file, caption, alt or caption)
 def film(file, poster, caption): return ("film", file, poster, caption)
 def text(file, caption, wraps=False): return ("text", file, caption, wraps)
 SEAL_BOX, PAIR, CONDENSED, LATENT = ("seal",), ("pair",), ("condensed",), ("latent",)
 
 NOTES = [
-    ("Jul 23, 2025", "The oldest file in the folder is from this night, 9:58 pm.", []),
-    ("Oct 19, 2026", "1,105 images from four models, all rendered on my Mac. Decided to make no more.", []),
+    ("Jul 23, 2025", "The oldest file in the folder is from this night, 9:58 pm.", [
+        text("text-9-days-with-a-file.txt", "Every day from that night to the mint: 502. An x is a day with a file dated in the folder: 92."),
+    ]),
+    ("Aug 17, 2025", "The last of the 369 images the models were trained on is from this morning, 8:42 am. Then no file for 257 days.", []),
+    ("May 2, 2026", "29 images for a fourth model. Then no file for 78 days.", []),
+    ("Jul 20, 2026", "The oldest renders in the folder are from this evening, 5:35 pm: 32 of them.", []),
+    ("Aug 25 to Oct 19, 2026", "While it ran, the Mac saved an image about every 70 minutes, at every hour of the day.", []),
+    ("Oct 19, 2026", "1,105 images from four models, all rendered on my Mac. Decided to make no more.", [
+        strip("the-1105-one-pixel-each-65x17.png", "The 1,105, each shrunk to one pixel, in the order of their file dates. None of these images are in the work."),
+    ]),
     ("Oct 24", "Every work becomes a film: one seed, made again at every step count.", [
         image("first-film-all-149-images.jpg", "The first film's 149 images, from 2 steps to 150.", keep=1600, edge=False),
     ]),
     ("Oct 24", "Stopped upscaling. 824 images had been upscaled to 6144 \u00d7 4096. None of those files are in the work.", []),
-    ("Oct 25", "179 of the 1,105 were still standing.", []),
+    ("Oct 25", "179 of the 1,105 were still standing.", [
+        strip("the-179-still-standing-one-pixel-each-65x17.png", "The same picture, with the 179 still standing.",
+              "The 1,105, each shrunk to one pixel, with the 179 still standing"),
+    ]),
     ("Oct 28", "The rented H100 made different images from the same seeds and settings. I went with them and let go of the ones I'd chosen on the Mac.", [
         row([("one-seed-on-the-mac-seed-3345648654.jpg", "My Mac", "Seed 3345648654 on my Mac"),
              ("one-seed-on-the-h100-seed-3345648654.jpg", "The rented H100", "Seed 3345648654 on the rented H100")],
@@ -136,6 +150,9 @@ NOTES = [
     ("Nov 21", "The films start at step 2.", [
         text("text-4-films-script-lines-38-41.txt", "`Films \u2014 ffmpeg.py`, lines 38 to 41."),
     ]),
+    ("Nov 22", "Sketched eighteen other forms for the latent work in one afternoon.", [
+        image("sixty-four-layers-nov-22.png", "Sixty-four layers: the seal's colors in order, each as wide as its color is common in the training images.", edge=False, hard=True),
+    ]),
     ("Nov 22", "The latent work becomes a film: one color for each of the seal's 64 characters, each held for the length of one film.", [
         strip("training-images-one-pixel-each-369x1.png", "The images the models were trained on, each shrunk to one pixel: 369 pixels."),
         LATENT,
@@ -151,6 +168,12 @@ NOTES = [
              ("composite-3-squeezed-into-strata-nov-24.jpg", "", "A sketch from one model's sixteen: each squeezed to a sixteenth of its height"),
              ("composite-4-the-seal-picks-stand-in-seal-nov-24.jpg", "", "A sketch from one model's sixteen: 16 by 4 places picked by a stand-in seal")],
             "Three sketches from that day, each from one model's sixteen: all of their light added, each squeezed to a sixteenth of its height, and 16 by 4 places picked by a stand-in seal."),
+    ]),
+    ("Nov 25", "Hung all of it on a wall, to scale, three ways: by model, in pairs, by kind of work. By kind.", [
+        image("wall-page-hung-by-kind-of-work.jpg", "The wall page, set to hang by kind of work, with the sets as they were locked on Dec 5.", keep=1600),
+    ]),
+    ("Nov 28", "Gave the order inside each sixteen to a rule: the most variety between neighbors. Two million starts found an order. A proof went through every order and found none better.", [
+        text("text-10-order-rule-lines-8-21.txt", "`Order rule.py`, lines 8 to 21."),
     ]),
     ("Nov 29", "The condensed works became films.", [CONDENSED]),
     ("Dec 5", "All 48 locked. The varnished works are plain stills. I had built versions that changed with the hour. None of them are in the work.", [
@@ -266,7 +289,7 @@ def pictures():
     for _, _, shows in NOTES:
         for x in shows:
             if x[0] == "image":
-                out.append((x[1], x[3]))
+                out.append((x[1], x[3]))             # -1: shown as itself, no other sizes
             elif x[0] == "row":
                 out += [(f, 0) for f, _, _ in x[1]]
             elif x[0] == "strip":
@@ -359,8 +382,8 @@ def files(src):
 
 
 # ---------- the page ----------
-def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw", edge=True):
-    ws = webs(file, keep)
+def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw", edge=True, hard=False):
+    ws = webs(file, max(keep, 0)) if keep >= 0 else webs(file, 10 ** 6)
     full, fw, fh = ws[-1]
     shown = ws[0]                                    # the smallest stands in where a browser can't choose
     offer = ws[:-1] + ([ws[-1]] if fw <= 2000 else [])   # a browser may choose among the web sizes, and the full size if it is no bigger than a screen wants
@@ -368,7 +391,7 @@ def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw", edge=True)
         pick = f' srcset="{", ".join(f"{UP}{p} {w}w" for p, w, _ in offer)}" sizes="{slot}"'
     else:
         pick = ""
-    return (f'<a class="made-pic{"" if edge else " made-bare"}" href="{UP}{full}"><img src="{UP}{shown[0]}"{pick} width="{shown[1]}" height="{shown[2]}" '
+    return (f'<a class="made-pic{"" if edge else " made-bare"}{" made-hard" if hard else ""}" href="{UP}{full}"><img src="{UP}{shown[0]}"{pick} width="{shown[1]}" height="{shown[2]}" '
             f'alt="{att(words(alt, plain=True))}" loading="lazy" decoding="async"></a>')
 
 
@@ -442,8 +465,8 @@ def build():
             used.add(kind)
             return built[kind]
         if kind == "image":
-            _, file, cap, keep, edge = x
-            return f'<figure class="made-show">{picture(file, cap, keep, edge=edge)}<figcaption class="made-cap">{words(cap)}</figcaption></figure>'
+            _, file, cap, keep, edge, hard = x
+            return f'<figure class="made-show">{picture(file, cap, keep, edge=edge, hard=hard)}<figcaption class="made-cap">{words(cap)}</figcaption></figure>'
         if kind == "row":
             _, pics, cap = x
             n = len(pics)
@@ -464,9 +487,9 @@ def build():
             clip = films((words(cap, plain=True), PICS + file, PICS + poster, w, h), "made-clip")
             return f'<figure class="made-show"><div class="made-stage">{clip}</div><figcaption class="made-cap">{words(cap)}</figcaption></figure>'
         if kind == "strip":
-            _, file, cap = x
+            _, file, cap, alt = x
             w, h = size(PICS + file)
-            return (f'<figure class="made-show"><img class="made-strip" src="{UP}{PICS}{file}" width="{w}" height="{h}" alt="{att(words(cap, plain=True))}" loading="lazy" decoding="async">'
+            return (f'<figure class="made-show"><img class="made-strip{" made-grid" if h > 1 else ""}" src="{UP}{PICS}{file}" width="{w}" height="{h}" alt="{att(words(alt, plain=True))}" loading="lazy" decoding="async">'
                     f'<figcaption class="made-cap">{words(cap)}</figcaption></figure>')
         if kind == "text":
             _, file, cap, wraps = x
@@ -482,7 +505,9 @@ def build():
 
     main = (
         '<main id="main" class="made">\n'
-        f'<h1 class="vh">{esc(HEADING)}</h1>\n'
+        # the way back to the series page, in the small text the dates use, and the page's title in the hand
+        '<p class="made-up"><a href="../">A Better Version</a></p>\n'
+        f'<h1 class="hand work-title made-title">{esc(HEADING)}</h1>\n'
         # the opening: the room's entry text, whose first words are the way back to the series page
         f'<p class="hand made-lead" data-text="entry"><a href="../">A Better Version</a>{esc(lead)}</p>\n'
         # the room's film text, and the first film, its count, and the slider that holds it on a step
@@ -498,9 +523,10 @@ def build():
         '</figure></section>\n'
         # the notes, oldest first
         f'<ol class="made-notes">\n{notes}</ol>\n'
-        # the series page's credit line, and the room's end text, alone, last
+        # the series page's credit line, the room's end text, the last line of text, and the two ways on, as the series page has them
         f'<div class="record made-credit"><p>{credit}</p></div>\n'
         f'<p class="hand made-end" data-text="end">{esc(T["end"])}</p>\n'
+        '<p class="made-out"><a href="../room/">See all 100 works as an exhibition</a><a href="../">Back to A Better Version</a></p>\n'
         '</main>\n'
     )
     page = (head + "</head>\n<body>\n<div class=\"root\">\n" + header + "\n" + main + "</div>\n"
