@@ -416,6 +416,7 @@ def check_metadata(files):
 # ---------- Made ----------
 MADE = "works/a-better-version/how-it-was-made/index.html"
 ROOM = "works/a-better-version/room/index.html"
+SERIES = "works/a-better-version/index.html"
 
 
 def bare(path):
@@ -486,6 +487,13 @@ def check_made(files):
         return
     data = re.search(r'<script type="application/json" class="room-data">(.*?)</script>', read(ROOM), re.S)
     texts = json.loads(data.group(1))["texts"] if data else {}
+    # the page can be found: the series page links to it, once, under the work
+    if SERIES in files:
+        here = "/" + MADE[:-len("index.html")]
+        ways = [a for a in soup(SERIES).select(".acts a[href]")
+                if urlparse(urljoin(SITE + SERIES[:-len("index.html")], a["href"])).path == here]
+        if len(ways) != 1:
+            say("Made", f"{SERIES}: it should link to {here} once, under the work (MADE in tools/a_better_version.py)")
     s = soup(MADE)
     for key, want in texts.items():
         have = " ".join(p.get_text() for p in s.select(f'[data-text="{key}"]'))

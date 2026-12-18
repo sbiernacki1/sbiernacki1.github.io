@@ -21,10 +21,10 @@ and run them. To change the site:
   address (and Elsewhere shows only the inquiry address), no new text has an em dash, the front
   page's search data still matches the site, no picture or video carries words inside it, where
   image tools often keep a prompt or settings (Metadata), and the page that shows how A Better Version
-  was made still says what the room says, ends where it should, shows each text excerpt exactly as its
-  file is, and shows pictures that carry nothing but their picture (Made). `--never` adds words that
-  must never appear on the site; keep such words out of the repository, which is public, and give
-  them only when running it.
+  was made can still be reached from the series page, says what the room says, ends where it should,
+  shows each text excerpt exactly as its file is, and shows pictures that carry nothing but their
+  picture (Made). `--never` adds words that must never appear on the site; keep such words out of the
+  repository, which is public, and give them only when running it.
 - `a_better_version.py` builds A Better Version's series page, `a_better_version_room.py` its room, and
   `how_it_was_made.py` the page that shows how it was made. Run them in that order when the first
   changes, since the other two take their heads from it; the third reads its words from the second's
@@ -84,7 +84,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=40` at the end (`assets/site.css?v=40`). After
+Every page links to its stylesheet and scripts with `?v=41` at the end (`assets/site.css?v=41`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -208,6 +208,19 @@ phone or a computer, and staying in view beside the words on a wide screen; and 
 Full screen leaves it out, so the work is alone. The link says what the room is, an exhibition, in the
 site's literal voice; "room" is the room's own picture of itself and stays inside it. Where a phone is too
 narrow for the link on one line beside Full screen, it takes two even lines.
+
+"See how it was made" goes to the page that shows how the series was made, from one place: under the
+work, after the link to the room, and out of Full screen with it (`MADE` in `tools/a_better_version.py`
+puts it there, and `check.py` expects it). The two links share a line where both fit beside Full screen,
+which takes a column 511 pixels wide, and sit one under the other where they don't: on a phone held
+either way, and in any window narrower than 548 pixels or shorter than 460. Side by side they are 18
+pixels apart, the space the line keeps before Full screen. That is what puts all three on one line at
+1024 pixels across, where the two columns begin and the work's is 513 pixels wide, with under 3 pixels
+to spare; a scrollbar that takes its room from the page, as on Windows, puts one link under the other
+again there, up to 1037. One under the other on a narrow or short screen, each link's target stops
+halfway to the other, so a thumb that lands between them gets the nearer one. These numbers come from
+the words in their type (12-pixel Fragment Mono, 7.416 pixels a character): if either link's words
+change, measure again and move the two numbers in `site.css` (under the work).
 
 ## A Better Version, in one room
 
@@ -386,9 +399,8 @@ Say pair or counterpart.
 The way back is the entry text's own first words, A Better Version, which link to the series page; the
 page's name is in the tab and read to screen readers, not printed (as on the front page and Elsewhere).
 The page has no footer, the only regular page without one, so that nothing follows the end text; its color
-still follows the visitor's clock. The series page will link to it under the work, beside the way into the
-room (See how it was made): `MADE` in `tools/a_better_version.py` turns that on, and it stays off until
-Stephen says so.
+still follows the visitor's clock. The series page links to it under the work, after the way into the
+room: See how it was made. No other page links to it.
 
 **The first film and its count.** The film is 296 frames at 24 a second. Counting from 1, frame n shows
 the whole image made in n + 1 steps, up to frame 149 (150 steps); after that, frame n shows 299 - n steps,

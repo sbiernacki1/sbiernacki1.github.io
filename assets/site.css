@@ -237,10 +237,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .acts { display: flex; justify-content: flex-end; align-items: baseline; gap: 18px; padding-top: 10px; font-size: 12px; line-height: 15px; }
 .acts .to-room { display: inline-block; padding: 12px 0; margin: -12px auto -12px 0; text-wrap: balance; }   /* a thumb-sized target; two even lines where one won't fit */
 .is-focus .acts .to-room { display: none; }
-/* with See how it was made beside it: on one line where both fit, one under the other on a phone */
-.acts .ways { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-right: auto; }
+/* with See how it was made beside it: on one line where both fit beside Full screen, which takes a column
+   511 pixels wide, and one under the other where they don't. Side by side they keep the line's own 18
+   pixels, which is what fits all three at 1024 pixels across, where two columns begin and the work's is 513. */
+.acts .ways { display: flex; flex-wrap: wrap; gap: 14px 18px; margin-right: auto; }
 .acts .ways a { display: inline-block; padding: 12px 0; margin: -12px 0; text-wrap: balance; }
 .is-focus .acts .ways { display: none; }
+/* one under the other on a phone held either way (a window narrower than 548 pixels or shorter than 460,
+   where the column is under 511), each target stops halfway to the other, so a thumb that lands between
+   them gets the nearer one */
+@media (max-width: 34.25rem), (max-height: 28.75rem) {
+  .acts .ways a:first-child { padding-bottom: 7px; margin-bottom: -7px; }
+  .acts .ways a:last-child { padding-top: 7px; margin-top: -7px; }
+}
 .acts > .act { flex: none; white-space: nowrap; }   /* Full screen keeps its one line; the link beside it does the wrapping */
 .acts .full { display: none; }
 .js .acts .full { display: inline-block; }

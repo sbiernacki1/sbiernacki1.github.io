@@ -8,8 +8,8 @@ Its room and the page that shows how it was made take their heads from this page
 after it: tools/a_better_version_room.py, tools/how_it_was_made.py."""
 import json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# "See how it was made", under the work beside the way into the room: on once that page is ready to be found
-MADE = False
+# "See how it was made", under the work after the way into the room. False takes the link off; check.py (Made) expects it there.
+MADE = True
 A = "assets/works/a-better-version/"
 MINT = "https://verse.works/items/ethereum/0x3cc845a28375a02d75883d10c267e1decddfdb04/"
 
