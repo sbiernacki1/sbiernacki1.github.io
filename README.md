@@ -409,9 +409,8 @@ alt text, and its files' names as well. The models are the first, second, and th
 Say pair or counterpart.
 
 At the top, A Better Version, in the small text the dates use, links back to the series page, and under it
-the page's title, How it was made, is set in the hand as a work page sets its title. The entry text's own
-first words, A Better Version, also link back. The tab reads A Better Version, how it was made, by
-Stephen Biernacki. The end text is the page's last line of text. After it come the series page's two
+the page's title, How it was made, is set in the hand as a work page sets its title. The entry text is
+plain words. The tab reads A Better Version, how it was made, by Stephen Biernacki. The end text is the page's last line of text. After it come the series page's two
 ways on, set as the series page sets its two: See all 100 works as an exhibition (to the room) and Back
 to A Better Version. Side by side where both fit, one under the other where they don't (a column
 narrower than 449 pixels), each target stopping halfway to the other. The page has no footer, the only

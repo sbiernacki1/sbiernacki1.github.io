@@ -417,7 +417,6 @@ def build():
         return (f'<figure class="{cls}" data-src="{UP}{video}"><div class="frame">'
                 f'<img src="{UP}{poster}" width="{w}" height="{h}" alt="{att(name)}" loading="lazy" decoding="async">{fallback}</div></figure>')
 
-    lead = T["entry"][len("A Better Version"):]
     rest = T["condensed"][len(SEAL) + 1:]
     kind, _, says = alt["condensed"].partition(". ")
     assert kind == "A Condensed Version of" and says, alt["condensed"]
@@ -508,8 +507,8 @@ def build():
         # the way back to the series page, in the small text the dates use, and the page's title in the hand
         '<p class="made-up"><a href="../">A Better Version</a></p>\n'
         f'<h1 class="hand work-title made-title">{esc(HEADING)}</h1>\n'
-        # the opening: the room's entry text, whose first words are the way back to the series page
-        f'<p class="hand made-lead" data-text="entry"><a href="../">A Better Version</a>{esc(lead)}</p>\n'
+        # the opening: the room's entry text, as plain words (the line above the title is the way back)
+        f'<p class="hand made-lead" data-text="entry">{esc(T["entry"])}</p>\n'
         # the room's film text, and the first film, its count, and the slider that holds it on a step
         '<section class="made-part">'
         f'<div class="prose hand"><p data-text="film">{esc(T["film"])}</p></div>'
