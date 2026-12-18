@@ -140,6 +140,7 @@ NOTES = [
     ]),
     ("Nov 12", "Went back on the October 19 decision. The rented H100 rendered 500 new seeds per model overnight, at 20 steps each. 234 went forward.", []),
     ("Nov 13", "A second rented H100 reproduced the first one's image to within 3 levels in 255.", []),
+    ("Nov 18", "Renamed the varnished works A Daydream Version of. Changed it back the next evening.", []),
     ("Nov 18 to 20", "One rented H100 rendered 2,980 images for 20 films in a single run of about 45 hours.", [
         text("text-2-ladder-script-lines-19-23-and-47-53.txt", "From the script that rendered them, lines 19 to 23 and 47 to 53."),
         image("the-2980-images-as-one-picture-nov-21.jpg", "The next day: the 2,980 images of those 20 films, averaged into one."),
@@ -156,6 +157,7 @@ NOTES = [
     ("Nov 21", "The films start at step 2.", [
         text("text-4-films-script-lines-38-41.txt", "`Films \u2014 ffmpeg.py`, lines 38 to 41."),
     ]),
+    ("Nov 21", "Tried making each film and its varnished version one work. Kept them apart. I couldn't bring myself to destroy the films' purity.", []),
     ("Nov 22", "Sketched eighteen other forms for the latent work in one afternoon.", [
         image("sixty-four-layers-nov-22.png", "Sixty-four layers: the seal's colors in order, each as wide as its color is common in the training images.", edge=False, hard=True),
     ]),
