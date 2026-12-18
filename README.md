@@ -59,6 +59,13 @@ and Playwright with its Chromium for the site's card.
   Write nothing private into any of them, this README included: no name and no value that Stephen
   hasn't put on the site himself, and no list of what is kept off it. Words that must never appear
   on the site are given to `check.py` as it runs (`--never`) and are written nowhere here.
+- A link or button that reads as a link and needs a thumb-sized target (Full screen, Show another,
+  Close, Copy, Subscribe, Play, the links under A Better Version's work, the room's buttons and
+  arrows) gets the target from a layer of its own, a `::before` 12 pixels above and below its words
+  (10 in the room), not from padding. The link is then only its words, and the box drawn around it
+  on keyboard focus stays clear of the work and the words nearby. A target never reaches onto a
+  work or another control: under a work it reaches up only to the work (`.acts` and `.made-line`
+  sit 10 pixels below it), and Play's reaches down only to the slider.
 
 ## Put it online (GitHub Pages + stephenbiernacki.com)
 
@@ -84,7 +91,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=41` at the end (`assets/site.css?v=41`). After
+Every page links to its stylesheet and scripts with `?v=42` at the end (`assets/site.css?v=42`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -506,7 +513,8 @@ Every page with more than one work, like Attestations, uses one frame: `<figure 
 listed in its `series-data` block in order (title, image paths, size, description). `assets/series.js`
 opens on the first work; "Show another" or a tap on the image steps to the next one and starts
 over after the last. The address follows along (`#fresnel`), so a single work can be linked.
-Without JavaScript, the first work shows. Images are shown exactly as minted, never cropped.
+Without JavaScript, the first work shows, from a `<noscript>` in the frame; the frame's rules reach
+it there too, so it keeps the work's proportions. Images are shown exactly as minted, never cropped.
 Big ones have two sizes: 1600 and 800 pixels wide.
 
 A series can also hold live works, like Self-Addressed: each entry has an `embed` link to the minted
