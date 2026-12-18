@@ -84,7 +84,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=39` at the end (`assets/site.css?v=39`). After
+Every page links to its stylesheet and scripts with `?v=40` at the end (`assets/site.css?v=40`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -331,6 +331,16 @@ changed, and nothing inside a text excerpt is touched. What an entry can show:
   night it sits on the page with nothing round it, and by day it is a dark sheet on the light page.
 - **Pictures in a row.** Two or three sit side by side from 768 pixels across and one above the other
   below that. Each can have a label under it (My Mac, The rented H100); the caption is under them all.
+- **A row of more than three.** A rule for this page from now on: such a row does not stack on a phone.
+  From 768 pixels across its pictures sit side by side in one row. Below that the row scrolls sideways,
+  one picture at a time, each picture 86% of the column so that the edge of the next one shows and it is
+  clear there is more; at the end the edge of the one before shows instead. No arrows, no dots, no
+  counter, and nothing that moves by itself: the row is the browser's own sideways scrolling, made to
+  rest on a picture (`.made-reel` in `site.css`), so a finger and a trackpad move it as they move anything.
+  While it scrolls, `made.js` makes the row a stop for Tab, named by its caption, and the Left and Right
+  arrows, Home, and End move it one picture or to an end; the pictures' own links can be tabbed to as
+  well, and each comes into view as it is reached. Labels, links, web sizes, and alt text are as in any
+  row.
 - **The 369 by 1 picture.** The file itself, stretched to the column and 48 pixels tall with
   `image-rendering: pixelated`, never resampled; it has no other size and no link.
 - **A text excerpt.** The attached file's contents in a plain `pre` block in the monospace: every

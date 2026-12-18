@@ -499,6 +499,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 /* a picture whose own ground is the page's night paper sits on the page with no hairline round it */
 .made-bare img { box-shadow: none; }
 .made-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+/* a row of more than three pictures does not stack on a phone: it scrolls sideways, one picture at a time,
+   with the edge of the next one showing. Nothing is added to it and nothing moves by itself. (The pixel of
+   padding keeps the pictures' hairlines from being cut off at its edges.) */
+.made-reel { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; margin: -1px; padding: 1px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 1px;
+  scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.made-reel > * { scroll-snap-align: start; scroll-snap-stop: always; }
+.made-reel:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* the 369 by 1 picture, shown as itself: each of its pixels a band */
 .made-strip { height: 48px; image-rendering: crisp-edges; image-rendering: pixelated; }
 /* a text excerpt: the file as it is, in the monospace; a long line scrolls sideways inside it. Every
@@ -510,6 +518,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   .made-row { gap: 12px; }
   .made-row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .made-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* on a wide screen they sit side by side in one row */
+  .made-reel { grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; overflow: visible; scroll-snap-type: none; }
 }
 /* the series page's credit line, then the end text, alone, last */
 .made-credit { max-width: 560px; }

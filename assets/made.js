@@ -31,6 +31,11 @@
    The text excerpts. One whose lines are wider than its column scrolls sideways inside itself; while it
    does, it can be reached with Tab and scrolled with the arrow keys.
 
+   A row of more than three pictures. On a phone it scrolls sideways, one picture at a time (site.css does
+   that). While it does, it can be reached with Tab, and the Left and Right arrows, Home, and End move it
+   by one picture or to an end; a picture's link reached with Tab is brought wholly into view. It never
+   moves by itself.
+
    Nothing is stored and nothing is sent. */
 (function () {
   "use strict";
@@ -427,5 +432,74 @@
     window.addEventListener("resize", fit);
     window.addEventListener("load", fit);
     if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fit);   // the lines' widths are the font's
+  })();
+
+  /* ---------- a row of more than three pictures: while it scrolls sideways, the keyboard moves it a picture at a time ---------- */
+  (function () {
+    var rows = document.querySelectorAll(".made-reel");
+    if (!rows.length) return;
+    function scrolls(row) { return row.scrollWidth > row.clientWidth + 1; }
+    function fit() {
+      for (var k = 0; k < rows.length; k++) {
+        var cap = rows[k].parentNode.querySelector("figcaption.made-cap");
+        if (scrolls(rows[k])) {                        // a stop for Tab, named by its caption
+          rows[k].setAttribute("tabindex", "0");
+          rows[k].setAttribute("role", "group");
+          if (cap && cap.id) rows[k].setAttribute("aria-labelledby", cap.id);
+        } else {
+          rows[k].removeAttribute("tabindex");
+          rows[k].removeAttribute("role");
+          rows[k].removeAttribute("aria-labelledby");
+        }
+      }
+    }
+    function at(row) {                                 // the picture now at the row's start, or the last one at its end
+      var kids = row.children, x = row.scrollLeft, best = 0, near = Infinity;
+      if (x >= row.scrollWidth - row.clientWidth - 2) return kids.length - 1;
+      for (var k = 0; k < kids.length; k++) {
+        var d = Math.abs(kids[k].offsetLeft - kids[0].offsetLeft - x);
+        if (d < near) { near = d; best = k; }
+      }
+      return best;
+    }
+    function go(row, to) {
+      var kids = row.children;
+      to = Math.max(0, Math.min(kids.length - 1, to));
+      var left = kids[to].offsetLeft - kids[0].offsetLeft;
+      if (row.scrollTo) row.scrollTo({ left: left, behavior: calm ? "auto" : "smooth" });
+      else row.scrollLeft = left;
+    }
+    function key(e) {
+      var row = e.currentTarget, to;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !scrolls(row)) return;
+      if (e.key === "ArrowRight") to = at(row) + 1;
+      else if (e.key === "ArrowLeft") to = at(row) - 1;
+      else if (e.key === "Home") to = 0;
+      else if (e.key === "End") to = row.children.length - 1;
+      else return;
+      e.preventDefault();
+      go(row, to);
+    }
+    // a picture's link reached with Tab comes wholly into view (a click or a tap on a link is left alone: it opens the file)
+    var tabbing = false;
+    document.addEventListener("keydown", function (e) { if (e.key === "Tab") tabbing = true; }, true);
+    document.addEventListener("pointerdown", function () { tabbing = false; }, true);
+    function reached(e) {
+      var row = e.currentTarget, kids = row.children;
+      if (!tabbing || e.target === row || !scrolls(row)) return;
+      for (var k = 0; k < kids.length; k++) {
+        if (!kids[k].contains(e.target)) continue;
+        var r = row.getBoundingClientRect(), b = kids[k].getBoundingClientRect();
+        if (b.left < r.left - 1 || b.right > r.right + 1) go(row, k);
+        return;
+      }
+    }
+    for (var k = 0; k < rows.length; k++) {
+      rows[k].addEventListener("keydown", key);
+      rows[k].addEventListener("focusin", reached);
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("load", fit);
   })();
 })();

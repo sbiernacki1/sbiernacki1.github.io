@@ -70,7 +70,9 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 # nothing else needs touching. What an entry shows is, in order, any of:
 #   image(file, caption)                    one picture, as wide as the column, linked to its full-size file
 #                                           (edge=False: no hairline round it, for one whose ground is the page's own)
-#   row([(file, label, alt), ...], caption) pictures side by side on a wide screen, one above the other on a phone
+#   row([(file, label, alt), ...], caption) pictures side by side on a wide screen. On a phone two or three sit one
+#                                           above the other; more than three do not stack: the row scrolls sideways,
+#                                           one picture at a time, with the edge of the next one showing
 #   strip(file, caption)                    the 369 x 1 picture, shown as itself, stretched
 #   film(file, poster, caption)             a short film, in the first film's frame: it loads and plays only while it
 #                                           is on screen, silent and looping, and waits for a tap with reduced motion
@@ -110,7 +112,11 @@ NOTES = [
     ]),
     ("Nov 11", "Dropped the fourth model. It never fit the other three.", []),
     ("Nov 11", "Decided to add three condensed works, one per model. The first idea was a blend.", [
-        image("composite-1-sixteen-blended-nov-11.jpg", "Sixteen images from one model, blended."),
+        row([("blend-4-nov-11.jpg", "4 images", "A blend of 4 images from one model"),
+             ("composite-1-sixteen-blended-nov-11.jpg", "16 images", "A blend of 16 images from one model"),
+             ("blend-64-nov-11.jpg", "all 64", "A blend of all 64 from one model"),
+             ("blend-156-nov-11.jpg", "all 156, three models", "A blend of all 156, three models")],
+            "Blends from that day. The first three are from one model."),
     ]),
     ("Nov 12", "Went back on the October 19 decision. The rented H100 rendered 500 new seeds per model overnight, at 20 steps each. 234 went forward.", []),
     ("Nov 13", "A second rented H100 reproduced the first one's image to within 3 levels in 255.", []),
@@ -427,6 +433,7 @@ def build():
                    f'<figcaption class="made-cap" data-text="latent">{together(esc(T["latent"]))}</figcaption></figure>'),
     }
     used = set()
+    long_rows = []                                   # rows of more than three, counted for their captions' ids
 
     def show(x):
         kind = x[0]
@@ -440,10 +447,16 @@ def build():
         if kind == "row":
             _, pics, cap = x
             n = len(pics)
-            slot = {2: "(min-width: 60rem) 424px, (min-width: 48rem) 47vw, 94vw", 3: "(min-width: 60rem) 279px, (min-width: 48rem) 31vw, 94vw"}[n]
+            if n > 3:                                # it does not stack on a phone: it scrolls sideways, a picture at a time (site.css, made.js)
+                long_rows.append(n)
+                slot = f"(min-width: 60rem) {(860 - 12 * (n - 1)) // n}px, (min-width: 48rem) {94 // n}vw, 81vw"
+                kind_of, cap_id = "made-row made-reel", f' id="made-reel-{len(long_rows)}"'
+            else:
+                slot = {2: "(min-width: 60rem) 424px, (min-width: 48rem) 47vw, 94vw", 3: "(min-width: 60rem) 279px, (min-width: 48rem) 31vw, 94vw"}[n]
+                kind_of, cap_id = f"made-row made-row-{n}", ""
             cells = "".join(f'<figure class="made-fig">{picture(f, a, 0, slot)}' + (f"<figcaption>{words(label)}</figcaption>" if label else "") + "</figure>"
                             for f, label, a in pics)
-            return f'<figure class="made-show"><div class="made-row made-row-{n}">{cells}</div><figcaption class="made-cap">{words(cap)}</figcaption></figure>'
+            return f'<figure class="made-show"><div class="{kind_of}">{cells}</div><figcaption class="made-cap"{cap_id}>{words(cap)}</figcaption></figure>'
         if kind == "film":
             _, file, poster, cap = x
             assert os.path.isfile(os.path.join(ROOT, PICS, file)), f"{file} is not in {PICS}"
