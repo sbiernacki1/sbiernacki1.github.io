@@ -349,6 +349,7 @@ changed, and nothing inside a text excerpt is touched. What an entry can show:
   picture is in its caption's words; a lone picture's alt is its caption. Each has the site's hairline
   round it but the first-film sheet (`edge=False`): its own ground is the page's night paper, so at
   night it sits on the page with nothing round it, and by day it is a dark sheet on the light page.
+  The three Oct 25 drafts have none either (`row(..., edge=False)`): two are black, as they were made.
 - **Pictures in a row.** Two or three sit side by side from 768 pixels across and one above the other
   below that. Each can have a label under it (My Mac, The rented H100); the caption is under them all.
 - **A row of more than three.** A rule for this page from now on: such a row does not stack on a phone.

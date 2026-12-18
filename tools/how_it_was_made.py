@@ -87,7 +87,7 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 # excerpts are never touched.
 # Alt text says what a picture is in its caption's words; a lone picture's alt is its caption.
 def image(file, caption, keep=0, edge=True, hard=False): return ("image", file, caption, -1 if hard else keep, edge, hard)
-def row(pictures, caption): return ("row", pictures, caption)
+def row(pictures, caption, edge=True): return ("row", pictures, caption, edge)   # edge=False: no hairline round them
 def strip(file, caption, alt=None): return ("strip", file, caption, alt or caption)
 def film(file, poster, caption): return ("film", file, poster, caption)
 def text(file, caption, wraps=False): return ("text", file, caption, wraps)
@@ -111,6 +111,12 @@ NOTES = [
     ("Oct 25", "179 of the 1,105 were still standing.", [
         strip("the-179-still-standing-one-pixel-each-65x17.png", "The same picture, with the 179 still standing.",
               "The 1,105, each shrunk to one pixel, with the 179 still standing"),
+    ]),
+    ("Oct 25", "Three ideas for one more work: the prompt's hash as the image, step zero, nothing at all.", [
+        row([("oct-25-the-seal-as-the-image-example-seal.png", "", "A draft from that day: the prompt's hash as the image, drawn with an example hash"),
+             ("oct-25-step-zero-stand-in-noise.png", "", "A draft from that day: step zero, from stand-in noise"),
+             ("oct-25-nothing-at-all.png", "", "A draft from that day: nothing at all")],
+            "Drafts from that day. The first is drawn with an example hash, the second from stand-in noise.", edge=False),
     ]),
     ("Oct 28", "The rented H100 made different images from the same seeds and settings. I went with them and let go of the ones I'd chosen on the Mac.", [
         row([("one-seed-on-the-mac-seed-3345648654.jpg", "My Mac", "Seed 3345648654 on my Mac"),
@@ -467,7 +473,7 @@ def build():
             _, file, cap, keep, edge, hard = x
             return f'<figure class="made-show">{picture(file, cap, keep, edge=edge, hard=hard)}<figcaption class="made-cap">{words(cap)}</figcaption></figure>'
         if kind == "row":
-            _, pics, cap = x
+            _, pics, cap, edge = x
             n = len(pics)
             if n > 3:                                # it does not stack on a phone: it scrolls sideways, a picture at a time (site.css, made.js)
                 long_rows.append(n)
@@ -476,7 +482,7 @@ def build():
             else:
                 slot = {2: "(min-width: 60rem) 424px, (min-width: 48rem) 47vw, 94vw", 3: "(min-width: 60rem) 279px, (min-width: 48rem) 31vw, 94vw"}[n]
                 kind_of, cap_id = f"made-row made-row-{n}", ""
-            cells = "".join(f'<figure class="made-fig">{picture(f, a, 0, slot)}' + (f"<figcaption>{words(label)}</figcaption>" if label else "") + "</figure>"
+            cells = "".join(f'<figure class="made-fig">{picture(f, a, 0, slot, edge=edge)}' + (f"<figcaption>{words(label)}</figcaption>" if label else "") + "</figure>"
                             for f, label, a in pics)
             return f'<figure class="made-show"><div class="{kind_of}">{cells}</div><figcaption class="made-cap"{cap_id}>{words(cap)}</figcaption></figure>'
         if kind == "film":
