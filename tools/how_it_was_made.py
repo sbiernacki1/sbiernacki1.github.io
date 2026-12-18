@@ -169,7 +169,7 @@ NOTES = [
              ("composite-4-the-seal-picks-stand-in-seal-nov-24.jpg", "", "A sketch from one model's sixteen: 16 by 4 places picked by a stand-in seal")],
             "Three sketches from that day, each from one model's sixteen: all of their light added, each squeezed to a sixteenth of its height, and 16 by 4 places picked by a stand-in seal."),
     ]),
-    ("Nov 25", "Hung all of it on a wall, to scale, three ways: by model, in pairs, by kind of work. By kind.", [
+    ("Nov 25", "Hung all of it on a wall, to scale, three ways: by model, in pairs, by kind of work.", [
         image("wall-page-hung-by-kind-of-work.jpg", "The wall page, set to hang by kind of work, with the sets as they were locked on Dec 5.", keep=1600),
     ]),
     ("Nov 28", "Gave the order inside each sixteen to a rule: the most variety between neighbors. Two million starts found an order. A proof went through every order and found none better.", [
