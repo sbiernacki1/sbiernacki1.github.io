@@ -122,9 +122,10 @@ def check_files(files):
                                 ref(f, part.strip().split(" ")[0], b)
             for blk in s.select("script.wall-data"):
                 for d in json.loads(blk.string):
-                    for k in ("src", "href", "mp4", "webm"):
-                        if isinstance(d.get(k), str):
-                            ref(f, d[k], base)
+                    for v in [d] + ([d["big"]] if isinstance(d.get("big"), dict) else []):
+                        for k in ("src", "href", "mp4", "webm"):
+                            if isinstance(v.get(k), str):
+                                ref(f, v[k], base)
         elif f.endswith(".css"):
             for m in re.finditer(r"url\(([^)]+)\)", read(f)):
                 ref(f, m.group(1).strip("'\""), SITE + os.path.dirname(f) + "/")
@@ -140,6 +141,14 @@ def check_works(files):
     listed = [(li.select_one("a")["href"], li.select_one("a").get_text(), li.select_one("p.m").get_text())
               for li in s.select("ol.index li")]
     wall = [(d.get("href"), d.get("t"), d.get("m")) for d in json.loads(s.select_one("script.wall-data").string)]
+    # a work's larger copy is the same kind of thing as its light one, a still or a film; and the newest work
+    # opens the page at the size of the screen, so it needs one
+    for i, d in enumerate(json.loads(s.select_one("script.wall-data").string)):
+        big = d.get("big")
+        if big and ("mp4" in big) != ("mp4" in d):
+            say("Works", f"front page, {d.get('t')}: its light copy and its larger one (big) aren't both films or both stills")
+        if i == 0 and not big and min(d.get("w", 0), d.get("h", 0)) < 700:
+            say("Works", f"front page: {d.get('t')} opens the page, so its entry needs a larger copy (big)")
     if listed != wall:
         for i, (a, b) in enumerate(zip(listed, wall)):
             if a != b:

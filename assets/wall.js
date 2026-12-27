@@ -1,13 +1,15 @@
 /* wall.js
-   The works, hung by chance. On the front page they keep their order, newest first; under a series,
+   The works, hung by chance. On the front page they keep their order, newest first, and the newest opens
+   the page, straight and as large as the first screen allows; chance begins with the next. Under a series,
    chance decides the order too. Every visit draws a new hanging: which works share a row, how large each
    one is, where it sits in its share of the row, how far it leans, and how each title is written. Each
    hanging comes from one number, its seed, so every layout is one of nine thousand. A series in
    kinds (A Better Version) names its kinds over the wall and hangs the one chosen.
    Nothing overlaps and nothing runs off the page: every title is measured from the widths of the very
    drawings it will be written with, before anything is placed.
-   On the front page the wall holds every work, and on a wide screen it starts beside the bio. Under a
-   series, it holds the whole series, and a tap opens that work in the frame above (series.js).
+   On the front page the wall holds every work, and the newest hangs beside the bio on a wide screen, above
+   it on anything narrower. Under a series, it holds the whole series, and a tap opens that work in the
+   frame above (series.js).
    Moving works play silently, only while they're on screen, and not at all for anyone whose device
    asks for less motion. Nothing is stored and nothing is sent. */
 (function () {
@@ -76,10 +78,11 @@
     /* the front page keeps the works in their own order, newest first; a series is hung in any order */
     var list = items.slice();
     if (!home) for (var s = list.length - 1; s > 0; s--) { var o = Math.floor(R() * (s + 1)), sw0 = list[s]; list[s] = list[o]; list[o] = sw0; }
-    var narrow = fw < 700;
+    var narrow = fw < 700, vh = window.innerHeight || 800;
+    /* on the front page a work may hang up to 600px on its long side, and never taller than the screen can show whole */
     var P = home
-      ? (narrow ? { Lmin: 112, Lmax: fw * 0.7, fill: [0.6, 0.32], fsImg: [17, 3], fsTxt: [28, 10], drop: 24, gap: [22, 30], G: 14, inset: 0, edge: 8, lh: 1.12, lean: 2.5 }
-                : { Lmin: 120, Lmax: 330, fill: [0.5, 0.42], fsImg: [22, 6], fsTxt: [34, 12], drop: 64, gap: [36, 56], G: 36, inset: 18, edge: 0, lh: 1.12, lean: 2.5 })
+      ? (narrow ? { Lmin: Math.min(140, fw * 0.42), Lmax: fw, fill: [0.84, 0.16], fsImg: [18, 4], fsTxt: [28, 10], drop: 24, gap: [26, 30], G: 14, inset: 0, edge: 8, lh: 1.12, lean: 2.5 }
+                : { Lmin: 170, Lmax: Math.max(330, Math.min(600, vh * 0.78)), fill: [0.74, 0.24], fsImg: [24, 8], fsTxt: [34, 12], drop: 64, gap: [40, 60], G: 36, inset: 18, edge: 0, lh: 1.12, lean: 2.5 })
       : (narrow ? { Lmin: 112, Lmax: fw * 0.8, fill: [0.62, 0.34], fsImg: [16, 2], fsTxt: [28, 10], drop: 26, gap: [20, 26], G: 14, inset: 0, edge: 8, lh: 1.15, lean: 2 }
                 : { Lmin: 130, Lmax: 300, fill: [0.52, 0.42], fsImg: [18, 5], fsTxt: [34, 12], drop: 64, gap: [32, 54], G: 36, inset: 18, edge: 0, lh: 1.15, lean: 2 });
     var tilt = Math.sin(P.lean * Math.PI / 180);
@@ -134,19 +137,23 @@
       return rowH;
     }
 
-    /* on the front page of a wide screen, the wall starts beside the bio: two or three works to its right */
+    /* the newest work opens the front page. On a wide screen it takes what the first screen can show whole, with
+       the bio in a column beside it (a wider column when a short window makes the work narrower); on anything
+       narrower it goes across the page, above the bio */
     var side = [], sideH = 0, bioW = 0, rest = drawn;
-    if (home && fw >= 900) {
-      bioW = Math.min(640, Math.round(fw * 0.47));
-      var sw = fw - bioW - 56;
-      var kb = 3;
-      while (kb > 1 && drawn.slice(0, kb).map(need).reduce(sum, 0) > sw) kb--;
-      sideH = Math.ceil(place(drawn.slice(0, kb), sw, 0, side));
-      rest = drawn.slice(kb);
+    if (home && drawn.length) {
+      var d0 = drawn[0], ar0 = d0.it.ar, beside = fw >= 900, column = Math.max(300, Math.min(420, Math.round(fw * 0.3)));
+      var w0 = Math.floor(Math.min(beside ? fw - column - 56 : fw, (beside ? Math.max(320, vh - 250) : vh * 0.62) * ar0));
+      /* a title this large sits a little lower, halfway between its picture and its record */
+      var fs0 = Math.min(beside ? 40 : 32, Math.floor((w0 - 8) / d0.lw)), drop0 = Math.round(fs0 * 0.17);
+      if (beside) bioW = Math.min(560, fw - w0 - 56);
+      side.push({ d: d0, w: w0, fs: fs0, lh: P.lh, x: beside ? fw - bioW - 56 - w0 : 0, y: 0, rot: "0", lift: drop0 });
+      sideH = Math.ceil(w0 / ar0 + 10 + drop0 + lines(d0.r, fs0, w0) * fs0 * P.lh + 6 + (d0.it.m ? mono(d0.it.m, w0) * 16.8 : 0) + 4);
+      rest = drawn.slice(1);
     }
 
     /* a set number of rows, so the wall keeps a steady height while everything in it moves */
-    var kLo = Math.max(2, Math.min(4, Math.floor(fw / 300)));
+    var kLo = home ? 2 : Math.max(2, Math.min(4, Math.floor(fw / 300)));
     var sizes = [], q;
     if (narrow) {
       var singles = rest.length % 2 ? 1 : 2;
@@ -233,6 +240,13 @@
     return v;
   }
   function moves(it) { return !calm && !!fmt && !!it[fmt]; }
+  /* the copy a work needs at the size it hangs: its light one, or on a large or a sharp screen the larger one
+     (`big`). A phone always takes the light ones */
+  function copy(it, w) {
+    var b = it.big;
+    if (!b || w * Math.min(2, window.devicePixelRatio || 1) <= 820 || (moves(it) && !b[fmt])) return it;
+    return { src: b.src, mp4: b.mp4, webm: b.webm, w: it.w, h: it.h, px: it.px };
+  }
   function draw(box, cells, make) {
     while (box.firstChild) box.removeChild(box.firstChild);
     cells.forEach(function (c) {
@@ -257,11 +271,11 @@
 
   /* a work on the front page: its still or its loop, its title in the hand, its year and size in the log */
   function workCell(c) {
-    var it = c.d.it;
+    var it = c.d.it, pic = copy(it, c.w);
     var link = document.createElement("a");
     link.className = "it";
     link.href = it.href;
-    link.appendChild(moves(it) ? moving(it) : still(it));
+    link.appendChild(moves(pic) ? moving(pic) : still(pic));
     link.appendChild(plain(it.t));
     link.appendChild(caption(c));
     if (it.m) {
@@ -297,6 +311,7 @@
       var L = arrange(items, main.clientWidth, seed, true);
       bio.style.width = L.bioW ? L.bioW + "px" : "";
       side.hidden = !L.side.length;
+      side.parentNode.classList.toggle("is-stacked", !!L.side.length && !L.bioW);
       side.style.height = L.sideH + "px";
       draw(side, L.side, workCell);
       wall.style.height = L.height + "px";

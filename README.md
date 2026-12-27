@@ -91,7 +91,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=43` at the end (`assets/site.css?v=43`). After
+Every page links to its stylesheet and scripts with `?v=44` at the end (`assets/site.css?v=44`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -106,10 +106,12 @@ which load from Transient's, as all of UNBECOMING does.
 
 ## The front page
 
-The front page is the works. The bio comes first; then every work, newest first, hung by chance: a
-different size, place and lean on every visit, with the order always the same (`assets/wall.js`). On a
-wide screen the first few works sit beside the bio. Each title is written in the hand and measured from
-the widths of the drawings it will use, so nothing overlaps or runs off the page.
+The front page is the works. The newest opens it, straight and as large as the first screen can show whole:
+on a wide screen with the bio in a column beside it, on anything narrower across the page, above the bio.
+The rest follow, newest first, hung by chance: a different size, place and lean on every visit, with the
+order always the same (`assets/wall.js`). Each title is written in the hand and measured from the widths of
+the drawings it will use, so nothing overlaps or runs off the page. The bio waits for the wall before it
+shows, so it never appears in one place and then moves to another.
 
 After the works, the question that ends each part of the Statement sits in a row, in order, and links
 to its part (`#witnessed`, `#remembered`, `#withheld`). The three are plain text in `index.html`, in the
@@ -124,6 +126,13 @@ Version's loop is its first film, begun at the film's 150-step frame, its cover,
 picture the film is minted with; the frames and their order are the film's. Loops play only while they are on
 screen, and not at all for anyone whose device asks for less motion. Without JavaScript, the plain
 list above the block (`<ol class="index">`) shows instead, so keep the two in step.
+
+A work can also name a larger copy, `big`, with the same keys (`src`, and `mp4` and `webm` for a moving
+work). The wall takes it only where a work hangs more than 820 of the screen's own pixels wide, counting a
+sharp screen as two for one, so a phone always takes the light copies. Most are the copies the works' own
+pages use. A Better Version has one made for this, `a-better-version-1152.mp4`, 1152 pixels wide and begun
+at the same frame as the light one (H.264 at CRF 25, tuned for grain, from `better-1-1152.mp4`). Vestige's is
+a still 1600 pixels wide, made from the original with its colors converted to sRGB.
 
 `/works/` forwards to the front page, so old links still land on the works.
 
@@ -548,7 +557,8 @@ is about 3.5 MB.
 Copy any folder in `/works/`, rename it, and edit the title, the record lines, the media, and the text.
 Add it to the front page twice: a row in the list where it falls by date, newest first, and an entry
 in the same place in the `wall-data` block with its still (and its loop, if it moves). The wall hangs
-the works in the block's order. Then update the Previous/Next
+the works in the block's order. The first in the block opens the page, so a new work needs a larger copy
+too (`big`), begun at the same frame if it moves. Then update the Previous/Next
 links on its neighbors.
 The last work's Next link goes to the Statement, so a walk through the works ends there.
 
