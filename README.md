@@ -94,7 +94,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=45` at the end (`assets/site.css?v=45`). After
+Every page links to its stylesheet and scripts with `?v=46` at the end (`assets/site.css?v=46`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -124,18 +124,17 @@ The wall reads the `wall-data` block at the bottom of `index.html`: each work's 
 its page, and a still about 800 pixels wide. A moving work also has a light, silent loop of its own
 frames (640 pixels wide, or the work's own size if smaller, as MP4 and WebM), with its first frame as
 the still. Ten works move on the wall: A Better Version, My Hand Without Me, Alien Invasion of Privacy,
-Self-Addressed, Ephemeron, UNBECOMING, PANOPTICISM, Process, Untitled (For Jo) and Deathbed. A Better
-Version's loop is its first film, begun at the film's 150-step frame, its cover, so the still is the
-picture the film is minted with; the frames and their order are the film's. Loops play only while they are on
+Self-Addressed, Ephemeron, UNBECOMING, PANOPTICISM, Process, Untitled (For Jo) and Deathbed. Every loop
+starts where the work does. A Better Version's is its first film as minted, from 2 steps up to 150 and back;
+its still is the film's cover, the 150-step frame, so its entry also names the film's own first frame
+(`first`), which shows until the film plays. The cover shows only where the film can't. Loops play only while they are on
 screen, and not at all for anyone whose device asks for less motion. Without JavaScript, the plain
 list above the block (`<ol class="index">`) shows instead, so keep the two in step.
 
-A work can also name a larger copy, `big`, with the same keys (`src`, and `mp4` and `webm` for a moving
-work). The wall takes it only where a work hangs more than 820 of the screen's own pixels wide, counting a
+A work can also name a larger copy, `big`, with the same keys (`src`, and `mp4`, `webm` and `first` for a
+moving work). The wall takes it only where a work hangs more than 820 of the screen's own pixels wide, counting a
 sharp screen as two for one, so a phone always takes the light copies. Most are the copies the works' own
-pages use. A Better Version has one made for this, `a-better-version-1152.mp4`, 1152 pixels wide and begun
-at the same frame as the light one (H.264 at CRF 25, tuned for grain, from `better-1-1152.mp4`). Vestige's is
-a still 1600 pixels wide, made from the original with its colors converted to sRGB.
+pages use, A Better Version's film among them. Vestige's is a still 1600 pixels wide, made from the original with its colors converted to sRGB.
 
 `/works/` forwards to the front page, so old links still land on the works.
 

@@ -188,7 +188,11 @@
         if (!v.getAttribute("poster")) v.poster = v.getAttribute("data-poster");
         if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
         var p = v.play();
-        if (p && p.catch) p.catch(function () {});
+        if (p && p.catch) p.catch(function (x) {
+          /* a device that won't play it by itself shows the work's still */
+          var s = v.getAttribute("data-still");
+          if (s && x && x.name === "NotAllowedError") v.poster = s;
+        });
       } else if (!v.paused) v.pause();
     });
   }, { rootMargin: "200px 0px" }) : null;
@@ -232,11 +236,17 @@
     v.setAttribute("aria-hidden", "true");
     v.width = it.w;
     v.height = it.h;
-    /* its first frame and its file load only as it nears the screen, so a long wall stays light */
-    v.setAttribute("data-poster", it.src);
+    /* its first frame and its file load only as it nears the screen, so a long wall stays light. A work whose
+       still isn't its first frame (A Better Version's is its cover) names that frame, `first`, so it starts
+       where the work does; the still is for when it can't play */
+    v.setAttribute("data-poster", it.first || it.src);
+    if (it.first) {
+      v.setAttribute("data-still", it.src);
+      v.addEventListener("error", function () { v.poster = it.src; });
+    }
     v.setAttribute("data-src", it[fmt]);
     if (io) { io.observe(v); watching.push(v); }
-    else { v.poster = it.src; v.src = it[fmt]; v.autoplay = true; }
+    else { v.poster = it.first || it.src; v.src = it[fmt]; v.autoplay = true; }
     return v;
   }
   function moves(it) { return !calm && !!fmt && !!it[fmt]; }
@@ -245,7 +255,7 @@
   function copy(it, w) {
     var b = it.big;
     if (!b || w * Math.min(2, window.devicePixelRatio || 1) <= 820 || (moves(it) && !b[fmt])) return it;
-    return { src: b.src, mp4: b.mp4, webm: b.webm, w: it.w, h: it.h, px: it.px };
+    return { src: b.src, mp4: b.mp4, webm: b.webm, first: b.first, w: it.w, h: it.h, px: it.px };
   }
   function draw(box, cells, make) {
     while (box.firstChild) box.removeChild(box.firstChild);

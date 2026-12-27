@@ -129,7 +129,7 @@ def check_files(files):
             for blk in s.select("script.wall-data"):
                 for d in json.loads(blk.string):
                     for v in [d] + ([d["big"]] if isinstance(d.get("big"), dict) else []):
-                        for k in ("src", "href", "mp4", "webm"):
+                        for k in ("src", "href", "mp4", "webm", "first"):
                             if isinstance(v.get(k), str):
                                 ref(f, v[k], base)
         elif f.endswith(".css"):
