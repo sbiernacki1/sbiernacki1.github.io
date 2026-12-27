@@ -306,9 +306,10 @@
     var items = data.map(function (d) { var x = {}; for (var k in d) x[k] = d[k]; if (d.w) x.ar = d.w / d.h; return x; });
     var bio = main.querySelector(".bio"), side = main.querySelector(".side"), wall = main.querySelector(".wall");
     var seed = newSeed();
-    function render() {
+    function hang() {
+      var fw = main.clientWidth;
       forget();
-      var L = arrange(items, main.clientWidth, seed, true);
+      var L = arrange(items, fw, seed, true);
       bio.style.width = L.bioW ? L.bioW + "px" : "";
       side.hidden = !L.side.length;
       side.parentNode.classList.toggle("is-stacked", !!L.side.length && !L.bioW);
@@ -318,6 +319,12 @@
       draw(wall, L.cells, workCell);
       wall.hidden = false;
       root.classList.add("wall-ready");
+      return fw;
+    }
+    function render() {
+      /* the works can bring in a scrollbar that takes its width from the page: then they hang again, the same
+         way, in the width that is left */
+      if (hang() !== main.clientWidth) hang();
     }
     render();
     onResize(main, render);
