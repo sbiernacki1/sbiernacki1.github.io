@@ -1,6 +1,8 @@
 # stephenbiernacki — website
 
-Plain HTML, CSS, and a little JavaScript. No framework, no build step, no cookies, no analytics.
+Plain HTML, CSS, and a little JavaScript. No framework, no build step, no cookies, no analytics. The one
+exception is the box that mints UNBECOMING, which is Transient Labs' own code and loads only when a
+visitor opens it (The mint on UNBECOMING, below).
 Every page is a folder with an `index.html`, so URLs stay clean (`/works/vestige/`).
 
 ## Making a change
@@ -23,7 +25,7 @@ and run them. To change the site:
   image tools often keep a prompt or settings (Metadata), and the page that shows how A Better Version
   was made can still be reached from the series page, says what the room says, ends on the end text and its two links,
   shows each text excerpt exactly as its file is, and shows pictures that carry nothing but their
-  picture (Made). `--never` adds words that must never appear on the site; keep such words out of the
+  picture (Made), and Transient's files are exactly the ones put here (Mint). `--never` adds words that must never appear on the site; keep such words out of the
   repository, which is public, and give them only when running it.
 - `a_better_version.py` builds A Better Version's series page, `a_better_version_room.py` its room, and
   `how_it_was_made.py` the page that shows how it was made. Run them in that order when the first
@@ -47,7 +49,8 @@ and Playwright with its Chromium for the site's card.
 - Every line on the site is literally true. What can't be said plainly and truly is left out.
 - Plain words, the way Stephen would say them out loud. New text has no em dashes.
 - Works are shown whole, exactly as minted, never cropped.
-- Links to where a work lives say View ("View on Verse"), never Buy. No prices anywhere.
+- Links to where a work lives say View ("View on Verse"), never Buy. No prices anywhere. The one exception
+  is UNBECOMING's mint, and its price shows only to someone who opens it.
 - Anything missing is left out, with no placeholder.
 - Only released work appears. No email address appears anywhere.
 - Each work's record says how it was made, and names AI wherever it was used, as the Statement
@@ -578,7 +581,47 @@ At the top of the Art links, beside Art (under it on a phone), Elsewhere says in
 page's other descriptions: "You can collect my work on these sites." It is the only place the site says
 the work can be collected, and it stays true whatever sells, so it never needs changing. The work pages
 say nothing about what is for sale: their links say View, because a listing can sell or end without the
-site knowing.
+site knowing. UNBECOMING is the exception while it is still being minted.
+
+## The mint on UNBECOMING
+
+UNBECOMING is 51 works, minted one at a time. Under "View on Transient Labs" its page has a line, "Mint one
+of the rest". It opens the mint in place, in Transient Labs' own mint box, set in the site's type and in
+the colors of the hour. `/works/unbecoming/#mint` arrives with it open: that is the link to share. Without
+JavaScript, the line is a link to the same mint on Transient's site.
+
+Nothing of it is loaded, and no one new is asked for anything, until a visitor opens it. From then on the
+box is Transient's code. It reads the count and the price from the Base network (through PublicNode), the
+other networks a visitor can pay from and the price in dollars from Relay and Transient, and the
+presale's list from Transient, and it remembers in the visitor's own browser which wallet was used. The
+site itself still stores nothing and sends nothing. If the box can't load, its place says so after 20
+seconds at most, with the link to Transient, and if the network comes back the box appears.
+
+- `assets/transient-1.15.3/` is Transient's released package, `@transientlabs/tl-embeds` 1.15.3 from npm, its
+  `dist/cdn` folder and its license (MIT). It is kept here, as its manual allows, rather than loaded from
+  elsewhere, so that what visitors connect their wallets to can't change unless this repository does. Every file is
+  as released but one: `index.css` is without its first two lines, which ask Google for two fonts
+  the site doesn't use. `check.py` holds a fingerprint of the whole folder (`MINT_IS`). To take a newer
+  version, put it in a folder with its own number, take out the two lines, change the folder's name in the page
+  (`data-from`) and in `check.py`, and change the fingerprint; then try a whole mint before it goes live.
+- `assets/mint.js` turns the line into a button, loads the box, says the box's count in the page's own "26 of
+  51 minted" while it is open, and takes away the line about chance once the last work is minted.
+- `assets/mint.css` gives the box, the list of wallets, and the reveal after a mint the site's type and
+  colors.
+- The element in the page is the one Transient gives for this mint, unchanged.
+
+The site has no WalletConnect ID, so on a phone's own browser the list of wallets has only MetaMask and
+Coinbase Wallet. Without an ID, MetaMask's entry would lead nowhere from a phone, and on a computer
+without its extension it would wait for a code that never comes. So on a phone it opens this page inside the
+MetaMask app (`mint.js`), and on a computer it shows a code that does the same on the phone that scans it
+(`mint.css`, `assets/mint-metamask.svg`). Any other wallet works from its own browser. To add an ID, put it
+in `mint.js` as `walletConnectProjectId`, beside `appName`, and take out those two.
+
+When a work is minted, add it: its entry in the page's `series-data`, its loop (Adding an image or a live
+work), and the count where it is written out (on the page, "26 of 51 minted", "1 of 26", and "All twenty-six";
+on the front page, its line in the list and in `wall-data`). When the last one is, take out the line, the
+box, and the two tags that load `mint.css` and `mint.js` from the page, and delete those two, the code, and
+Transient's folder.
 
 ## Updates by email
 

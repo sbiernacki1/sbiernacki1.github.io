@@ -1,0 +1,75 @@
+/* mint.css
+   UNBECOMING's mint, opened on its page (mint.js): Transient's box in the site's type and colors, following the
+   page's own light. The names --background, --primary and the rest are theirs, and so are the classes that
+   begin tl-; their package's README lists them. */
+
+html:root, body.light, body.dark, .tl-root.light, .tl-root.dark {
+  --radius: 0px; --border-width: 1px;
+  --title-font: "Fragment Mono"; --body-font: "Fragment Mono"; --mono-font: "Fragment Mono";
+  --background: var(--paper); --foreground: var(--ink);
+  --card: transparent; --card-foreground: var(--ink);
+  --popover: var(--paper); --popover-foreground: var(--ink);
+  --primary: var(--ink); --primary-foreground: var(--paper);
+  --secondary: transparent; --secondary-foreground: var(--ink);
+  --muted: transparent; --muted-foreground: var(--pencil);
+  --accent: transparent; --accent-foreground: var(--pencil);
+  --destructive: var(--ink);
+  --border: var(--rule); --input: var(--rule); --dialog: var(--rule); --ring: var(--ink);
+}
+
+/* arriving at #mint, the two lines stand clear of the header, which is taller on a phone */
+.ext .act { scroll-margin-top: calc(108px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 700px) { .ext .act { scroll-margin-top: calc(135px + env(safe-area-inset-top, 0px)); } }
+.mint { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 16px; border: 1px solid var(--rule); }
+
+/* until it is ready, the box keeps the room it will take, so the page below moves once */
+.mint:not(.is-ready, .is-stuck) { min-height: 576px; }
+@media (min-width: 40rem) { .mint:not(.is-ready, .is-stuck) { min-height: 506px; } }
+.mint:not(.is-ready) tl-mint-page-721 { position: absolute; visibility: hidden; }
+.mint-wait { color: var(--pencil); }
+.mint.is-ready .mint-wait { display: none; }
+
+.mint .tl-mint-root { width: 100%; max-width: none; row-gap: 22px; padding: 0; border: 0; background: none; box-shadow: none; }
+.mint .tl-mint-root * { letter-spacing: 0; text-transform: none; }
+.mint .tl-caption, .mint .tl-mint-root span, .mint .tl-mint-root p { font-size: 13px; line-height: 1.6; }
+.mint .tl-mint-price { font-size: 22px; line-height: 1.3; font-weight: 400; }
+.mint .tl-mint-connect-button, .mint .tl-mint-button { font-size: 13px; font-weight: 400; box-shadow: none; }
+
+/* the page already says these, or they don't help: the sale's name, the most one person can mint, and the
+   second link to Transient */
+.mint .tl-pulse-dot, .mint .tl-mint-phase, .mint .tl-mint-allowance-caption,
+.mint .tl-mint-view-on-transient-text { display: none; }
+
+.mint .tl-select-trigger { background: transparent; box-shadow: none; }
+
+/* the reveal, after a mint */
+.tl-dialog-content { box-shadow: none; }
+.tl-dialog-content > button { border-radius: 0; }
+
+/* the list of wallets, in the page's colors (it is ConnectKit's, so its names begin --ck-) */
+#__CONNECTKIT__ > div > div {
+  --ck-overlay-background: rgba(0, 0, 0, 0.5); --ck-modal-box-shadow: 0 0 0 1px var(--rule);
+  --ck-body-background: var(--paper); --ck-body-background-secondary: var(--well);
+  --ck-body-background-tertiary: var(--well); --ck-body-disclaimer-background: var(--paper);
+  --ck-body-color: var(--ink); --ck-body-color-muted: var(--pencil); --ck-body-color-muted-hover: var(--ink);
+  --ck-body-action-color: var(--pencil); --ck-body-divider: var(--rule);
+  --ck-body-disclaimer-color: var(--pencil); --ck-body-disclaimer-link-color: var(--ink); --ck-body-disclaimer-link-hover-color: var(--ink);
+  --ck-primary-button-background: var(--well); --ck-primary-button-color: var(--ink);
+  --ck-primary-button-hover-background: var(--rule); --ck-primary-button-hover-color: var(--ink);
+  --ck-secondary-button-background: var(--well); --ck-secondary-button-color: var(--ink);
+  --ck-secondary-button-hover-background: var(--rule);
+  --ck-tooltip-background: var(--paper); --ck-tooltip-color: var(--ink); --ck-focus-color: var(--ink);
+}
+
+/* On a computer without MetaMask's extension, "Scan with MetaMask" waits for a code that needs a WalletConnect
+   ID, which the site doesn't have. In its place goes one that opens this page in MetaMask on the phone that
+   scans it. With an ID, take out this rule and the one about phones in mint.js. */
+#__CONNECTKIT__ [role="dialog"] div:has(> span:empty + span:empty + span:empty + div:empty) {
+  opacity: 1 !important; background: url("mint-metamask.svg") center / 100% 100% no-repeat;
+}
+#__CONNECTKIT__ [role="dialog"] div:has(> span:empty + span:empty + span:empty + div:empty) > * { visibility: hidden; }
+#__CONNECTKIT__ [role="dialog"] div:has(> span:empty + span:empty + span:empty + div:empty)::before,
+#__CONNECTKIT__ [role="dialog"] div:has(> span:empty + span:empty + span:empty + div:empty)::after { display: none; }
+
+/* a phone zooms in on a field with smaller type than this */
+@media (pointer: coarse) { .mint .tl-input { font-size: 16px; } }

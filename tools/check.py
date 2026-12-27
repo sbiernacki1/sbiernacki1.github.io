@@ -34,10 +34,14 @@ each problem it finds, or "All good."
             each text excerpt is its file, character for character; and its notes' pictures carry
             nothing but their picture (no EXIF, XMP, comment, color profile, or content credentials),
             nor does a film among them (no tags, no XMP, no dates)
+  Mint      UNBECOMING's mint: Transient's files are the ones the README describes, to the byte, since
+            visitors connect their wallets to them, and the box mints from the collection its page
+            links to
 
 --never adds words that must never appear on the site, as a regular expression. Keep such words out
 of this file and out of the repository, which is public.
 Needs Python 3 with Pillow and beautifulsoup4."""
+import hashlib
 import json
 import os
 import re
@@ -53,6 +57,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://stephenbiernacki.com/"
 INQUIRIES = "stephen@stephenbiernacki.com"  # forwards to Stephen; the only address the site shows
 TEXT =(".html", ".css", ".js", ".md", ".json", ".txt", ".svg", ".xml")
+MINT = "assets/transient-1.15.3/"  # Transient's own files, not the site's words
+MINT_IS = "90ccfcbda63be3c06653a47fb24ab852ca1b9c9eb07b73c1fc67137935632ee4"
 problems = []
 
 
@@ -273,7 +279,7 @@ AS_IS = re.compile(r"<(pre|code)\b[^>]*>.*?</\1>", re.S)   # a file's contents, 
 
 def check_dashes(files):
     for f in files:
-        if not f.endswith(TEXT):
+        if not f.endswith(TEXT) or f.startswith(MINT):
             continue
         own = (lambda t: AS_IS.sub("", t)) if f.endswith(".html") else (lambda t: t)
         now = own(read(f)).count("\u2014")
@@ -551,6 +557,25 @@ def check_made(files):
                 say("Made", f"{f} carries {', '.join(sorted(set(carried)))}: save it again without")
 
 
+# ---------- Mint ----------
+def check_mint(files):
+    page = "works/unbecoming/index.html"
+    box = soup(page).select_one("#mint")
+    if box is None:
+        return
+    if box.get("data-from") != "../../" + MINT:
+        say("Mint", f"{page} loads the box from {box.get('data-from')}, not from {MINT}")
+    whole = hashlib.sha256()
+    for f in sorted(f for f in files if f.startswith(MINT)):
+        with open(os.path.join(ROOT, f), "rb") as fh:
+            whole.update(f[len(MINT):].encode() + b"\0" + hashlib.sha256(fh.read()).digest())
+    if whole.hexdigest() != MINT_IS:
+        say("Mint", f"{MINT} isn't what was put there: a file was changed, added or lost")
+    el = box.select_one("tl-mint-page-721")
+    if el is None or not any(a["href"].endswith("/base/" + el.get("contract-address", "?")) for a in soup(page).select(".ext a")):
+        say("Mint", f"{page}: the box doesn't mint from the collection the page links to")
+
+
 def main(args):
     never = []
     while "--never" in args:
@@ -568,6 +593,7 @@ def main(args):
     check_search(files)
     check_metadata(files)
     check_made(files)
+    check_mint(files)
     for p in problems:
         print(p)
     pages = sum(f.endswith(".html") for f in files)
