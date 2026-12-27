@@ -20,12 +20,13 @@ html:root, body.light, body.dark, .tl-root.light, .tl-root.dark {
 /* arriving at #mint, the two lines stand clear of the header, which is taller on a phone */
 .ext .act { scroll-margin-top: calc(108px + env(safe-area-inset-top, 0px)); }
 @media (max-width: 700px) { .ext .act { scroll-margin-top: calc(135px + env(safe-area-inset-top, 0px)); } }
-.mint { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 16px; border: 1px solid var(--rule); }
+.mint { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 16px; border: 1px solid var(--rule); }
 
 /* until it is ready, the box keeps the room it will take, so the page below moves once */
 .mint:not(.is-ready, .is-stuck) { min-height: 576px; }
 @media (min-width: 40rem) { .mint:not(.is-ready, .is-stuck) { min-height: 506px; } }
-.mint:not(.is-ready) tl-mint-page-721 { position: absolute; visibility: hidden; }
+/* and waits at its very top: Transient's box starts once it is near the screen, so opening it is always enough */
+.mint:not(.is-ready) tl-mint-page-721 { position: absolute; inset: 0 0 auto; visibility: hidden; }
 .mint-wait { color: var(--pencil); }
 .mint.is-ready .mint-wait { display: none; }
 
