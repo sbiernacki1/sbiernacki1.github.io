@@ -561,6 +561,8 @@ def check_made(files):
     s = soup(MADE)
     for key, want in texts.items():
         have = " ".join(p.get_text() for p in s.select(f'[data-text="{key}"]'))
+        if key == "entry":
+            want = want.split(". ", 1)[-1]               # the page leaves out its first sentence, which says what the series is
         whole = key in ("entry", "film", "end")       # the top and the bottom are always there; the rest go with what the notes show
         if (have != want) if whole else (have not in want):
             say("Made", f"{MADE}: its {key} text isn't the room's, word for word; run tools/how_it_was_made.py")

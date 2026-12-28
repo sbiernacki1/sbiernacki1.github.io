@@ -51,9 +51,9 @@ data = {
     "kinds": {"film": "A Better Version of", "print": "A Varnished Version of",
               "condensed": "A Condensed Version of", "latent": "A Latent Version of"},
     "entry": {"who": "Stephen Biernacki", "what": "A Better Version"},
-    # the X thread that introduced the series, as posted, less two clauses that only make sense on X
+    # the X thread that introduced the series, as posted, less two clauses that only make sense on X and the word "new"
     "texts": {
-        "entry": "A Better Version is a new art project I had to get out of my system and now it is. Started in mid-2025 with an insatiable curiosity and no plan, the artistic process was hellish and ambitious. I\u2019m relieved to be done, but unsure I\u2019m better for it.",
+        "entry": "A Better Version is an art project I had to get out of my system and now it is. Started in mid-2025 with an insatiable curiosity and no plan, the artistic process was hellish and ambitious. I\u2019m relieved to be done, but unsure I\u2019m better for it.",
         "film": "I trained three LoRAs for FLUX.1 [dev], tuned each relentlessly, and fed each the same prompt. Same interrogation, different memories. I kept 16 seeds per model, and each became a film of the image made again and again, first in 2 steps, then 3, and on up to 150 and back.",
         "print": "I created \u201cvarnished\u201d versions from each film\u2019s 150-step frame with Seedream V5 Pro, using the same request every time. Seeds and models are in the metadata.",
         "condensed": "I hashed the prompt into 64 characters and call it the seal. Three condensed films, one per model, let the seal decide which of that model\u2019s 16 goes where. Each character gets a turn as long as one of the 48 films, so each condensed film runs 13 min 9 s.",

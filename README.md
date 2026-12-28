@@ -261,7 +261,7 @@ in under the work and beside the set's heading (See all 100 works as an exhibiti
 change color.
 
 Its words are the X thread that introduced the series, as posted, less two clauses that only make sense on
-X (the seed the two posts' pictures share, and where the models' names come from). The entrance wall
+X and the word "new" (the seed the two posts' pictures share, and where the models' names come from). The entrance wall
 carries the name, the title, and the thread's first post. When you walk the room (One wall, Up close),
 By kind gives each later post a wall just before the works it describes (on a phone, a wall each; on a
 wide screen, where the condensed films and the latent film hang on one wall, their two posts share the wall
@@ -346,7 +346,8 @@ files it has to show. It is documentation, not a work, and a regular page of the
 type, its width, and the series page's share card. `tools/how_it_was_made.py` builds it; `assets/made.js`
 runs it; its styles are in `site.css` (how it was made).
 
-Top to bottom: the room's entry text; its film text and the first film, with its count and slider; the
+Top to bottom: the room's entry text, less its first sentence, which says what the link and the title above it
+have said; its film text and the first film, with its count and slider; the
 notes, 25 of them, oldest first; the series page's credit line; and the room's end text, alone, last,
 with no period. Nothing else: no other sections and no block of numbers.
 

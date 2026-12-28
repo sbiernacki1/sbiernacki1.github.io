@@ -5,7 +5,7 @@ How A Better Version was made, as dated notes, each with the files it has to sho
 A regular page of the site (its header, type, and width, and the series page's share card), with no footer,
 so that it ends on the series' last line, alone.
 
-Top to bottom: the room's entry text; its film text and the first film, with its count and slider; the
+Top to bottom: the room's entry text, less its first sentence; its film text and the first film, with its count and slider; the
 notes, oldest first (NOTES, below: every line and caption is there, as Stephen drafted or rewrote it); the
 series page's credit line; and the room's end text. Four things the first version showed in parts of their
 own now sit in the notes where they belong: the seal box, the 150-step frame beside its varnished version,
@@ -243,7 +243,9 @@ def room_texts():
     data = json.loads(re.search(r'<script type="application/json" class="room-data">(.*?)</script>', read(ROOM), re.S).group(1))
     t = data["texts"]
     assert set(t) == {"entry", "film", "print", "condensed", "latent", "end"}, sorted(t)
-    assert t["entry"].startswith("A Better Version "), "the entry text no longer opens with the series' name, which is the link back"
+    # the first sentence says what A Better Version is; here the link and the title above it have said that already
+    first, t["entry"] = t["entry"].split(". ", 1)
+    assert first.startswith("A Better Version is "), "the entry text no longer opens by saying what the series is: look at what this page cuts"
     assert t["condensed"].startswith(SEAL + " "), "the condensed text no longer opens with the seal's sentence"
     assert not t["end"].rstrip().endswith("."), "the end text has gained a period"
     assert (data["frames"], data["fps"]) == (FILM["frames"], FILM["fps"])
@@ -514,7 +516,7 @@ def build():
         # the way back to the series page, in the small text the dates use, and the page's title in the hand
         '<p class="made-up"><a href="../">A Better Version</a></p>\n'
         f'<h1 class="hand work-title made-title">{esc(HEADING)}</h1>\n'
-        # the opening: the room's entry text, as plain words (the line above the title is the way back)
+        # the opening: the room's entry text from its second sentence on, as plain words
         f'<p class="hand made-lead" data-text="entry">{esc(T["entry"])}</p>\n'
         # the room's film text, and the first film, its count, and the slider that holds it on a step
         '<section class="made-part">'
