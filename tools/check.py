@@ -10,7 +10,8 @@ each problem it finds, or "All good."
   Works     the front page's list and its wall-data block name the same works, with the same titles
             and record lines, in the same order, newest first (no work comes after one made entirely
             before it: a span like 2025–2026 counts both years); every work page is in them, and
-            nothing else is
+            nothing else is; and where a page names the work it opens on (data-first), the front page
+            plays that work and the page's card shows it
   Pager     Previous and Next walk through the works in that order: no Previous on the first, and
             the last one's Next goes to About
   Cards     every work page asks for its own card, assets/share/<page>.jpg?v=N, 1200 x 630, with one
@@ -160,6 +161,24 @@ def check_works(files):
             say("Works", f"front page, {d.get('t')}: its light copy and its larger one (big) aren't both films or both stills")
         if i == 0 and not big and min(d.get("w", 0), d.get("h", 0)) < 700:
             say("Works", f"front page: {d.get('t')} opens the page, so its entry needs a larger copy (big)")
+    # a page that names the work it opens on: the front page's film and the page's card are that work too
+    cards = read("tools/share_card.py")
+    for d in json.loads(s.select_one("script.wall-data").string):
+        name = re.fullmatch(r"works/([^/]+)/", d.get("href") or "")
+        page = f"works/{name.group(1)}/index.html" if name else ""
+        fig = soup(page).select_one(".series[data-first]") if page in files else None
+        if not fig:
+            continue
+        slug = fig["data-first"]
+        if slug not in [x.get("slug") for x in json.loads(fig.select_one("script.series-data").string)]:
+            say("Works", f"{page} opens on {slug} (data-first), which isn't one of its works")
+        for v in [d, d.get("big") or {}]:
+            for k in ("mp4", "webm", "first"):
+                if k in v and not os.path.basename(v[k]).startswith(slug + "-"):
+                    say("Works", f"front page, {d.get('t')}: {k} is {v[k]}, but its page opens on {slug}")
+        card = re.search(rf'"{name.group(1)}": \("[^"]*", "([^"]*)"\)', cards)
+        if card and not os.path.basename(card.group(1)).startswith(slug + "-"):
+            say("Works", f"tools/share_card.py: the card for {name.group(1)} shows {card.group(1)}, but its page opens on {slug}")
     if listed != wall:
         for i, (a, b) in enumerate(zip(listed, wall)):
             if a != b:

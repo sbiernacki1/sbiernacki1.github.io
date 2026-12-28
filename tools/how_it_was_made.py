@@ -259,9 +259,8 @@ def series():
     alt = {}
     for d in items:
         alt.setdefault(d["kind"], d["alt"])
-    card_alt = html.unescape(re.search(r'<meta property="og:image:alt" content="([^"]*)">', head).group(1))
     v = re.search(r'assets/site\.css\?v=(\d+)"', head).group(1)
-    return head, header, credit, alt, card_alt, v
+    return head, header, credit, alt, v
 
 
 
@@ -405,7 +404,7 @@ def picture(file, alt, keep=0, slot="(min-width: 60rem) 860px, 94vw", edge=True,
 
 def build():
     T = room_texts()
-    head, header, credit, alt, card_alt, v = series()
+    head, header, credit, alt, v = series()
 
     head = head.replace('"../../', '"' + UP)
     series_desc = re.search(r'<meta name="description" content="([^"]*)">', head).group(1)
@@ -451,7 +450,7 @@ def build():
                  '</div></div>'),
         "pair": ('<figure class="made-show">'
                  '<div class="made-pair made-stage">'
-                 f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}better-1-800.jpg" width="800" height="533" alt="{att(card_alt)}" loading="lazy" decoding="async"></div>'
+                 f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}better-1-800.jpg" width="800" height="533" alt="A Better Version of. The first film’s 150-step frame." loading="lazy" decoding="async"></div>'
                  f'<figcaption>{TOP}</figcaption></figure>'
                  f'<figure class="made-fig"><div class="frame"><img src="{UP}{A}varnished-1-800.jpg" width="800" height="533" alt="{att(alt["varnished"])}" loading="lazy" decoding="async"></div>'
                  f'<figcaption>{VARNISHED}</figcaption></figure>'
@@ -548,7 +547,7 @@ def build():
 def report():
     """the page's words, in order, and each picture's files: for Stephen"""
     T = room_texts()
-    _, _, credit, alt, card_alt, _ = series()
+    _, _, credit, alt, _ = series()
     out = [T["entry"], "", T["film"], "[the first film: 2 steps ... 150 steps, Play]", ""]
     for when, line, shows in NOTES:
         out += [when, words(line, plain=True)]

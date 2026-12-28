@@ -29,7 +29,7 @@ SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # page: (title as the card shows it, still), the still being a file here, or (video, seconds in)
 CARDS = {
-    "a-better-version": ("A Better Version", "assets/works/a-better-version/better-1-800.jpg"),  # the first film's cover, its 150-step frame
+    "a-better-version": ("A Better Version", "assets/works/a-better-version/better-34-800.jpg"),  # the film its page opens on: its cover, the 150-step frame
     "a-better-version-room": ("A Better Version, as an exhibition", "assets/works/a-better-version/room-1600.jpg"),  # the room hung by kind, with stills
     "my-hand-without-me": ("My Hand Without Me", "assets/works/my-hand-without-me/my-hand-without-me-poster.jpg"),  # the film's first frame
     "attestations": ("Attestations", "assets/works/attestations/02-uniform-1600.jpg"),

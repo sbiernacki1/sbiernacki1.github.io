@@ -10,6 +10,9 @@ import json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # "See how it was made", under the work after the way into the room. False takes the link off; check.py (Made) expects it there.
 MADE = True
+# the work the page opens on, in the frame. The front page plays the same film (its entry in index.html's wall-data) and the
+# share card shows its 150-step frame (tools/share_card.py); check.py (Works) keeps the three together.
+FIRST = "better-34"
 A = "assets/works/a-better-version/"
 MINT = "https://verse.works/items/ethereum/0x3cc845a28375a02d75883d10c267e1decddfdb04/"
 
@@ -65,13 +68,14 @@ foot = rest.split("</main>", 1)[1]
 head = head.replace("<title>Deathbed by Stephen Biernacki</title>", "<title>A Better Version by Stephen Biernacki</title>")
 head = head.replace('content="Would you spend your last moments somewhere else?"', f'content="{DESC}"')
 head = head.replace('content="Deathbed by Stephen Biernacki"', 'content="A Better Version by Stephen Biernacki"')
-head = head.replace("assets/share/deathbed.jpg?v=2", "assets/share/a-better-version.jpg?v=2")
+head = head.replace("assets/share/deathbed.jpg?v=2", "assets/share/a-better-version.jpg?v=3")
 head = re.sub(r'<meta property="og:image:alt" content="[^"]*">',
-              '<meta property="og:image:alt" content="A Better Version of. The first film’s 150-step frame.">', head)
+              '<meta property="og:image:alt" content="A Better Version of. A film’s 150-step frame.">', head)
 assert head.count(DESC) == 2 and "Deathbed" not in head and "deathbed" not in head, head
 
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-first = items[0]
+first = next(d for d in items if d["slug"] == FIRST)
+assert first["kind"] == "better"  # the title, the count, and the words under the frame start as a film's
 noscript = (f'<noscript><video aria-label="{first["alt"]}" autoplay="" class="series-video" height="768" loop="" muted="" playsinline="" '
             f'poster="../../{first["poster"]}" width="1152"><source src="../../{first["video"]}" type="video/mp4"/></video></noscript>')
 data = json.dumps(items, ensure_ascii=False, separators=(",", ":"))
@@ -83,8 +87,8 @@ kinds = specs = ""
 room = '<a class="to-room" href="room/">See all 100 works as an exhibition</a>'
 ways = f'<span class="ways">{room}<a class="to-made" href="how-it-was-made/">See how it was made</a></span>' if MADE else room
 main = ('<main id="main">\n<article class="work">\n'
-        '<div class="stage" style="--ar: 3 / 2; --arn: 1.5000"><figure class="viewer series" data-base="../../" data-name="A Better Version" data-path="through" data-sizes="(min-width: 60rem) 60rem, 100vw">'
-        '<figcaption class="strip"><span class="v-title" aria-live="polite">A Better Version of</span><span class="v-ctl"><span class="v-pos">1 of 48</span><button type="button" class="act series-next">Show another</button></span></figcaption>'
+        '<div class="stage" style="--ar: 3 / 2; --arn: 1.5000"><figure class="viewer series" data-base="../../" data-name="A Better Version" data-first="' + FIRST + '" data-path="through" data-sizes="(min-width: 60rem) 60rem, 100vw">'
+        '<figcaption class="strip"><span class="v-title" aria-live="polite">A Better Version of</span><span class="v-ctl"><span class="v-pos">' + str(first["pair"]) + ' of 48</span><button type="button" class="act series-next">Show another</button></span></figcaption>'
         f'<div class="frame series-frame">{noscript}</div><div class="acts">{ways}<button type="button" class="act full">Full screen</button><button type="button" class="act shut" hidden>Close</button></div>'
         f'<script type="application/json" class="series-data">{data}</script></figure>{labels}</div>\n'
         '<div class="about"><h1 class="hand work-title">A Better Version</h1>'

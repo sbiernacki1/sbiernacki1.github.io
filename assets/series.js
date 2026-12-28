@@ -1,5 +1,6 @@
 /* series.js
-   One frame per series. Each visit opens on the first work, or on the one the address names (#slug).
+   One frame per series. Each visit opens on the first work, or on the one the page names instead (data-first
+   on the figure), or on the one the address names (#slug).
    "Show another", above the frame beside "3 of 20", or a tap on a still or a moving work,
    steps to the next work in order and starts over after the last. Live works play in the frame
    itself, loaded from where they were minted; a tap there belongs to the work.
@@ -30,10 +31,11 @@
    The page address follows along (#slug), so any single work can be linked.
    Nothing is stored and nothing is sent. */
 (function () {
-  /* a link to one work (#slug) opens on that work; otherwise the first */
-  function start(list, slug) {
-    slug = (slug || "").toLowerCase();
-    for (var i = 0; i < list.length; i++) if (list[i].slug === slug) return i;
+  /* a link to one work (#slug) opens on that work; otherwise the one the page names, or the first */
+  function start(list, slug, first) {
+    var names = [(slug || "").toLowerCase(), first];
+    for (var n = 0; n < names.length; n++)
+      for (var i = 0; i < list.length; i++) if (list[i].slug === names[n]) return i;
     return 0;
   }
 
@@ -262,7 +264,7 @@
     });
     fig.seriesCurrent = function () { return i; };
 
-    show(start(list, linked ? decodeURIComponent(location.hash.slice(1)) : ""), false);
+    show(start(list, linked ? decodeURIComponent(location.hash.slice(1)) : "", fig.getAttribute("data-first")), false);
     if (list.length > 1) next.addEventListener("click", step);
     else { next.hidden = true; if (pos) pos.hidden = true; }
     fig.classList.add("is-ready");

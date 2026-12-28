@@ -95,7 +95,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=51` at the end (`assets/site.css?v=51`). After
+Every page links to its stylesheet and scripts with `?v=52` at the end (`assets/site.css?v=52`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -127,8 +127,8 @@ its page, and a still about 800 pixels wide. A moving work also has a light, sil
 frames (640 pixels wide, or the work's own size if smaller, as MP4 and WebM), with its first frame as
 the still. Ten works move on the wall: A Better Version, My Hand Without Me, Alien Invasion of Privacy,
 Self-Addressed, Ephemeron, UNBECOMING, PANOPTICISM, Process, Untitled (For Jo) and Deathbed. Every loop
-starts where the work does. A Better Version's is its first film as minted, from 2 steps up to 150 and back;
-its still is the film's cover, the 150-step frame, so its entry also names the film's own first frame
+starts where the work does. A Better Version's is film 34, the one its page opens on, as minted, from 2 steps up
+to 150 and back; its still is the film's cover, the 150-step frame, so its entry also names the film's own first frame
 (`first`), which shows until the film plays. The cover shows only where the film can't. Loops play only while they are on
 screen, and not at all for anyone whose device asks for less motion. Without JavaScript, the plain
 list above the block (`<ol class="index">`) shows instead, so keep the two in step.
@@ -193,6 +193,14 @@ or FRACTURE, as its token's metadata on Transient names it; the five whose owner
 show that GIF. The loops are made from the GIFs in Stephen's UNBECOMING folder, each the same file as
 the one the minted work loads, and fissured's loop is also the front page's. Owners can switch
 versions at any time, so when one does, that work's entry and its loop need changing to match.
+
+The page opens on film 34 (`FIRST` in `tools/a_better_version.py`, which the page carries as `data-first`),
+unless the address names another. It keeps its number, 34 of 48, because the room and every link use the same
+ones. The front page plays the same film and the share card shows its 150-step frame. To open on another:
+change `FIRST`, make that film's light copies (`better-N-640.mp4`, `.webm` and `-640-poster.jpg`, its first
+frame) and the two stills named `a-better-version-…-poster.jpg`, change the entry in `wall-data`, and change and draw
+the card (`tools/share_card.py`). `check.py` says so if the three don't agree. How it was made still
+follows film 1, whose files it shows.
 
 A Better Version has four kinds of work, in the order they are meant to be seen: 48 films (A Better
 Version of), 48 varnished stills, three condensed films and one latent film. The films and the
@@ -533,8 +541,8 @@ match the image (for example `--ar: 4 / 5; --arn: 0.8`).
 
 Every page with more than one work, like Attestations, uses one frame: `<figure class="viewer series">`, with the works
 listed in its `series-data` block in order (title, image paths, size, description). `assets/series.js`
-opens on the first work; "Show another" or a tap on the image steps to the next one and starts
-over after the last. The address follows along (`#fresnel`), so a single work can be linked.
+opens on the first work, or on the one the figure names in `data-first`; "Show another" or a tap on the
+image steps to the next one and starts over after the last. The address follows along (`#fresnel`), so a single work can be linked.
 Without JavaScript, the first work shows, from a `<noscript>` in the frame; the frame's rules reach
 it there too, so it keeps the work's proportions. Images are shown exactly as minted, never cropped.
 Big ones have two sizes: 1600 and 800 pixels wide.
