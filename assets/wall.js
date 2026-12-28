@@ -1,15 +1,14 @@
 /* wall.js
    The works, hung by chance. On the front page they keep their order, newest first, and the newest opens
-   the page, straight and as large as the first screen allows; chance begins with the next. Under a series,
+   the page, alone, in the middle, and as large as the first screen allows; chance begins with the next. Under a series,
    chance decides the order too. Every visit draws a new hanging: which works share a row, how large each
    one is, where it sits in its share of the row, how far it leans, and how each title is written. Each
    hanging comes from one number, its seed, so every layout is one of nine thousand. A series in
    kinds (A Better Version) names its kinds over the wall and hangs the one chosen.
    Nothing overlaps and nothing runs off the page: every title is measured from the widths of the very
    drawings it will be written with, before anything is placed.
-   On the front page the wall holds every work, and the newest hangs beside the sentence about Stephen on a wide screen, above
-   it on anything narrower. Under a series, it holds the whole series, and a tap opens that work in the
-   frame above (series.js).
+   On the front page the wall holds every work. Under a series, it holds the whole series, and a tap opens
+   that work in the frame above (series.js).
    Moving works play silently, only while they're on screen, and not at all for anyone whose device
    asks for less motion. Nothing is stored and nothing is sent. */
 (function () {
@@ -137,18 +136,17 @@
       return rowH;
     }
 
-    /* the newest work opens the front page. On a wide screen it takes what the first screen can show whole, with
-       the sentence about Stephen in a column beside it (a wider column when a short window makes the work narrower);
-       on anything narrower it goes across the page, above the sentence */
-    var side = [], sideH = 0, bioW = 0, rest = drawn;
+    /* the newest work opens the front page, alone and in the middle: as large as the first screen can show whole with
+       its title and record, though never wider than its largest copy. 196 is what the header, the space above the
+       work, the title, the record, and a little air below them take */
+    var first = [], firstH = 0, rest = drawn;
     if (home && drawn.length) {
-      var d0 = drawn[0], ar0 = d0.it.ar, beside = fw >= 900, column = Math.max(300, Math.min(420, Math.round(fw * 0.3)));
-      var w0 = Math.floor(Math.min(beside ? fw - column - 56 : fw, (beside ? Math.max(320, vh - 250) : vh * 0.62) * ar0));
+      var d0 = drawn[0], it0 = d0.it, ar0 = it0.ar, wide = fw >= 700;
+      var w0 = Math.floor(Math.min(fw, (it0.big && it0.big.w) || it0.w || fw, (wide ? Math.max(240, vh - 196) : vh * 0.62) * ar0));
       /* a title this large sits a little lower, halfway between its picture and its record */
-      var fs0 = Math.min(beside ? 40 : 32, Math.floor((w0 - 8) / d0.lw)), drop0 = Math.round(fs0 * 0.17);
-      if (beside) bioW = Math.min(560, fw - w0 - 56);
-      side.push({ d: d0, w: w0, fs: fs0, lh: P.lh, x: beside ? fw - bioW - 56 - w0 : 0, y: 0, rot: "0", lift: drop0 });
-      sideH = Math.ceil(w0 / ar0 + 10 + drop0 + lines(d0.r, fs0, w0) * fs0 * P.lh + 6 + (d0.it.m ? mono(d0.it.m, w0) * 16.8 : 0) + 4);
+      var fs0 = Math.min(wide ? 40 : 32, Math.floor((w0 - 8) / d0.lw)), drop0 = Math.round(fs0 * 0.17);
+      first.push({ d: d0, w: w0, fs: fs0, lh: P.lh, x: Math.round((fw - w0) / 2), y: 0, rot: "0", lift: drop0 });
+      firstH = Math.ceil(w0 / ar0 + 10 + drop0 + lines(d0.r, fs0, w0) * fs0 * P.lh + 6 + (it0.m ? mono(it0.m, w0) * 16.8 : 0) + 4);
       rest = drawn.slice(1);
     }
 
@@ -176,7 +174,7 @@
       i += k;
       y += rowH + P.gap[0] + R() * P.gap[1];
     }
-    return { side: side, sideH: sideH, bioW: bioW, cells: cells, height: Math.ceil(y) };
+    return { first: first, firstH: firstH, cells: cells, height: Math.ceil(y) };
   }
 
   /* ---------- drawing it ---------- */
@@ -314,17 +312,15 @@
   function home(main) {
     var data = JSON.parse(main.querySelector(".wall-data").textContent);
     var items = data.map(function (d) { var x = {}; for (var k in d) x[k] = d[k]; if (d.w) x.ar = d.w / d.h; return x; });
-    var bio = main.querySelector(".bio"), side = main.querySelector(".side"), wall = main.querySelector(".wall");
+    var opener = main.querySelector(".opener"), wall = main.querySelector(".wall");
     var seed = newSeed();
     function hang() {
       var fw = main.clientWidth;
       forget();
       var L = arrange(items, fw, seed, true);
-      bio.style.width = L.bioW ? L.bioW + "px" : "";
-      side.hidden = !L.side.length;
-      side.parentNode.classList.toggle("is-stacked", !!L.side.length && !L.bioW);
-      side.style.height = L.sideH + "px";
-      draw(side, L.side, workCell);
+      opener.hidden = !L.first.length;
+      opener.style.height = L.firstH + "px";
+      draw(opener, L.first, workCell);
       wall.style.height = L.height + "px";
       draw(wall, L.cells, workCell);
       wall.hidden = false;

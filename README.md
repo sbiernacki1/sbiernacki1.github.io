@@ -21,8 +21,8 @@ and run them. To change the site:
   page's list and wall agree, Previous and Next run in order, every work page has its own share card,
   the `?v=` numbers match, no page says Buy or gives a price, no page but About shows an email
   address (and About shows only the inquiry address), no new text has an em dash, the front page's
-  sentence and questions still match About, the old addresses still forward to it (About), the front
-  page's search data still matches the site, no picture or video carries words inside it, where
+  questions still match About, the old addresses still forward to it (About), the front page's search
+  data still matches the site, no picture or video carries words inside it, where
   image tools often keep a prompt or settings (Metadata), and the page that shows how A Better Version
   was made can still be reached from the series page, says what the room says, ends on the end text and its two links,
   shows each text excerpt exactly as its file is, and shows pictures that carry nothing but their
@@ -95,7 +95,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=47` at the end (`assets/site.css?v=47`). After
+Every page links to its stylesheet and scripts with `?v=48` at the end (`assets/site.css?v=48`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -110,13 +110,12 @@ which load from Transient's, as all of UNBECOMING does.
 
 ## The front page
 
-The front page is the works. The newest opens it, straight and as large as the first screen can show whole:
-on a wide screen with one sentence about Stephen in a column beside it, on anything narrower across the
-page, above the sentence. The sentence is the first of the bio on About, which has the rest.
-The rest follow, newest first, hung by chance: a different size, place and lean on every visit, with the
-order always the same (`assets/wall.js`). Each title is written in the hand and measured from the widths of
-the drawings it will use, so nothing overlaps or runs off the page. The sentence waits for the wall before
-it shows, so it never appears in one place and then moves to another.
+The front page is the works, with nothing beside them: Stephen's name is at the top, and About is next to it.
+The newest opens the page, alone and in the middle, straight and as large as the first screen can show whole
+with its title and record, though never wider than its largest copy. The rest follow, newest first, hung by
+chance: a different size, place and lean on every visit, with the order always the same (`assets/wall.js`).
+Each title is written in the hand and measured from the widths of the drawings it will use, so nothing
+overlaps or runs off the page.
 
 After the works, the question that ends each part of the statement sits in a row, in order, and links
 to its part on About (`about/#witnessed`, `#remembered`, `#withheld`), which lands with the part's title
@@ -563,7 +562,7 @@ Copy any folder in `/works/`, rename it, and edit the title, the record lines, t
 Add it to the front page twice: a row in the list where it falls by date, newest first, and an entry
 in the same place in the `wall-data` block with its still (and its loop, if it moves). The wall hangs
 the works in the block's order. The first in the block opens the page, so a new work needs a larger copy
-too (`big`), begun at the same frame if it moves. Then update the Previous/Next
+too (`big`), begun at the same frame if it moves, with its width as `w`: the opening never hangs it wider. Then update the Previous/Next
 links on its neighbors.
 The last work's Next link goes to About, so a walk through the works ends there.
 
@@ -590,8 +589,8 @@ beside it, or under it where the column is too narrow for the widest the hand ca
 
 The page speaks in the first person throughout, the bio included. The bio is the first three sentences of
 Stephen's longer one, turned from "he" to "I"; the rest of that one would repeat the statement. The longer
-one is in his bio canon, for anyone who asks for a bio. The front page's sentence and the search data say
-the same words in the third person, and `check.py` keeps the three in step (About).
+one is in his bio canon, for anyone who asks for a bio. The front page's search data says the same words in
+the third person, and `check.py` keeps the two in step (Search).
 
 `statement/index.html` and `elsewhere/index.html` only forward to About, to the same place a link asked
 for (`/statement/#withheld` goes to `/about/#withheld`), so links shared before the change still work. Keep

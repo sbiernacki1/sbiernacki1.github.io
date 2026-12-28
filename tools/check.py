@@ -22,13 +22,12 @@ each problem it finds, or "All good."
             About shows the inquiry address (INQUIRIES, below)
   Dashes    no file has more em dashes than it had at the last commit (a page's <pre> and <code> don't
             count: they hold a file's contents or its name, as they are)
-  About     the front page's sentence about Stephen, the bio on About, and the search data's description
-            say the same thing (the bio says "I" where the other two say "Stephen Biernacki" and "he");
-            the front page's three questions are the ones that end the Statement's parts, word for word,
+  About     the front page's three questions are the ones that end the statement's parts, word for word,
             and link to them; and the Statement's and Elsewhere's old addresses still forward to About,
             where every place their links could name still exists (MOVED, below)
-  Search    the front page's search data says only what the site says: the bio (see About), the
-            portrait, and the profiles listed under Social and Art on About
+  Search    the front page's search data says only what the site says: the bio on About (said with
+            "Stephen Biernacki" and "he" where About says "I"), the portrait, and the profiles listed
+            under Social and Art on About
   Metadata  no picture or video carries words inside it, where image tools often keep a prompt or
             settings: no text, EXIF or XMP in a PNG or JPEG, and no title, comment or other tag in an
             MP4 or WebM, beyond the name of the program that wrote it (STAMP, below)
@@ -300,12 +299,6 @@ def check_about(files):
         say("About", "the front page or about/index.html is missing")
         return
     home, about = soup("index.html"), soup("about/index.html")
-    line, bio = home.find("p", class_="bio"), about.find("p", class_="bio")
-    he = bio.get_text() if bio else ""
-    for mine, his in (("I\u2019m a", "Stephen Biernacki is a"), ("I\u2019ve ", "He has "), ("My art", "His art")):
-        he = he.replace(mine, his)
-    if line is None or not he.startswith(line.get_text() + " "):
-        say("About", "the front page's sentence about Stephen isn't the first of the bio on About")
     asks = home.select(".asks-list li")
     if len(asks) != len(MOVED["statement"]):
         say("About", f"the front page asks {len(asks)} questions; the Statement ends its parts with {len(MOVED['statement'])}")
@@ -322,10 +315,9 @@ def check_about(files):
         for place in places:
             if about.find(id=place) is None:
                 say("About", f"About has no #{place}, which links to /{old}/#{place} need")
-    return he
 
 
-def check_search(files, he):
+def check_search(files):
     if "index.html" not in files or "about/index.html" not in files:
         return
     home = soup("index.html")
@@ -338,6 +330,10 @@ def check_search(files, he):
     except (ValueError, KeyError, IndexError, TypeError) as e:
         say("Search", f"the front page's search data can't be read ({e})")
         return
+    bio = soup("about/index.html").find("p", class_="bio")
+    he = bio.get_text() if bio else ""
+    for mine, his in (("I\u2019m a", "Stephen Biernacki is a"), ("I\u2019ve ", "He has "), ("My art", "His art")):
+        he = he.replace(mine, his)
     if person.get("description") != he:
         say("Search", "the search data's description isn't the bio on About, said in the third person")
     image = person.get("image", "")
@@ -624,7 +620,8 @@ def main(args):
     check_versions(files)
     check_words(files, never)
     check_dashes(files)
-    check_search(files, check_about(files))
+    check_about(files)
+    check_search(files)
     check_metadata(files)
     check_made(files)
     check_mint(files)
