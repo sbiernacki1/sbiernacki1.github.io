@@ -604,7 +604,7 @@ seconds at most, with the link to Transient, and if the network comes back the b
   version, put it in a folder with its own number, take out the two lines, change the folder's name in the page
   (`data-from`) and in `check.py`, and change the fingerprint; then try a whole mint before it goes live.
 - `assets/mint.js` turns the line into a button, loads the box, says the box's count in the page's own "26 of
-  51 minted" while it is open, and takes away the line about chance once the last work is minted.
+  51 minted" while it is open, and takes away the sentence above the box once the last work is minted.
 - `assets/mint.css` gives the box, the list of wallets, and the reveal after a mint the site's type and
   colors.
 - The element in the page is the one Transient gives for this mint, unchanged.
