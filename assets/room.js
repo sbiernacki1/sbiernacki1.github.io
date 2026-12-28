@@ -355,7 +355,10 @@
     var b = at(el("div", cls), x, y, w, 0);
     paras.forEach(function (p) {
       var t = el("p", p[0]);
-      t.textContent = p[1];
+      p[1].split(/(\S+-\S+)/).forEach(function (part, i) {   // a word with a hyphen in it (mid-2025) never breaks there
+        t.appendChild(i % 2 ? el("span", "whole") : document.createTextNode(part));
+        if (i % 2) t.lastChild.textContent = part;
+      });
       b.appendChild(t);
     });
     s.appendChild(b);

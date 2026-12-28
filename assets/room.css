@@ -88,6 +88,7 @@ body {
 /* the words of the entrance and the thread, in the middle of the wall, from the first line's capitals to the last line's baseline */
 .room-entry, .room-text { text-box: trim-both cap alphabetic; transform: translateY(-50%); }
 .room-entry p, .room-text p { margin: 0; }
+.room-entry .whole, .room-text .whole { white-space: nowrap; }
 .room-entry .who { font-size: calc(var(--s) * 12px); font-weight: 500; }
 .room-entry .what { margin-top: 0.25em; font-size: calc(var(--s) * 27px); font-weight: 700; line-height: 1.1; letter-spacing: -0.005em; }
 .room-entry .line { margin-top: calc(var(--s) * 13px); font-size: calc(var(--s) * 12px); line-height: 1.45; max-width: 31em; }
