@@ -12,19 +12,23 @@ each problem it finds, or "All good."
             before it: a span like 2025–2026 counts both years); every work page is in them, and
             nothing else is
   Pager     Previous and Next walk through the works in that order: no Previous on the first, and
-            the last one's Next goes to the Statement
+            the last one's Next goes to About
   Cards     every work page asks for its own card, assets/share/<page>.jpg?v=N, 1200 x 630, with one
             description and the day's bar under the name; a page within a work's asks for a card of
             its own (<work>-<page>.jpg) or for its work's; every other page asks for the site's
             card, assets/og.png?v=N
   Versions  every page asks for the stylesheet and scripts with the same ?v= number
   Words     no page says Buy or gives a price, and no page shows an email address, except that
-            Elsewhere shows the inquiry address (INQUIRIES, below)
+            About shows the inquiry address (INQUIRIES, below)
   Dashes    no file has more em dashes than it had at the last commit (a page's <pre> and <code> don't
             count: they hold a file's contents or its name, as they are)
-  Search    the front page's search data says only what the site says: the bio word for word, the
-            portrait, and the profiles listed under Social and Art on Elsewhere (every link there
-            but the email address)
+  About     the front page's sentence about Stephen, the bio on About, and the search data's description
+            say the same thing (the bio says "I" where the other two say "Stephen Biernacki" and "he");
+            the front page's three questions are the ones that end the Statement's parts, word for word,
+            and link to them; and the Statement's and Elsewhere's old addresses still forward to About,
+            where every place their links could name still exists (MOVED, below)
+  Search    the front page's search data says only what the site says: the bio (see About), the
+            portrait, and the profiles listed under Social and Art on About
   Metadata  no picture or video carries words inside it, where image tools often keep a prompt or
             settings: no text, EXIF or XMP in a PNG or JPEG, and no title, comment or other tag in an
             MP4 or WebM, beyond the name of the program that wrote it (STAMP, below)
@@ -56,6 +60,8 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://stephenbiernacki.com/"
 INQUIRIES = "stephen@stephenbiernacki.com"  # forwards to Stephen; the only address the site shows
+# pages that became part of About on December 28, 2026, and the places on them a link could name
+MOVED = {"statement": ("witnessed", "remembered", "withheld"), "elsewhere": ("social", "art", "email")}
 TEXT =(".html", ".css", ".js", ".md", ".json", ".txt", ".svg", ".xml")
 MINT = "assets/transient-1.15.3/"  # Transient's own files, not the site's words
 MINT_IS = "90ccfcbda63be3c06653a47fb24ab852ca1b9c9eb07b73c1fc67137935632ee4"
@@ -198,7 +204,7 @@ def check_pager(order):
         if i + 1 < len(order):
             want.append(("next", f"../../works/{order[i + 1][0]}/", order[i + 1][1]))
         else:
-            want.append(("next", "../../statement/", "Statement"))
+            want.append(("next", "../../about/", "About"))
         have = [(" ".join(a.get("class", [])), a.get("href"), a.select_one(".hand").get_text() if a.select_one(".hand") else "")
                 for a in nav.select("a")]
         if have != want:
@@ -269,7 +275,7 @@ def check_words(files, never):
             h = read(f)
             for pat, what in pats:
                 for m in re.finditer(pat, h, re.I):
-                    if f == "elsewhere/index.html" and m.group(0).lower() in (INQUIRIES, "mailto:" + INQUIRIES):
+                    if f == "about/index.html" and m.group(0).lower() in (INQUIRIES, "mailto:" + INQUIRIES):
                         continue
                     say("Words", f"{f}: {what}, near {h[max(0, m.start() - 40):m.end() + 40]!r}")
 
@@ -289,8 +295,38 @@ def check_dashes(files):
             say("Dashes", f"{f}: {now - was} new em dash{'es' if now - was > 1 else ''}; new text goes without them")
 
 
-def check_search(files):
-    if "index.html" not in files or "elsewhere/index.html" not in files:
+def check_about(files):
+    if "index.html" not in files or "about/index.html" not in files:
+        say("About", "the front page or about/index.html is missing")
+        return
+    home, about = soup("index.html"), soup("about/index.html")
+    line, bio = home.find("p", class_="bio"), about.find("p", class_="bio")
+    he = bio.get_text() if bio else ""
+    for mine, his in (("I\u2019m a", "Stephen Biernacki is a"), ("I\u2019ve ", "He has "), ("My art", "His art")):
+        he = he.replace(mine, his)
+    if line is None or not he.startswith(line.get_text() + " "):
+        say("About", "the front page's sentence about Stephen isn't the first of the bio on About")
+    asks = home.select(".asks-list li")
+    if len(asks) != len(MOVED["statement"]):
+        say("About", f"the front page asks {len(asks)} questions; the Statement ends its parts with {len(MOVED['statement'])}")
+    for li, part in zip(asks, MOVED["statement"]):
+        a, q, there = li.find("a"), li.find("p").get_text(), about.find(id=part)
+        if a is None or a.get("href") != f"about/#{part}":
+            say("About", f"the front page's question {q!r} should link to about/#{part}")
+        if there is None or not there.select_one(".prose").get_text().rstrip().endswith(q):
+            say("About", f"the front page's question {q!r} isn't how #{part} ends")
+    for old, places in MOVED.items():
+        f = f"{old}/index.html"
+        if f not in files or 'content="0; url=../about/"' not in read(f) or "location.hash" not in read(f):
+            say("About", f"/{old}/ no longer forwards to About with the place a link names")
+        for place in places:
+            if about.find(id=place) is None:
+                say("About", f"About has no #{place}, which links to /{old}/#{place} need")
+    return he
+
+
+def check_search(files, he):
+    if "index.html" not in files or "about/index.html" not in files:
         return
     home = soup("index.html")
     blocks = home.find_all("script", type="application/ld+json")
@@ -302,17 +338,15 @@ def check_search(files):
     except (ValueError, KeyError, IndexError, TypeError) as e:
         say("Search", f"the front page's search data can't be read ({e})")
         return
-    bio = home.find("p", class_="bio")
-    if bio is None or person.get("description") != bio.get_text():
-        say("Search", "the search data's description isn't the front page's bio, word for word")
+    if person.get("description") != he:
+        say("Search", "the search data's description isn't the bio on About, said in the third person")
     image = person.get("image", "")
     if not image.startswith(SITE) or not exists(urlparse(image).path):
         say("Search", f"the search data's image isn't on the site: {image}")
-    listed = [a["href"] for s in soup("elsewhere/index.html").find_all("section", class_="group")
-              if s.get("aria-labelledby") in ("social", "art") for a in s.find_all("a", href=True)
-              if not a["href"].startswith("mailto:")]
-    if person.get("sameAs") != listed:
-        say("Search", "the search data's links aren't the ones under Social and Art on Elsewhere, in order")
+    listed = [a["href"] for s in soup("about/index.html").select(".links section")
+              if s.get("aria-labelledby") in ("social", "art") for a in s.find_all("a", href=True)]
+    if not listed or person.get("sameAs") != listed:
+        say("Search", "the search data's links aren't the ones under Social and Art on About, in order")
 
 
 # ---------- Metadata ----------
@@ -590,7 +624,7 @@ def main(args):
     check_versions(files)
     check_words(files, never)
     check_dashes(files)
-    check_search(files)
+    check_search(files, check_about(files))
     check_metadata(files)
     check_made(files)
     check_mint(files)

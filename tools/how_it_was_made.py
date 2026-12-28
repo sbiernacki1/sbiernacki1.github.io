@@ -416,7 +416,7 @@ def build():
     head = head.replace('<meta name="viewport"', f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n<meta name="viewport"', 1)
     assert head.count(esc(TITLE)) == 2 and head.count(att(DESC)) == 2 and "assets/share/a-better-version.jpg" in head and CSP in head, head
     header = header.replace('"../../', '"' + UP)
-    assert header.count(UP) == 4, header
+    assert header.count(UP) == 3, header
 
     def films(d, cls="made-long"):                   # a film that loads and plays only while it is on screen (made.js):
         name, video, poster, w, h = d                # made-long, one of the long films, in step; made-clip, a short one on its own clock

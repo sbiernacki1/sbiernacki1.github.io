@@ -7,7 +7,7 @@
    kinds (A Better Version) names its kinds over the wall and hangs the one chosen.
    Nothing overlaps and nothing runs off the page: every title is measured from the widths of the very
    drawings it will be written with, before anything is placed.
-   On the front page the wall holds every work, and the newest hangs beside the bio on a wide screen, above
+   On the front page the wall holds every work, and the newest hangs beside the sentence about Stephen on a wide screen, above
    it on anything narrower. Under a series, it holds the whole series, and a tap opens that work in the
    frame above (series.js).
    Moving works play silently, only while they're on screen, and not at all for anyone whose device
@@ -138,8 +138,8 @@
     }
 
     /* the newest work opens the front page. On a wide screen it takes what the first screen can show whole, with
-       the bio in a column beside it (a wider column when a short window makes the work narrower); on anything
-       narrower it goes across the page, above the bio */
+       the sentence about Stephen in a column beside it (a wider column when a short window makes the work narrower);
+       on anything narrower it goes across the page, above the sentence */
     var side = [], sideH = 0, bioW = 0, rest = drawn;
     if (home && drawn.length) {
       var d0 = drawn[0], ar0 = d0.it.ar, beside = fw >= 900, column = Math.max(300, Math.min(420, Math.round(fw * 0.3)));

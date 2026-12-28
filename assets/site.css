@@ -158,15 +158,15 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
 .day-bar { position: relative; max-width: 560px; height: 12px; margin-top: 16px; border: 1px solid var(--rule); forced-color-adjust: none; }
 .day-mark { position: absolute; top: -6px; bottom: -6px; left: 50%; width: 3px; margin-left: -1.5px; background: var(--amber); }
 .day-hours { display: flex; justify-content: space-between; max-width: 560px; margin-top: 10px; font-size: 12px; line-height: 15px; }
-/* ---------- home: the bio and the newest work, then the wall, laid out by chance (wall.js) ---------- */
+/* ---------- home: a sentence about him and the newest work, then the wall, laid out by chance (wall.js) ---------- */
 .top { display: flex; align-items: flex-start; gap: 0 56px; margin-top: clamp(28px, 3vw, 44px); }
 .bio { flex: 0 1 auto; max-width: 640px; font-size: clamp(21px, 1.55vw, 24px); line-height: 1.44; text-wrap: pretty; }
 .side { position: relative; flex: 1 1 0; min-width: 0; }
-/* where there is no room for the two side by side, the work goes above the bio (wall.js decides) */
+/* where there is no room for the two side by side, the work goes above the sentence (wall.js decides) */
 .top.is-stacked { flex-direction: column; gap: 34px; margin-top: 18px; }
 .is-stacked .side { order: -1; flex: none; width: 100%; }
-/* the bio waits for the wall, so it never shows in one place and then moves to another; if the wall can't be
-   drawn, light.js takes .walled away and the bio is simply there */
+/* the sentence waits for the wall, so it never shows in one place and then moves to another; if the wall can't
+   be drawn, light.js takes .walled away and the sentence is simply there */
 .walled:not(.wall-ready) .home .bio { visibility: hidden; }
 .wall { position: relative; }
 .home .wall { margin-top: clamp(40px, 5vw, 80px); }
@@ -191,7 +191,7 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
 .it .meta { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--pencil); }
 .pixelated { image-rendering: pixelated; }
 
-/* ---------- lists: the works without the wall, Also, Elsewhere ---------- */
+/* ---------- lists: the works without the wall ---------- */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 0.4rem; }
 @media (min-width: 60rem) {
   .pair { grid-template-columns: 14.5rem minmax(0, 1fr); column-gap: clamp(2rem, 4.5vw, 5rem); align-items: baseline; }
@@ -375,51 +375,66 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
 .pager a:hover .hand, .pager a:focus-visible .hand { text-decoration-color: var(--amber); text-decoration-thickness: 0.11em; }
 .pager .lbl { color: var(--pencil); }
 
-/* ---------- statement ---------- */
-.statement { margin-top: clamp(3rem, 8vw, 6rem); }
+/* ---------- about: who he is, the statement, and where to find him ----------
+   In the page's order, which is a phone's: the portrait and three sentences, the statement, then the links.
+   From 60rem the statement has the wide column to itself, so it still ends on its own question, and the
+   portrait, the three sentences, and the links stand beside it. */
+.person { margin-top: clamp(2.2rem, 5vw, 4.5rem); }
+.portrait { width: min(62%, 15rem); }
+/* the thin line the works get keeps the photo's bright corner from fading into the paper at noon */
+.portrait img { width: 100%; height: auto; background: var(--well); box-shadow: 0 0 0 1px var(--rule); }
+.portrait figcaption { margin-top: 0.6rem; }
+.who .bio { margin-top: 1.5rem; max-width: 560px; }
+.says { margin-top: clamp(3rem, 9vw, 4.5rem); }
 .st-lead { font-size: clamp(1.5rem, 7.6vw, 3.2rem); line-height: 1.28; }
 .st-lead > span { display: block; }
-.st-intro { margin-top: clamp(2.5rem, 6vw, 4rem); }
-.movement { margin-top: clamp(2.75rem, 6vw, 4.25rem); }
+/* the front page's questions link to these three; each lands clear of the header, which stays on top */
+.movement { margin-top: clamp(2.75rem, 6vw, 4.25rem); scroll-margin-top: calc(92px + env(safe-area-inset-top, 0px)); }
+.movement:first-of-type { margin-top: clamp(2.2rem, 4vw, 3.2rem); }
 .numeral { color: var(--pencil); }
 .mv-title { font-family: var(--hand); font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; }
 .movement .prose { margin-top: 0.6rem; }
 
-/* ---------- elsewhere: social first, then the art platforms, then updates by email ---------- */
-.elsewhere { margin-top: clamp(3rem, 9vw, 6.5rem); }
-.group + .group { margin-top: clamp(2.5rem, 7vw, 4.5rem); }
-/* each section opens with its name in ink, and from the second on, under the header's own thin line */
-.group-h .m { color: var(--ink); }
-.group + .group .group-h { border-top: 1px solid var(--rule); padding-top: clamp(1.5rem, 3.5vw, 2.5rem); }
-.group .index { margin-top: 0.9rem; }
-.elsewhere .entry { row-gap: 0; }
-.elsewhere .entry + .entry { margin-top: clamp(1.5rem, 3vw, 2.1rem); }
-.elsewhere .entry .f { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.15; }
-.elsewhere .entry .m { overflow-wrap: anywhere; }
-/* above the links it speaks of, in the page's small type like its other descriptions: beside Art on a
-   computer, and on a phone under it, set apart as one link is from the next. The one place the site says
-   the work can be collected. It stays true whatever sells, so it never needs changing. */
-.collect { margin-top: clamp(1.5rem, 3vw, 2.1rem); color: var(--pencil); }
-@media (min-width: 60rem) { .collect { margin-top: 0; } }
+/* the links: each group under its name and a thin line, each link in the hand with a machine's note beside it */
+.links { margin-top: clamp(3rem, 9vw, 4.5rem); }
+.links section { border-top: 1px solid var(--rule); padding-top: 1.1rem; container-type: inline-size; scroll-margin-top: calc(92px + env(safe-area-inset-top, 0px)); }
+.links section + section { margin-top: 2rem; }
+.links ul { margin-top: 0.45rem; }
+.links li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 12px; }
+.links li > a { font-size: 1.625rem; line-height: 1.25; padding: 5px 0; }
+.links li > .m { overflow-wrap: anywhere; }
+/* above the links it speaks of. The one place the site says the work can be collected. It stays true
+   whatever sells, so it never needs changing. */
+.links h2 + .m { margin-top: 0.3rem; text-wrap: balance; }
+/* under Email the notes are longer, so they go below the link; and everywhere, where the column is too
+   narrow for the longest pair (Transient Labs, with the hand at its widest) */
+.links .under li > .m { flex-basis: 100%; margin: -2px 0 8px; }
+@container (max-width: 19.9rem) { .links li > .m { flex-basis: 100%; margin: -2px 0 8px; } }
 /* updates by email: a field and Subscribe. Nothing leaves the page until Subscribe is pressed, and then
    the address goes to HEY World, which sends the confirmation and the updates (see the README) */
-.sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 22px; margin-top: 0.9rem; max-width: 34rem; }
-.sub input { flex: 1 1 13rem; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: transparent;
+.sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 18px; margin-top: 0.5rem; max-width: 34rem; }
+.sub input { flex: 1 1 8rem; width: 8rem; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: transparent;
              border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 6px 0 7px; }
 .sub input::placeholder { color: var(--pencil); opacity: 1; }
 .sub input:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-@media (min-width: 60rem) { .sub { grid-column: 2; } }
-/* the portrait comes last in the page, so on a phone it follows the links and a screen reader reaches it
-   after them. From 60rem it stands to the right of the three sections, level with Social. The thin line
-   the works get keeps its bright corner from fading into the paper at noon. */
-.portrait { margin-top: clamp(2.5rem, 7vw, 4.5rem); width: min(62%, 15rem); }
-.portrait img { width: 100%; height: auto; background: var(--well); box-shadow: 0 0 0 1px var(--rule); }
-.portrait figcaption { margin-top: 0.6rem; }
+
+/* a tablet: the portrait beside the three sentences, and the three groups of links side by side */
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+  .who { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2.5rem; }
+  .who .portrait { width: 100%; }
+  .who .bio { margin-top: -0.35rem; }
+  .links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
+  .links section + section { margin-top: 0; }
+}
 @media (min-width: 60rem) {
-  .root > .elsewhere { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 24vw, 22.5rem);
-                       column-gap: clamp(2rem, 4.5vw, 5rem); align-items: start; }
-  .elsewhere > .group { grid-column: 1; }
-  .elsewhere > .portrait { grid-column: 2; grid-row: 1 / span 3; width: 100%; margin: 0; }
+  .root > .person { display: grid; grid-template-columns: minmax(0, 1fr) clamp(16rem, 25vw, 22.5rem); grid-template-rows: auto 1fr;
+                    column-gap: clamp(2.5rem, 6vw, 6.5rem); align-items: start; }
+  .says { --num: 2.6rem; --gap: clamp(1.2rem, 2.4vw, 2.4rem); grid-column: 1; grid-row: 1 / span 2; margin-top: -0.35rem; }
+  .st-lead { margin-left: calc(var(--num) + var(--gap)); }
+  .movement { display: grid; grid-template-columns: var(--num) minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; }
+  .who { grid-column: 2; grid-row: 1; }
+  .who .portrait { width: 100%; }
+  .links { grid-column: 2; grid-row: 2; margin-top: 2.4rem; }
 }
 
 /* ---------- how it was made: A Better Version shown with its own files ----------

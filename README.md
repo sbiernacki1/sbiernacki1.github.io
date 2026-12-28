@@ -19,8 +19,9 @@ and run them. To change the site:
 
 - `check.py` checks the whole site before a commit: every file a page asks for is here, the front
   page's list and wall agree, Previous and Next run in order, every work page has its own share card,
-  the `?v=` numbers match, no page says Buy or gives a price, no page but Elsewhere shows an email
-  address (and Elsewhere shows only the inquiry address), no new text has an em dash, the front
+  the `?v=` numbers match, no page says Buy or gives a price, no page but About shows an email
+  address (and About shows only the inquiry address), no new text has an em dash, the front page's
+  sentence and questions still match About, the old addresses still forward to it (About), the front
   page's search data still matches the site, no picture or video carries words inside it, where
   image tools often keep a prompt or settings (Metadata), and the page that shows how A Better Version
   was made can still be reached from the series page, says what the room says, ends on the end text and its two links,
@@ -53,7 +54,7 @@ and Playwright with its Chromium for the site's card.
   is UNBECOMING's mint, and its price shows only to someone who opens it.
 - Anything missing is left out, with no placeholder.
 - Only released work appears. No email address appears anywhere.
-- Each work's record says how it was made, and names AI wherever it was used, as the Statement
+- Each work's record says how it was made, and names AI wherever it was used, as the statement on About
   promises. Other tools are named as Stephen names them.
 - The site's words match Stephen's bio canon, his file of the tagline, the bios and the Statement.
   It isn't kept here, since everything here is public. When the words change here, the canon
@@ -94,7 +95,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=46` at the end (`assets/site.css?v=46`). After
+Every page links to its stylesheet and scripts with `?v=47` at the end (`assets/site.css?v=47`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -110,15 +111,17 @@ which load from Transient's, as all of UNBECOMING does.
 ## The front page
 
 The front page is the works. The newest opens it, straight and as large as the first screen can show whole:
-on a wide screen with the bio in a column beside it, on anything narrower across the page, above the bio.
+on a wide screen with one sentence about Stephen in a column beside it, on anything narrower across the
+page, above the sentence. The sentence is the first of the bio on About, which has the rest.
 The rest follow, newest first, hung by chance: a different size, place and lean on every visit, with the
 order always the same (`assets/wall.js`). Each title is written in the hand and measured from the widths of
-the drawings it will use, so nothing overlaps or runs off the page. The bio waits for the wall before it
-shows, so it never appears in one place and then moves to another.
+the drawings it will use, so nothing overlaps or runs off the page. The sentence waits for the wall before
+it shows, so it never appears in one place and then moves to another.
 
-After the works, the question that ends each part of the Statement sits in a row, in order, and links
-to its part (`#witnessed`, `#remembered`, `#withheld`). The three are plain text in `index.html`, in the
-`asks` section after the list, word for word as they appear in the Statement.
+After the works, the question that ends each part of the statement sits in a row, in order, and links
+to its part on About (`about/#witnessed`, `#remembered`, `#withheld`), which lands with the part's title
+just under the header. The three are plain text in `index.html`, in the `asks` section after the list,
+word for word as they appear in the statement.
 
 The wall reads the `wall-data` block at the bottom of `index.html`: each work's title, its record line,
 its page, and a still about 800 pixels wide. A moving work also has a light, silent loop of its own
@@ -562,7 +565,7 @@ in the same place in the `wall-data` block with its still (and its loop, if it m
 the works in the block's order. The first in the block opens the page, so a new work needs a larger copy
 too (`big`), begun at the same frame if it moves. Then update the Previous/Next
 links on its neighbors.
-The last work's Next link goes to the Statement, so a walk through the works ends there.
+The last work's Next link goes to About, so a walk through the works ends there.
 
 Give it a share card: add a line for it to `CARDS` in `tools/share_card.py` and run
 `python3 tools/share_card.py <page>`. Its page asks for the card as the others do, with `?v=2`,
@@ -571,13 +574,34 @@ it shows. A moving work's loop for the walls comes from `python3 tools/loop.py`.
 `python3 tools/check.py`.
 
 Every work with a page is on the front page, and only those: the rest of what is minted is a link
-away on Elsewhere (Verse, Objkt and the others).
+away on About (Verse, Objkt and the others).
 A page with no words (Ephemeron, Process) simply has none: the frame and the record.
+
+## About
+
+The menu has two links, Works and About. About is everything that isn't a work: a portrait, a bio of three
+sentences, the statement, and the links (Social, Art, Email). It replaced two pages, Statement and
+Elsewhere, on December 28, 2026.
+
+The page is in the order a phone shows it: portrait, bio, statement, links. From 60rem the statement has the
+wide column to itself, so it still ends on its own question, and the rest stands beside it. On a tablet the
+bio sits beside the portrait and the three groups of links side by side. A link's note (`verse.works`) sits
+beside it, or under it where the column is too narrow for the widest the hand can draw the longest pair.
+
+The page speaks in the first person throughout, the bio included. The bio is the first three sentences of
+Stephen's longer one, turned from "he" to "I"; the rest of that one would repeat the statement. The longer
+one is in his bio canon, for anyone who asks for a bio. The front page's sentence and the search data say
+the same words in the third person, and `check.py` keeps the three in step (About).
+
+`statement/index.html` and `elsewhere/index.html` only forward to About, to the same place a link asked
+for (`/statement/#withheld` goes to `/about/#withheld`), so links shared before the change still work. Keep
+both, and keep the six places those links can name: `witnessed`, `remembered`, `withheld`, `social`, `art`
+and `email`.
 
 ## Collecting
 
-At the top of the Art links, beside Art (under it on a phone), Elsewhere says in Fragment Mono, like the
-page's other descriptions: "You can collect my work on these sites." It is the only place the site says
+At the top of the Art links, About says in Fragment Mono, like the page's other descriptions: "You can
+collect my work on these sites." It is the only place the site says
 the work can be collected, and it stays true whatever sells, so it never needs changing. The work pages
 say nothing about what is for sale: their links say View, because a listing can sell or end without the
 site knowing. UNBECOMING is the exception while it is still being minted.
@@ -624,7 +648,7 @@ Transient's folder.
 
 ## Updates by email
 
-Elsewhere ends with Updates: an email field and Subscribe. The updates are Stephen's HEY World
+The links on About end with Updates: an email field and Subscribe. The updates are Stephen's HEY World
 (world.hey.com/sbiernacki): he publishes by sending an email from HEY, each update goes to the
 subscribers by email and stays public there, and HEY World keeps the list. Tested on November 14,
 2026: Subscribe leads to HEY World's "You're almost done" page, HEY World emails a confirmation link,
@@ -632,16 +656,16 @@ and only a confirmed address joins the list; the confirmed page offers Unsubscri
 Stephen choose which posts go to the list (every post is on the web). The
 form is a copy of the one on his HEY World page, sending the same field (`subscriber[email_address]`)
 to the same address (`https://world.hey.com/sbiernacki/subscribers`), with no script, so nothing
-leaves the page until Subscribe is pressed. HEY World's reply opens in a new tab, so Elsewhere stays
+leaves the page until Subscribe is pressed. HEY World's reply opens in a new tab, so About stays
 where it was (a screen reader hears "opens in a new tab"). HEY World offers no form for other sites, so this copy is
 not an official feature: if HEY World changes its form and signing up here stops working, replace the
-form with a link to world.hey.com/sbiernacki, which is already the word Email above it.
+form with a link to world.hey.com/sbiernacki, which is already the word Updates above it.
 
 ## The portrait
 
-Elsewhere ends with a photo of Stephen, captioned Self-portrait, 2026: the year he took it. It comes last in the page, so on a phone
-it follows the links and a screen reader reaches it after them. On a computer (60rem and wider) the
-stylesheet stands it to the right of the three sections, level with Social. The files are
+About opens with a photo of Stephen, captioned Self-portrait, 2026: the year he took it. On a phone it comes
+first; on a computer (60rem and wider) it stands to the right of the statement, level with its first line.
+The files are
 `assets/portrait/stephen-biernacki-720.jpg` and `stephen-biernacki-1440.jpg`: the same 4:5 crop of his
 black-and-white photo at two widths, saved without the camera's details (no date, place or device). To
 change the photo, save the new crop at those two names and sizes, again without the camera's details, and
@@ -649,17 +673,17 @@ put the new photo's year in the caption.
 
 ## The inquiry address
 
-Elsewhere lists stephen@stephenbiernacki.com under Email, as Inquiries. It is an alias: Namecheap
+About lists stephen@stephenbiernacki.com under Email, as Inquiries. It is an alias: Namecheap
 forwards it to Stephen's own inbox (Domain List, then Manage, then Redirect Email), so his own address
-stays off the site. It appears on Elsewhere and nowhere else, and `check.py` lets no other address
-onto any page. If the alias starts drawing spam, add a new one in Namecheap, put it on Elsewhere and
+stays off the site. It appears on About and nowhere else, and `check.py` lets no other address
+onto any page. If the alias starts drawing spam, add a new one in Namecheap, put it on About and
 in `INQUIRIES` at the top of `check.py`, then delete the old one.
 
 ## Search data
 
 The front page's head carries a few lines for search engines (`application/ld+json`, schema.org): the
-site's name, and Stephen as a person, described by the bio word for word, pictured by the portrait,
-and linked to the profiles listed under Social and Art on Elsewhere. They say nothing the site doesn't
+site's name, and Stephen as a person, described by the bio on About in the third person, pictured by the
+portrait, and linked to the profiles listed under Social and Art on About. They say nothing the site doesn't
 already say. When the bio, the portrait, or those links change, change these lines to match;
 `tools/check.py` reports any difference (Search).
 
@@ -714,7 +738,7 @@ the front page hangs for them, except UNBECOMING, whose card shows the work its 
 are titled "Deathbed by Stephen Biernacki". Pages ask for the cards as `<page>.jpg?v=2`, or a higher
 number where a card has been drawn again since.
 
-The front page, the Statement, Elsewhere and the not-found page use the site's own card,
+The front page, About and the not-found page use the site's own card,
 `assets/og.png`: the name in the hand across the colors the site takes through one day, from midnight
 to midnight, each letter in the ink the site uses on the color behind it. Pages ask for it as
 `og.png?v=2`.
