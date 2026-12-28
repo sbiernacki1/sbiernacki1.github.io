@@ -133,7 +133,9 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 36px;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 0 15px;
   background: var(--paper);
-  box-shadow: -1px 0 0 var(--paper), 1px 0 0 var(--paper);   /* a frame's edge is drawn a pixel outside it: cover that too as it passes under */
+  /* a frame's edge is drawn a pixel outside it: cover that too as it passes under, with a pixel to spare, or a screen
+     whose pixels don't line up with the page's (many Android phones) shows a ghost of it */
+  box-shadow: -2px 0 0 var(--paper), 2px 0 0 var(--paper);
   transition: background-color 3s linear, box-shadow 3s linear;
 }
 /* the line marks where the page slides under the header, so at the top of a page there is none: it comes up over the
