@@ -389,6 +389,7 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
 .says { margin-top: clamp(3rem, 9vw, 4.5rem); }
 .st-lead { font-size: clamp(1.5rem, 7.6vw, 3.2rem); line-height: 1.28; }
 .st-lead > span { display: block; }
+.st-open { margin-top: clamp(1rem, 2vw, 1.5rem); }   /* the one idea the three parts are parts of */
 /* the front page's questions link to these three; each lands clear of the header, which stays on top */
 .movement { margin-top: clamp(2.75rem, 6vw, 4.25rem); scroll-margin-top: calc(92px + env(safe-area-inset-top, 0px)); }
 .movement:first-of-type { margin-top: clamp(2.2rem, 4vw, 3.2rem); }
@@ -431,7 +432,7 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
   .root > .person { display: grid; grid-template-columns: minmax(0, 1fr) clamp(16rem, 25vw, 22.5rem); grid-template-rows: auto 1fr;
                     column-gap: clamp(2.5rem, 6vw, 6.5rem); align-items: start; }
   .says { --num: 2.6rem; --gap: clamp(1.2rem, 2.4vw, 2.4rem); grid-column: 1; grid-row: 1 / span 2; margin-top: -0.35rem; }
-  .st-lead { margin-left: calc(var(--num) + var(--gap)); }
+  .st-lead, .st-open { margin-left: calc(var(--num) + var(--gap)); }
   .movement { display: grid; grid-template-columns: var(--num) minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; }
   .who { grid-column: 2; grid-row: 1; }
   .who .portrait { width: 100%; }

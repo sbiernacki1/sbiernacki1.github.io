@@ -593,6 +593,8 @@ wide column to itself, so it still ends on its own question, and the rest stands
 bio sits beside the portrait and the three groups of links side by side. A link's note (`verse.works`) sits
 beside it, or under it where the column is too narrow for the widest the hand can draw the longest pair.
 
+The statement opens with three sentences on the one idea its three parts share.
+
 The page speaks in the first person throughout, the bio included. The bio is the first three sentences of
 Stephen's longer one, turned from "he" to "I"; the rest of that one would repeat the statement. The longer
 one is in his bio canon, for anyone who asks for a bio. The front page's search data says the same words in
