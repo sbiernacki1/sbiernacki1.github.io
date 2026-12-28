@@ -130,7 +130,7 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
 /* ---------- header: the name and the pages ---------- */
 .hd {
   position: sticky; top: 0; z-index: 10;
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 36px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 0 15px;
   background: var(--paper);
   /* a frame's edge is drawn a pixel outside it: cover that too as it passes under, with a pixel to spare, or a screen
@@ -145,15 +145,16 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
   .hd::after { opacity: 0; animation: line-up linear both; animation-timeline: scroll(root block); animation-range: 0 18px; }
   @keyframes line-up { to { opacity: 1; } }
 }
-.nm { grid-column: 1; font-family: var(--hand); font-size: 26px; line-height: 1; }
+.nm { font-family: var(--hand); font-size: 26px; line-height: 1; }
 .nm a { text-decoration-color: transparent; }
 .nm a:hover, .nm a:focus-visible { text-decoration-color: var(--amber); }
-.hd nav { grid-column: 2; }
+/* at the right, so it stays put: the name is a different width each time it is drawn. Each link's target is as tall as
+   the header. A screen too narrow for both on one row, however the name is drawn, has the menu under it. */
 .nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-@media (max-width: 700px) {
-  .hd { grid-template-columns: minmax(0, 1fr); }
-  .hd nav { grid-column: 1; grid-row: 2; }
-}
+.nav a { position: relative; }
+.nav a::before { content: ""; position: absolute; inset: -18px -8px -16px; }
+@media (max-width: 374px) { .nav { column-gap: 16px; } }
+@media (max-width: 359px) { .hd nav { width: 100%; } .nav { column-gap: 24px; } .nav a::before { top: -6px; } }
 
 /* the footer: the time where the visitor is, and the day's light from midnight to midnight with a mark
    at now. Only with the script, which fills it in and draws the bar from its own colors (light.js);
