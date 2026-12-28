@@ -95,7 +95,7 @@ and Playwright with its Chromium for the site's card.
 `.nojekyll` tells GitHub to serve the files as-is. `CNAME` holds the domain, so it stays set however
 the files are uploaded. `404.html` is the not-found page.
 
-Every page links to its stylesheet and scripts with `?v=48` at the end (`assets/site.css?v=48`). After
+Every page links to its stylesheet and scripts with `?v=49` at the end (`assets/site.css?v=49`). After
 changing any file in `assets` that ends in `.css` or `.js`, raise that number on every page, so
 browsers fetch the new files at once instead of reusing their copies of the old ones for up to ten
 minutes. The three built pages read the number from the pages, so build them after raising it, not before.
@@ -581,6 +581,9 @@ A page with no words (Ephemeron, Process) simply has none: the frame and the rec
 The menu has two links, Works and About. About is everything that isn't a work: a portrait, a bio of three
 sentences, the statement, and the links (Social, Art, Email). It replaced two pages, Statement and
 Elsewhere, on December 28, 2026.
+
+The menu stays at the top of the window, so a page slides under it. The line beneath it marks where, and is
+there only once the page has moved.
 
 The page is in the order a phone shows it: portrait, bio, statement, links. From 60rem the statement has the
 wide column to itself, so it still ends on its own question, and the rest stands beside it. On a tablet the

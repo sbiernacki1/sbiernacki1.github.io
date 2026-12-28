@@ -131,11 +131,17 @@ button.act::before { content: ""; position: absolute; inset: -12px 0; }
 .hd {
   position: sticky; top: 0; z-index: 10;
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 36px;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) 0 14px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 0 15px;
   background: var(--paper);
-  border-bottom: 1px solid var(--rule);
   box-shadow: -1px 0 0 var(--paper), 1px 0 0 var(--paper);   /* a frame's edge is drawn a pixel outside it: cover that too as it passes under */
   transition: background-color 3s linear, box-shadow 3s linear;
+}
+/* the line marks where the page slides under the header, so at the top of a page there is none: it comes up over the
+   first 18 pixels of scrolling, before anything reaches it. A browser that can't tie a style to the scroll keeps it. */
+.hd::after { content: ""; position: absolute; inset: auto 0 0; border-bottom: 1px solid var(--rule); }
+@supports (animation-timeline: scroll()) {
+  .hd::after { opacity: 0; animation: line-up linear both; animation-timeline: scroll(root block); animation-range: 0 18px; }
+  @keyframes line-up { to { opacity: 1; } }
 }
 .nm { grid-column: 1; font-family: var(--hand); font-size: 26px; line-height: 1; }
 .nm a { text-decoration-color: transparent; }
