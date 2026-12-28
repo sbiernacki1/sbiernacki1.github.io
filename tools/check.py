@@ -10,14 +10,16 @@ each problem it finds, or "All good."
   Works     the front page's list and its wall-data block name the same works, with the same titles
             and record lines, in the same order, newest first (no work comes after one made entirely
             before it: a span like 2025–2026 counts both years); every work page is in them, and
-            nothing else is; and where a page names the work it opens on (data-first), the front page
-            plays that work and the page's card shows it
+            nothing else is; where a page names the work it opens on (data-first), the front page
+            plays that work and the page's card shows it; and every work page says what the work was
+            made with, as the statement on About promises (MADE_WITH, below)
   Pager     Previous and Next walk through the works in that order: no Previous on the first, and
             the last one's Next goes to About
   Cards     every work page asks for its own card, assets/share/<page>.jpg?v=N, 1200 x 630, with one
             description and the day's bar under the name; a page within a work's asks for a card of
             its own (<work>-<page>.jpg) or for its work's; every other page asks for the site's
-            card, assets/og.png?v=N
+            card, assets/og.png?v=N; and every page has a description, the same in search results
+            and on a shared link
   Versions  every page asks for the stylesheet and scripts with the same ?v= number
   Words     no page says Buy or gives a price, and no page shows an email address, except that
             About shows the inquiry address (INQUIRIES, below)
@@ -62,6 +64,8 @@ SITE = "https://stephenbiernacki.com/"
 INQUIRIES = "stephen@stephenbiernacki.com"  # forwards to Stephen; the only address the site shows
 # pages that became part of About on December 28, 2026, and the places on them a link could name
 MOVED = {"statement": ("witnessed", "remembered", "withheld"), "elsewhere": ("social", "art", "email")}
+# what a work was made with: its record's line (Made with ..., Recorded on ...), or a medium among its facts (Retinal scans)
+MADE_WITH = re.compile(r"\b(made|recorded|written)\b|\bscans\b", re.I)
 TEXT =(".html", ".css", ".js", ".md", ".json", ".txt", ".svg", ".xml")
 MINT = "assets/transient-1.15.3/"  # Transient's own files, not the site's words
 MINT_IS = "90ccfcbda63be3c06653a47fb24ab852ca1b9c9eb07b73c1fc67137935632ee4"
@@ -198,6 +202,10 @@ def check_works(files):
         say("Works", f"works/{slug}/ has a page but isn't on the front page")
     for slug in sorted({s_ for s_, _ in order} - set(pages)):
         say("Works", f"the front page lists works/{slug}/, which has no page")
+    for slug in pages:
+        facts = " ".join(e.get_text(" ") for e in soup(f"works/{slug}/index.html").select(".about .spec, .about .record"))
+        if not MADE_WITH.search(facts):
+            say("Works", f"works/{slug}/ doesn't say what the work was made with, which the statement on About promises")
     spans = [re.match(r"(\d{4})(?:–(\d{4}))?", m) for _, _, m in listed]
     if all(spans):
         ys = [(int(y.group(1)), int(y.group(2) or y.group(1))) for y in spans]
@@ -237,6 +245,9 @@ def check_cards(files):
         h = read(f)
         if 'http-equiv="refresh"' in h:
             continue  # a page that only forwards
+        said = [re.findall(rf'<meta {k} content="([^"]*)">', h) for k in ('name="description"', 'property="og:description"')]
+        if len(said[0]) != 1 or not said[0][0].strip() or said[0] != said[1]:
+            say("Cards", f"{f}: needs one description, the same in search results and on a shared link")
         imgs = re.findall(r'<meta property="og:image" content="([^"]*)">', h)
         alts = re.findall(r'<meta property="og:image:alt" content="([^"]*)">', h)
         wh = (re.findall(r'og:image:width" content="(\d+)"', h), re.findall(r'og:image:height" content="(\d+)"', h))

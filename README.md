@@ -219,7 +219,9 @@ from the entries whose `kind` matches. Over each kind's name is one of its works
 on every visit (a film by its cover); a film and its own varnished version, entries that share a
 `pair`, are never shown there together. Each kind's own
 words, as minted, sit under the frame in pencil, like the label beside a work on a wall: its line,
-then its spec line. They show while one of its works is in the frame: they carry the kind
+then its spec line. The films' line is shorter than their tokens': the words beside the frame already say
+how a film is made, so it gives only its length and its steps. They show while one of its works is in
+the frame: they carry the kind
 (`data-work="varnished"`), and each entry names its `kind`. The words beside the frame are the
 series' own. View on Verse goes to the work in the frame on Verse
 (an entry's `view`, on the link marked `v-view`), by its token: it was minted on Transient Labs, and

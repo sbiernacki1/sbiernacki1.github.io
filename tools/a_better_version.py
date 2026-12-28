@@ -54,8 +54,8 @@ SERIES = [
     "I hashed the prompt into 64 characters and call it the seal. Three condensed works, one per model, let the seal decide which of that model’s 16 goes where. The latent work is the seal itself, in colors taken from the images the models were trained on.",
     "Everything you’re looking at is a better version of",
 ]
-KINDS = [  # as minted: the title, its one line, and its spec line
-    ("better", "A Better Version of", "One image, made again and again, first in 2 steps, then 3, and on up to 150 and back down to 3. 296 frames, on a loop.", "2025–2026 / 1536 × 1024px / MP4, 12 s"),
+KINDS = [  # as minted: the title, its one line, and its spec line. The films' line is the exception, cut to what the words beside the frame don't say
+    ("better", "A Better Version of", "296 frames, on a loop, from 2 steps up to 150 and back down to 3.", "2025–2026 / 1536 × 1024px / MP4, 12 s"),
     ("varnished", "A Varnished Version of", "Made by another model from a film’s 150-step frame, using the same request every time.", "2025–2026 / 2496 × 1664px / PNG"),
     ("condensed", "A Condensed Version of", "One model’s 16 works in 64 places. The 64 characters of the prompt’s seal decide which work shows in each place.", "2025–2026 / 1536 × 1024px / MP4, 13 min 9 s"),
     ("latent", "A Latent Version of", "The prompt’s seal as a film: one color for each of its 64 characters, each held for the length of one film. The colors come from the images the models were trained on.", "2025–2026 / 1536 × 1024px / MP4, 13 min 9 s"),
