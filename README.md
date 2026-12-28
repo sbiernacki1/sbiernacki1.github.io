@@ -261,8 +261,8 @@ in under the work and beside the set's heading (See all 100 works as an exhibiti
 change color.
 
 Its words are the X thread that introduced the series, as posted, less two clauses that only make sense on
-X and the word "new" (the seed the two posts' pictures share, and where the models' names come from). The entrance wall
-carries the name, the title, and the thread's first post. When you walk the room (One wall, Up close),
+X (the seed the two posts' pictures share, and where the models' names come from) and the word "new", which
+was true the day it was announced. The entrance wall carries the name, the title, and the thread's first post. When you walk the room (One wall, Up close),
 By kind gives each later post a wall just before the works it describes (on a phone, a wall each; on a
 wide screen, where the condensed films and the latent film hang on one wall, their two posts share the wall
 before it), and the room ends on its last line, alone, "Everything you're looking at is a better version
